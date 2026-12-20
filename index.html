@@ -11029,8 +11029,10 @@ let bootStep = 0;
    and to test it, not enough to play with a friend across town.
    ------------------------------------------------------------------------ */
 const NET_CONFIG = {
-  supabaseUrl: '',     // e.g. https://abcdefghijklmnop.supabase.co
-  supabaseKey: '',     // the project's publishable (anon) key — safe to ship
+  supabaseUrl: 'https://msmibsilrdqialwjvmwm.supabase.co',
+  // The project's public anon key. It is meant to ship in the page: the relay
+  // only passes broadcast messages between players and keeps no data.
+  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1zbWlic2lscmRxaWFsd2p2bXdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDk4MjMsImV4cCI6MjExMzI4NTgyM30.Z0t91G64toCGcJFAh1zbX_DLZZ7wGdxcNeLb5zdR3jE',
 };
 const NET_PROTO = 1;
 const NET_MAX_GUESTS = 5;

@@ -241,7 +241,7 @@ accent. This sits in shared storage (`SHARED_KEY`), like discoveries do now.
    merges, see §5.4. The packs reuse the five existing palettes rather than adding new ones.
 10. **Daily gift, real-date seasons, "while you were away"**, and save export/import.
 
-### 5.1 Live co-op building ✅ *Done (needs a relay to work across the internet)*
+### 5.1 Live co-op building ✅ *Done*
 
 One player opens their island ("Build together" on the menu) and gets a five-letter code and an
 invite link (`#join=CODE`). Up to five friends join and build on the same island live.
@@ -268,7 +268,12 @@ invite link (`#join=CODE`). Up to five friends join and build on the same island
 - **Transport.** `NET_CONFIG` near the "building together" section takes a Supabase project URL
   and publishable key. With them, Supabase Realtime broadcast relays the messages (the client
   library loads from jsDelivr only when someone opens or joins an island). Without them the game
-  falls back to a `BroadcastChannel`, which links windows of the same browser. The tests use that.
+  falls back to a `BroadcastChannel`, which links windows of the same browser. The relay is the
+  `cozy-island` Supabase project (ca-central-1, free plan). It uses public broadcast channels
+  only, so it has no tables and stores nothing; the anon key in the page is meant to be public.
+  The co-op test runs both ways: locally by default, and through the live relay with `ONLINE=1`,
+  where a guest catches up about 250 ms after the host. A free project pauses after about a week
+  without use; restore it from the Supabase dashboard if co-op stops connecting.
 - **Also fixed:** boot loaded slot 1's island under the last-used slot's number, so the first
   save could write slot 1's island over another slot.
 
