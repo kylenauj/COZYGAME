@@ -299,6 +299,33 @@ three.js r128 and the single file, and changes how everything is drawn.
   hint, tabs and toolbar use the same glass. Chips lift on hover, the selected chip has a warm
   gradient, and score pops spring in. Every element ID is unchanged.
 
+### 5.3 Model overhaul ✅ *Done*
+
+Every model was photographed alone under the same light, with its size, triangle count and
+footprint ring, to find the ones that looked bulky or out of place beside the newer kit pieces.
+Sixteen baked models were rebuilt in code with the model kit. They keep the same ids and
+material slots, so saves, palettes, seasons, night windows, merging and scoring are unchanged,
+and their baked data is gone from the file (about 200 KB smaller).
+
+| Piece | Was | Now |
+|---|---|---|
+| Barn | red box and a lid | trimmed walls, braced double doors, hayloft and hoist, lit cupola, bales |
+| Manor | plain wide box | two-storey centre block, two wings, porch with columns, shuttered windows, chimneys, clipped bays |
+| Tower | grey cylinder | stone base, sage walls, windows climbing the wall, gallery with railing, cone roof and pennant |
+| Castle | flat front | curtain walls with battlements, four round towers, keep with turret, gatehouse, portcullis, banners |
+| Crate | a cube the size of a door | opened crate with hay and its lid against the side, a small crate, rope |
+| Barrel | one oversized barrel | bellied barrel with hoops, a second one on its side, chocked |
+| Lean-to | one green slab | four posts, shingled frond thatch with hanging tips, bedroll and blanket |
+| Fountain | single basin | three tiers with falling streams and lily pads |
+| Bush, fruit bush | two green rocks | leaf clusters with blossom or fruit, some fallen |
+| Pine, great pine | lumpy cones | tiered boughs; the great pine has a trunk, roots and two saplings |
+| Rock, boulder | big lumps | smaller stone clusters with grass, moss and pebbles |
+| Campfire, signal fire | a giant flame cone | stone rings, log teepee, a cribbed pyre under leaning poles |
+
+New kit helpers: `KIT_SHAPES.gable` (roof prism), `kitRoof` (two slabs and a ridge cap),
+`kitWindow` (frame, glazing bar, sill and shutters), `kitSub` (place a group as one) and
+`kitPine`.
+
 ---
 
 ## 6. The adapted prompt (hand this to a coding agent)
