@@ -525,7 +525,9 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
 
 .buildgroups{display:flex;gap:3px;padding:3px;border:1px solid var(--hairline);border-radius:999px;
   background:var(--ink-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.grouptab{padding:5px 14px;border:0;border-radius:999px;background:transparent;color:var(--sand-dim);
+.buildgroups{max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
+.buildgroups::-webkit-scrollbar{display:none}
+.grouptab{flex:none;padding:5px 14px;border:0;border-radius:999px;background:transparent;color:var(--sand-dim);
   font-family:var(--font-ui);font-size:.74rem;letter-spacing:.04em;cursor:pointer;
   transition:background 200ms var(--ease),color 200ms var(--ease)}
 .grouptab:hover{color:var(--sand)}
@@ -1069,6 +1071,57 @@ const CATALOGUE = [
   {id:'moss_boulder',   name:'Mossy stone',  hint:'An old stone wearing a coat of moss.',                 radius:0.50, maxSlope:2.00, tilt:0.60, terrace:false},
   {id:'water_basin',    name:'Bamboo spout', hint:'A bamboo pipe filling a stone basin.',                 radius:0.42, maxSlope:1.10, tilt:0,    terrace:false},
   {id:'tea_house',      name:'Tea house',    hint:'Paper walls and a low roof. Glows from inside at night.', radius:1.10, maxSlope:1.20, tilt:0, terrace:true},
+
+  // Harvest Hollow.
+  {id:'pumpkin',        name:'Pumpkins',     hint:'A patch of them. Three patches grow a pumpkin cottage.', radius:0.45, maxSlope:1.30, tilt:0.30, terrace:false, mergeInto:'pumpkin_cottage', mergeRadius:3.4},
+  {id:'jack_lantern',   name:'Jack-o\u2019-lantern', hint:'Carved, and lit once the sun goes.', radius:0.34, maxSlope:1.10, tilt:0.15, terrace:false},
+  {id:'haystack',       name:'Haystack',     hint:'Three together make a hay maze.',                radius:0.55, maxSlope:1.20, tilt:0.25, terrace:false, mergeInto:'hay_maze', mergeRadius:3.4},
+  {id:'scarecrow',      name:'Scarecrow',    hint:'Keeps the crows company, mostly.',              radius:0.40, maxSlope:1.20, tilt:0,    terrace:false},
+  {id:'corn_stalks',    name:'Corn',         hint:'Tall stalks for the edge of a field.',          radius:0.36, maxSlope:1.40, tilt:0.30, terrace:false},
+  {id:'crooked_tree',   name:'Crooked tree', hint:'Old, bent, and hung with a lantern.',           radius:0.55, maxSlope:1.60, tilt:0.25, terrace:false},
+  {id:'cauldron',       name:'Cauldron',     hint:'Something green, bubbling. Best not to ask.',   radius:0.48, maxSlope:1.00, tilt:0,    terrace:false},
+  {id:'mushroom_house', name:'Mushroom house',hint:'A spotted cap for a roof, and a round door.',  radius:0.95, maxSlope:1.20, tilt:0,    terrace:true},
+  {id:'ghost',          name:'Friendly ghost',hint:'Keeps an old stone. Glows a little after dark.', radius:0.36, maxSlope:1.20, tilt:0,  terrace:false},
+
+  // Winter Village.
+  {id:'snowman',        name:'Snowman',      hint:'Three together make a snow family.',           radius:0.38, maxSlope:1.20, tilt:0,    terrace:false, mergeInto:'snow_family', mergeRadius:3.2},
+  {id:'igloo',          name:'Igloo',        hint:'Warmer inside than you\u2019d think. Three raise an ice palace.', radius:1.00, maxSlope:1.10, tilt:0, terrace:true, mergeInto:'ice_palace', mergeRadius:4.4},
+  {id:'festive_pine',   name:'Festive pine', hint:'Baubles and a star. Three grow into the town tree.', radius:0.50, maxSlope:1.50, tilt:0.20, terrace:false, mergeInto:'town_tree', mergeRadius:3.4},
+  {id:'presents',       name:'Presents',     hint:'A small pile, ribboned.',                       radius:0.34, maxSlope:1.10, tilt:0.25, terrace:false},
+  {id:'sled',           name:'Sled',         hint:'Loaded and ready for a hill.',                  radius:0.50, maxSlope:1.20, tilt:0.30, terrace:false},
+  {id:'cocoa_stand',    name:'Cocoa stand',  hint:'Hot chocolate under a striped roof.',           radius:0.80, maxSlope:1.00, tilt:0,    terrace:true},
+  {id:'ice_pond',       name:'Ice pond',     hint:'Frozen hard, with skate marks.',                radius:1.05, maxSlope:0.95, tilt:0,    terrace:true},
+  {id:'light_post',     name:'String lights',hint:'Wound round a post, with a wreath.',             radius:0.30, maxSlope:1.30, tilt:0,    terrace:false},
+
+  // Sugar Cove.
+  {id:'lollipop_tree',  name:'Lollipop tree',hint:'Swirled, on a sugar stick.',                    radius:0.45, maxSlope:1.50, tilt:0.20, terrace:false},
+  {id:'gumdrop_bush',   name:'Gumdrops',     hint:'Three together grow a candy grove.',            radius:0.40, maxSlope:1.40, tilt:0.30, terrace:false, mergeInto:'candy_grove', mergeRadius:3.2},
+  {id:'candy_cane_lamp',name:'Candy cane lamp',hint:'Striped, with a lantern on the hook.',        radius:0.30, maxSlope:1.30, tilt:0,    terrace:false},
+  {id:'cupcake_house',  name:'Cupcake house',hint:'Frosted roof, cherry on top. Three bake a cake castle.', radius:0.95, maxSlope:1.20, tilt:0, terrace:true, mergeInto:'cake_castle', mergeRadius:4.6},
+  {id:'gingerbread_house',name:'Gingerbread house',hint:'Iced eaves and gumdrops on the ridge.',   radius:1.00, maxSlope:1.20, tilt:0,    terrace:true},
+  {id:'donut_swing',    name:'Donut swing',  hint:'Sprinkles included.',                           radius:0.75, maxSlope:1.00, tilt:0,    terrace:true},
+  {id:'ice_cream_cart', name:'Ice cream cart',hint:'Three scoops on show.',                         radius:0.70, maxSlope:1.00, tilt:0,    terrace:false},
+  {id:'macaron_stack',  name:'Macarons',     hint:'A wobbly stack on a plate.',                    radius:0.32, maxSlope:1.10, tilt:0.20, terrace:false},
+
+  // Coral Reef. For the beach, where the tide went out and left it.
+  {id:'coral_branch',   name:'Branch coral', hint:'Three together raise a reef arch.',             radius:0.38, maxSlope:1.60, tilt:0.40, terrace:false, mergeInto:'reef_arch', mergeRadius:3.2},
+  {id:'coral_fan',      name:'Sea fan',      hint:'Fans and sponges on a stone.',                  radius:0.38, maxSlope:1.60, tilt:0.40, terrace:false},
+  {id:'giant_clam',     name:'Giant clam',   hint:'Holds a pearl that glows. Three open a grotto.', radius:0.48, maxSlope:1.20, tilt:0.30, terrace:false, mergeInto:'pearl_grotto', mergeRadius:3.4},
+  {id:'treasure_chest', name:'Treasure chest',hint:'Washed up, lid open, still full.',               radius:0.42, maxSlope:1.10, tilt:0.30, terrace:false},
+  {id:'anchor',         name:'Anchor',       hint:'Half sunk in the sand, rope still on.',         radius:0.40, maxSlope:1.40, tilt:0.40, terrace:false},
+  {id:'wreck_bow',      name:'Shipwreck',    hint:'Ribs and a broken mast. Best on the beach.',     radius:1.15, maxSlope:1.10, tilt:0.20, terrace:false},
+  {id:'buoy',           name:'Buoy',         hint:'Its light still blinks at night.',              radius:0.36, maxSlope:1.20, tilt:0.20, terrace:false},
+  {id:'kelp',           name:'Kelp',         hint:'Tall, wavy, and a little out of its depth.',     radius:0.34, maxSlope:1.60, tilt:0.30, terrace:false},
+
+  // Starfall.
+  {id:'crystal',        name:'Crystals',     hint:'They glow at night. Three grow a crystal spire.', radius:0.38, maxSlope:1.60, tilt:0.40, terrace:false, mergeInto:'crystal_spire', mergeRadius:3.2},
+  {id:'moon_lamp',      name:'Moon lamp',    hint:'A crescent on a hook.',                          radius:0.30, maxSlope:1.30, tilt:0,    terrace:false},
+  {id:'star_lantern',   name:'Star lantern', hint:'Three together hang a starry arch.',            radius:0.30, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'star_arch', mergeRadius:3.4},
+  {id:'telescope',      name:'Telescope',    hint:'Pointed up, with a star chart beside it.',       radius:0.50, maxSlope:1.00, tilt:0,    terrace:false},
+  {id:'glow_shrooms',   name:'Glow mushrooms',hint:'A mossy patch that lights itself.',             radius:0.32, maxSlope:1.50, tilt:0.40, terrace:false},
+  {id:'cloud_bench',    name:'Cloud bench',  hint:'Softer than it looks.',                         radius:0.55, maxSlope:1.00, tilt:0.20, terrace:false},
+  {id:'planet_orb',     name:'Planet orb',   hint:'A small world turning over a pedestal.',         radius:0.40, maxSlope:1.10, tilt:0,    terrace:false},
+  {id:'moonflowers',    name:'Moonflowers',  hint:'Pale blooms that open after dark.',             radius:0.30, maxSlope:1.30, tilt:0.40, terrace:false},
 ];
 
 /* Merged forms. Not directly placeable, so they stay out of the toolbar.
@@ -1092,6 +1145,17 @@ const MERGED = [
   {id:'pagoda',       name:'Pagoda',       radius:1.20, maxSlope:1.10, tilt:0,    terrace:true},
   {id:'great_sakura', name:'Old cherry',   radius:1.40, maxSlope:1.60, tilt:0.25, terrace:false},
   {id:'zen_garden',   name:'Stone garden', radius:1.45, maxSlope:0.95, tilt:0,    terrace:true},
+  {id:'pumpkin_cottage', name:'Pumpkin cottage', radius:1.30, maxSlope:1.10, tilt:0,    terrace:true},
+  {id:'hay_maze',        name:'Hay maze',        radius:1.65, maxSlope:0.95, tilt:0,    terrace:true},
+  {id:'snow_family',     name:'Snow family',     radius:1.20, maxSlope:1.10, tilt:0,    terrace:false},
+  {id:'ice_palace',      name:'Ice palace',      radius:1.80, maxSlope:1.00, tilt:0,    terrace:true},
+  {id:'town_tree',       name:'Town tree',       radius:1.40, maxSlope:1.30, tilt:0,    terrace:false},
+  {id:'cake_castle',     name:'Cake castle',     radius:1.85, maxSlope:1.00, tilt:0,    terrace:true},
+  {id:'candy_grove',     name:'Candy grove',     radius:1.25, maxSlope:1.30, tilt:0,    terrace:false},
+  {id:'reef_arch',       name:'Reef arch',       radius:1.25, maxSlope:1.30, tilt:0.20, terrace:false},
+  {id:'pearl_grotto',    name:'Pearl grotto',    radius:1.35, maxSlope:1.00, tilt:0,    terrace:true},
+  {id:'crystal_spire',   name:'Crystal spire',   radius:1.10, maxSlope:1.40, tilt:0,    terrace:true},
+  {id:'star_arch',       name:'Starry arch',     radius:1.10, maxSlope:1.00, tilt:0,    terrace:true},
 ];
 
 const LAND_TOOLS = [
@@ -1134,6 +1198,18 @@ const THEMES = {
   zen:      { name: 'Zen',      ids: ['sakura', 'maple', 'bonsai', 'stone_lantern', 'torii', 'koi_pond',
                                      'arch_bridge', 'raked_sand', 'stepping_stones', 'moss_boulder',
                                      'water_basin', 'tea_house', 'pagoda', 'great_sakura', 'zen_garden'] },
+  harvest:  { name: 'Harvest',  ids: ['pumpkin', 'jack_lantern', 'haystack', 'scarecrow', 'corn_stalks',
+                                     'crooked_tree', 'cauldron', 'mushroom_house', 'ghost',
+                                     'pumpkin_cottage', 'hay_maze'] },
+  winter:   { name: 'Winter',   ids: ['snowman', 'igloo', 'festive_pine', 'presents', 'sled', 'cocoa_stand',
+                                     'ice_pond', 'light_post', 'snow_family', 'ice_palace', 'town_tree'] },
+  sugar:    { name: 'Sugar',    ids: ['lollipop_tree', 'gumdrop_bush', 'candy_cane_lamp', 'cupcake_house',
+                                     'gingerbread_house', 'donut_swing', 'ice_cream_cart', 'macaron_stack',
+                                     'cake_castle', 'candy_grove'] },
+  reef:     { name: 'Reef',     ids: ['coral_branch', 'coral_fan', 'giant_clam', 'treasure_chest', 'anchor',
+                                     'wreck_bow', 'buoy', 'kelp', 'reef_arch', 'pearl_grotto'] },
+  starfall: { name: 'Starfall', ids: ['crystal', 'moon_lamp', 'star_lantern', 'telescope', 'glow_shrooms',
+                                     'cloud_bench', 'planet_orb', 'moonflowers', 'crystal_spire', 'star_arch'] },
   utility:  { name: 'Utility',  ids: ['fence', 'lamp', 'bench', 'signpost'] },
 };
 for (const key in THEMES) {
@@ -1181,6 +1257,7 @@ function pointsHeld(typeId, depth) {
 }
 const TREE_KINDS = ['pine', 'tree_round', 'palm', 'jungle_tree', 'bush', 'fruit_bush',
                     'sakura', 'maple', 'great_sakura',
+                    'crooked_tree', 'festive_pine', 'town_tree', 'lollipop_tree',
                     'pine_great', 'oak_great'];
 /* --- harmony -------------------------------------------------------------
 
@@ -1222,6 +1299,11 @@ const THEME_WORDS = {
   jungle:   { clusters: ['Jungle', 'Deep jungle'],       title: 'a jungle isle' },
   scholar:  { clusters: ['Reading corner', 'Library quarter'], title: 'a scholar’s isle' },
   zen:      { clusters: ['Zen garden', 'Temple grounds'], title: 'a Zen garden isle' },
+  harvest:  { clusters: ['Harvest patch', 'Harvest hollow'], title: 'a harvest hollow' },
+  winter:   { clusters: ['Snowy corner', 'Winter village'], title: 'a winter isle' },
+  sugar:    { clusters: ['Sweet street', 'Sugar town'],     title: 'a sugar cove' },
+  reef:     { clusters: ['Rock pool', 'Coral reef'],        title: 'a reef isle' },
+  starfall: { clusters: ['Stargazers\u2019 rest', 'Starfall glade'], title: 'a starfall isle' },
 };
 
 const themeOf = (typeId) => (BY_ID[typeId] && BY_ID[typeId].theme) || null;
@@ -1328,6 +1410,14 @@ const GROUPS = [
   {name:'Jungle',  ids:['jungle_tree','bamboo','fern','fruit_bush','jungle_flower','totem']},
   {name:'Zen',     ids:['tea_house','torii','stone_lantern','koi_pond','arch_bridge','sakura','maple',
                         'bonsai','raked_sand','stepping_stones','moss_boulder','water_basin']},
+  {name:'Harvest', ids:['mushroom_house','pumpkin','jack_lantern','haystack','scarecrow','corn_stalks',
+                        'crooked_tree','cauldron','ghost']},
+  {name:'Winter',  ids:['igloo','snowman','festive_pine','presents','sled','cocoa_stand','ice_pond','light_post']},
+  {name:'Sugar',   ids:['cupcake_house','gingerbread_house','lollipop_tree','gumdrop_bush','candy_cane_lamp',
+                        'donut_swing','ice_cream_cart','macaron_stack']},
+  {name:'Reef',    ids:['coral_branch','coral_fan','giant_clam','treasure_chest','anchor','wreck_bow','buoy','kelp']},
+  {name:'Starfall',ids:['crystal','moon_lamp','star_lantern','telescope','glow_shrooms','cloud_bench',
+                        'planet_orb','moonflowers']},
   {name:'Details', ids:['fence','lamp','lantern','radio','bench','signpost','campfire']},
   {name:'Ground',  ids:['path','field','clear','raise','lower','level']},
   {name:'Tools',   ids:['mover','eraser']},
@@ -2450,6 +2540,973 @@ Object.assign(KIT_MODELS, {
   }),
 });
 
+/* --- theme packs: Harvest, Winter, Sugar, Reef, Starfall ----------------------
+   Five more themes, built from the kit like the Zen garden. Each brings about
+   eight pieces to place and two or three forms that three of a kind become.
+   Their new material slots get one colour in PACK_TINTS (most are meant to read
+   the same in every season: a snowman stays white in summer, a gumdrop stays a
+   gumdrop), and the ones that light up after dark are listed in KIT_GLOW. */
+
+KIT_SHAPES.dome = (r, seg) => new THREE.SphereGeometry(r, seg || 10, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+// Part of a ring, standing in the xy plane, centred where it is placed.
+KIT_SHAPES.arc = (R, t, arc, seg) => new THREE.TorusGeometry(R, t, 5, seg || 10, arc);
+// A five-pointed star, standing in the xy plane and facing +z.
+KIT_SHAPES.star = (R, r, d) => {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2 + Math.PI / 2, q = i % 2 ? r : R;
+    if (i) sh.lineTo(Math.cos(a) * q, Math.sin(a) * q); else sh.moveTo(Math.cos(a) * q, Math.sin(a) * q);
+  }
+  sh.closePath();
+  return new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2);
+};
+// A fan: a slice of a disc between two angles, standing up and facing +z.
+KIT_SHAPES.sector = (R, a0, a1, d, seg) => {
+  const sh = new THREE.Shape();
+  sh.moveTo(0, 0);
+  const n = seg || 8;
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; sh.lineTo(Math.cos(a) * R, Math.sin(a) * R); }
+  sh.closePath();
+  return new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2);
+};
+// Half a cylinder lying along z, flat side down: a tunnel, a chest lid.
+KIT_SHAPES.vault = (r, len, seg) =>
+  new THREE.CylinderGeometry(r, r, len, seg || 10, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2);
+// A dome with a doorway cut out of its front.
+KIT_SHAPES.cave = (r, gap) =>
+  new THREE.SphereGeometry(r, 12, 5, Math.PI / 2 + gap / 2, Math.PI * 2 - gap, 0, Math.PI / 2);
+
+Object.assign(KIT_GLOW, {
+  crystal:     [0xBEEAF5, 0x5ACCEB],
+  glow_shroom: [0xB8F2DE, 0x36D6A8],
+  ghost:       [0xF2F4FA, 0x8FA8DC],
+  moon:        [0xF6F1DA, 0xF0DC9A],
+  star:        [0xFFE89A, 0xFFC94A],
+  pearl:       [0xF6EEF2, 0xC8B8E0],
+});
+
+/* A limb: a tapering cylinder leaning by (lx, lz) from p. Returns where it
+   ends, so the next limb can grow from there. */
+function kitLimb(add, s, slot, p, rt, rb, h, lx, lz, seg) {
+  add(s.cyl(rt, rb, h, seg || 5), slot, { at: p, rot: [lx, 0, lz] });
+  return [p[0] - Math.sin(lz) * h, p[1] + Math.cos(lz) * Math.cos(lx) * h, p[2] + Math.cos(lz) * Math.sin(lx) * h];
+}
+// A flat leaf lying on the ground, pointing along `yaw`.
+function kitLeaf(add, s, slot, at, yaw, len, w) {
+  kitSub(add, at, [0, yaw, 0])(s.cone(w || 0.12, len || 0.3, 4), slot, { rot: [Math.PI / 2 - 0.15, 0, 0], scale: [1, 1, 0.25] });
+}
+
+/* Harvest ------------------------------------------------------------------ */
+
+function kitPumpkin(g, s, R, tall) {
+  const k = tall || 1;
+  g(s.cyl(R, R * 0.62, R * 0.5 * k, 10), 'pumpkin');
+  g(s.cyl(R * 0.55, R, R * 0.48 * k, 10), 'pumpkin', { at: [0, R * 0.5 * k, 0] });
+  g(s.cyl(R * 0.05, R * 0.08, R * 0.35, 5), 'leaf_dark', { at: [0, R * 0.95 * k, 0], rot: [0.25, 0, 0.2] });
+}
+
+function kitShroom(g, s, r, h, cap) {
+  g(s.cyl(r * 0.26, r * 0.36, h, 6), 'wax');
+  g(s.dome(r, 8), cap, { at: [0, h * 0.94, 0], scale: [1, 0.7, 1] });
+}
+
+/* Winter ------------------------------------------------------------------- */
+
+function kitSnowman(g, s, hat, scarf) {
+  g(s.ball(0.3, 1), 'snow', { at: [0, 0.26, 0], jitter: 0.02, seed: 301 });
+  g(s.ball(0.22, 1), 'snow', { at: [0, 0.68, 0], jitter: 0.015, seed: 302 });
+  g(s.ball(0.16, 1), 'snow', { at: [0, 1.0, 0] });
+  for (const sx of [-1, 1]) g(s.ball(0.024, 0), 'iron', { at: [sx * 0.055, 1.05, 0.142] });
+  g(s.cone(0.03, 0.16, 5), 'pumpkin', { at: [0, 0.99, 0.13], rot: [Math.PI / 2, 0, 0] });
+  for (const y of [0.76, 0.64]) g(s.ball(0.026, 0), 'iron', { at: [0, y, 0.21] });
+  g(s.ring(0.165, 0.04, 10), scarf, { at: [0, 0.86, 0] });
+  g(s.box(0.08, 0.22, 0.03), scarf, { at: [0.1, 0.66, 0.14], rot: [0.15, 0, 0.2] });
+  g(s.cyl(0.19, 0.19, 0.025, 10), hat, { at: [0, 1.12, 0] });
+  g(s.cyl(0.115, 0.12, 0.2, 10), hat, { at: [0, 1.14, 0] });
+  for (const sx of [-1, 1]) {
+    g(s.cyl(0.012, 0.018, 0.38, 4), 'wood_dark', { at: [sx * 0.18, 0.72, 0], rot: [0, 0, -sx * 1.05] });
+    g(s.cyl(0.008, 0.01, 0.1, 4), 'wood_dark', { at: [sx * 0.46, 0.89, 0], rot: [0, 0, -sx * 0.4] });
+  }
+}
+
+function kitBaubles(add, s, o) {
+  // Ornaments and lights scattered over a kitPine's boughs.
+  const rnd = kitRand(o.seed || 7), step = (o.top - o.base) / o.tiers;
+  for (let i = 0; i < o.tiers; i++) {
+    const r = o.r * (1 - (i / (o.tiers - 1 || 1)) * 0.72);
+    for (let k = 0; k < o.per; k++) {
+      const a = rnd() * Math.PI * 2, t = 0.1 + rnd() * 0.2;
+      const y = o.base + step * i + step * 1.75 * t, rr = r * (1 - t) * 0.98;
+      const slot = k % 3 === 0 ? 'window_lit' : (k % 3 === 1 ? 'cloth_red' : 'gift_b');
+      add(s.ball(slot === 'window_lit' ? o.bulb : o.ball, 0), slot, { at: [Math.sin(a) * rr, y, Math.cos(a) * rr] });
+    }
+  }
+  add(s.star(o.r * 0.22, o.r * 0.1, 0.05), 'star', { at: [0, o.top + step * 0.85, 0] });
+  add(s.star(o.r * 0.22, o.r * 0.1, 0.05), 'star', { at: [0, o.top + step * 0.85, 0], rot: [0, Math.PI / 2, 0] });
+}
+
+function kitGift(add, s, at, ry, w, h, d, slot, rib) {
+  const g = kitSub(add, at, [0, ry, 0]);
+  g(s.box(w, h, d), slot);
+  g(s.box(w + 0.012, h + 0.01, 0.045), rib);
+  g(s.box(0.045, h + 0.01, d + 0.012), rib);
+  for (const sx of [-1, 1]) g(s.ball(0.045, 0), rib, { at: [sx * 0.035, h + 0.02, 0], scale: [1.3, 0.6, 0.8] });
+}
+
+/* Sugar -------------------------------------------------------------------- */
+
+function kitLollipop(g, s, a, b, R, H) {
+  g(s.cyl(0.032, 0.04, H, 6), 'frosting');
+  const disc = kitSub(g, [0, H + R * 0.7, 0], [Math.PI / 2, 0, 0]);
+  const rings = 5;
+  for (let i = 0; i < rings; i++) {
+    const r = R * (1 - i / rings), h = R * 0.28 + i * 0.012;
+    disc(s.cyl(r, r, h, 14), i % 2 ? b : a, { at: [0, -h / 2, 0] });
+  }
+  for (const sx of [-1, 1]) g(s.cone(0.05, 0.12, 4), 'candy_mint', { at: [0, H - 0.08, 0], rot: [0, 0, -sx * 1.4] });
+}
+
+function kitGumdrop(g, s, r, slot) {
+  g(s.cyl(r * 0.58, r, r * 1.05, 8), slot);
+  g(s.dome(r * 0.6, 8), slot, { at: [0, r * 1.05, 0] });
+}
+
+function kitCandyStripes(add, s, at, n, h, r) {
+  for (let i = 0; i < n; i++) add(s.cyl(r, r, h, 8), i % 2 ? 'frosting' : 'cloth_red', { at: [at[0], at[1] + i * h, at[2]], rot: [0, i * 0.4, 0] });
+}
+
+/* Reef --------------------------------------------------------------------- */
+
+function kitCoral(add, s, slot, p, h, r, lx, lz, depth, rnd) {
+  const end = kitLimb(add, s, slot, p, r * 0.75, r, h, lx, lz, 5);
+  add(s.ball(r * 0.95, 0), slot, { at: end });
+  if (depth <= 0) return;
+  const n = 2 + (rnd() > 0.5 ? 1 : 0);
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2 + rnd() * 1.5;
+    kitCoral(add, s, slot, end, h * 0.72, r * 0.72, lx + Math.cos(a) * 0.55, lz + Math.sin(a) * 0.55, depth - 1, rnd);
+  }
+}
+
+function kitClam(add, s, at, k, seed) {
+  const g = kitSub(add, at, [0, 0, 0], k);
+  g(s.dome(0.45, 10), 'reef_teal', { at: [0, 0.2, 0], rot: [Math.PI, 0, 0], scale: [1, 0.45, 0.85], jitter: 0.02, seed });
+  g(s.cyl(0.4, 0.4, 0.02, 10), 'reef_violet', { at: [0, 0.18, 0], scale: [1, 1, 0.82] });
+  const lid = kitSub(g, [0, 0.2, -0.36], [-0.62, 0, 0]);
+  lid(s.dome(0.45, 10), 'reef_teal', { at: [0, 0, 0.36], scale: [1, 0.45, 0.85], jitter: 0.02, seed: seed + 1 });
+  g(s.ball(0.1, 1), 'pearl', { at: [0, 0.27, 0.04] });
+}
+
+/* Starfall ----------------------------------------------------------------- */
+
+function kitShard(g, s, r, h, slot) {
+  g(s.cyl(r, r * 0.88, h, 6), slot || 'crystal');
+  g(s.cone(r, r * 1.7, 6), slot || 'crystal', { at: [0, h, 0] });
+}
+
+Object.assign(KIT_MODELS, {
+
+  /* --- Harvest Hollow ---------------------------------------------------- */
+
+  pumpkin: () => kitModel((add, s) => {
+    kitPumpkin(kitSub(add, [0, 0, 0], [0, 0.3, 0]), s, 0.26);
+    kitPumpkin(kitSub(add, [0.33, 0, 0.17], [0.05, 1.1, 0.08]), s, 0.15);
+    kitPumpkin(kitSub(add, [-0.26, 0, 0.26], [0, 2, -0.06]), s, 0.11);
+    for (const [x, z, a] of [[0.1, -0.3, 3.4], [-0.32, -0.08, 4.4], [0.36, -0.14, 2.3], [-0.05, 0.38, 0.1], [0.38, 0.4, 0.8]]) {
+      kitLeaf(add, s, 'leaf_dark', [x, 0.02, z], a, 0.3, 0.13);
+    }
+    add(s.arc(0.18, 0.012, Math.PI * 1.2, 8), 'leaf_dark', { at: [0.1, 0.03, 0.1], rot: [Math.PI / 2, 0, 0] });
+  }),
+
+  jack_lantern: () => kitModel((add, s) => {
+    add(s.box(0.52, 0.26, 0.34), 'hay', { jitter: 0.02, seed: 201 });
+    const g = kitSub(add, [0, 0.26, 0], [0, 0, 0]);
+    kitPumpkin(g, s, 0.27, 1.05);
+    for (const sx of [-1, 1]) g(s.cone(0.055, 0.04, 3), 'flame', { at: [sx * 0.09, 0.18, 0.22], rot: [Math.PI / 2, 0, 0] });
+    g(s.cone(0.04, 0.04, 3), 'flame', { at: [0, 0.13, 0.235], rot: [Math.PI / 2, 0, Math.PI] });
+    g(s.box(0.17, 0.045, 0.05), 'flame', { at: [0, 0.06, 0.215] });
+    for (const x of [-0.05, 0.05]) g(s.box(0.03, 0.03, 0.052), 'pumpkin', { at: [x, 0.075, 0.218] });
+    kitPumpkin(kitSub(add, [0.34, 0, 0.12], [0, 0.6, 0]), s, 0.12);
+  }),
+
+  haystack: () => kitModel((add, s) => {
+    add(s.cyl(0.46, 0.5, 0.42, 10), 'hay', { jitter: 0.04, seed: 210 });
+    add(s.cone(0.5, 0.62, 10), 'hay', { at: [0, 0.4, 0], jitter: 0.05, seed: 211 });
+    add(s.ring(0.475, 0.022, 12), 'rope', { at: [0, 0.3, 0] });
+    add(s.cyl(0.03, 0.05, 0.1, 5), 'wood_dark', { at: [0, 0.98, 0] });
+    const f = kitSub(add, [0.6, 0, 0.18], [0.1, 0.4, 0.38]);
+    f(s.cyl(0.018, 0.018, 1.05, 5), 'wood_light');
+    f(s.box(0.16, 0.025, 0.025), 'iron', { at: [0, 1.04, 0] });
+    for (const x of [-0.065, 0, 0.065]) f(s.cone(0.012, 0.18, 4), 'iron', { at: [x, 1.06, 0] });
+    for (let i = 0; i < 5; i++) add(s.box(0.14, 0.02, 0.04), 'hay', { at: [-0.5 + i * 0.09, 0, 0.42 - i * 0.05], rot: [0, i, 0] });
+  }),
+
+  scarecrow: () => kitModel((add, s) => {
+    add(s.cyl(0.035, 0.045, 1.42, 5), 'wood_dark');
+    add(s.box(0.95, 0.05, 0.05), 'wood_dark', { at: [0, 0.98, 0] });
+    for (const sx of [-1, 1]) {
+      add(s.box(0.11, 0.34, 0.11), 'gift_a', { at: [sx * 0.07, 0.3, 0] });
+      add(s.cone(0.05, 0.12, 5), 'hay', { at: [sx * 0.07, 0.31, 0], rot: [Math.PI, 0, 0] });
+      add(s.cone(0.055, 0.14, 5), 'hay', { at: [sx * 0.42, 1.03, 0], rot: [0, 0, -sx * Math.PI / 2] });
+    }
+    add(s.cyl(0.17, 0.2, 0.44, 6), 'cloth_red', { at: [0, 0.6, 0] });
+    add(s.box(0.84, 0.14, 0.14), 'cloth_red', { at: [0, 0.96, 0] });
+    add(s.box(0.09, 0.09, 0.02), 'hay', { at: [0.07, 0.75, 0.18] });
+    add(s.ball(0.15, 1), 'canvas', { at: [0, 1.25, 0], scale: [1, 1.08, 1] });
+    for (const sx of [-1, 1]) add(s.box(0.035, 0.035, 0.02), 'iron', { at: [sx * 0.055, 1.27, 0.14] });
+    add(s.box(0.09, 0.018, 0.02), 'iron', { at: [0, 1.18, 0.142] });
+    add(s.cyl(0.27, 0.27, 0.025, 10), 'hay', { at: [0, 1.36, 0] });
+    add(s.cyl(0.12, 0.145, 0.17, 8), 'hay', { at: [0, 1.37, 0] });
+    add(s.cyl(0.148, 0.148, 0.04, 8), 'leaf_dark', { at: [0, 1.38, 0] });
+    // A crow who is not fooled.
+    add(s.ball(0.06, 0), 'iron', { at: [0.34, 1.12, 0], scale: [1, 0.9, 1.4] });
+    add(s.ball(0.04, 0), 'iron', { at: [0.34, 1.2, 0.06] });
+    add(s.cone(0.015, 0.05, 4), 'hay', { at: [0.34, 1.2, 0.09], rot: [Math.PI / 2, 0, 0] });
+  }),
+
+  corn_stalks: () => kitModel((add, s) => {
+    const rnd = kitRand(220);
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + rnd(), r = 0.1 + rnd() * 0.18, h = 1.0 + rnd() * 0.45;
+      const g = kitSub(add, [Math.sin(a) * r, 0, Math.cos(a) * r], [(rnd() - 0.5) * 0.12, rnd() * 6, (rnd() - 0.5) * 0.12]);
+      g(s.cyl(0.018, 0.03, h, 4), 'crop');
+      for (let k = 0; k < 3; k++) {
+        g(s.cone(0.035, 0.42, 3), 'crop', { at: [0, h * (0.28 + k * 0.22), 0], rot: [0, k * 2.1, 1.0], scale: [1, 1, 0.3] });
+      }
+      g(s.ball(0.045, 0), 'hay', { at: [0.04, h * 0.55, 0], rot: [0, 0, -0.3], scale: [1, 2.3, 1] });
+      g(s.cone(0.03, 0.14, 3), 'hay', { at: [0, h, 0] });
+    }
+  }),
+
+  crooked_tree: () => kitModel((add, s) => {
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * Math.PI * 2 + 0.5;
+      add(s.cone(0.07, 0.34, 4), 'wood_dark', { at: [Math.sin(a) * 0.1, 0.04, Math.cos(a) * 0.1], rot: [Math.cos(a) * 1.2, 0, -Math.sin(a) * 1.2] });
+    }
+    let p = [0, 0, 0];
+    p = kitLimb(add, s, 'wood_dark', p, 0.11, 0.15, 0.55, 0.06, 0.16, 6);
+    p = kitLimb(add, s, 'wood_dark', p, 0.085, 0.11, 0.45, -0.12, -0.3, 6);
+    const fork = p;
+    p = kitLimb(add, s, 'wood_dark', p, 0.06, 0.085, 0.42, 0.25, 0.32, 6);
+    const tops = [p];
+    tops.push(kitLimb(add, s, 'wood_dark', fork, 0.035, 0.055, 0.5, -0.3, -0.95, 5));
+    tops.push(kitLimb(add, s, 'wood_dark', fork, 0.03, 0.05, 0.42, 0.9, 0.2, 5));
+    tops.push(kitLimb(add, s, 'wood_dark', p, 0.025, 0.04, 0.3, -0.5, 0.7, 5));
+    tops.forEach((t, i) => {
+      add(s.ball(0.19, 1), 'maple', { at: [t[0], t[1] + 0.06, t[2]], scale: [1.2, 0.72, 1.1], jitter: 0.05, seed: 225 + i });
+    });
+    // A lantern hung from the low branch.
+    const lb = tops[1];
+    add(s.box(0.012, 0.22, 0.012), 'rope', { at: [lb[0], lb[1] - 0.24, lb[2]] });
+    add(s.box(0.1, 0.13, 0.1), 'window_lit', { at: [lb[0], lb[1] - 0.38, lb[2]] });
+    add(s.cone(0.08, 0.06, 4), 'iron', { at: [lb[0], lb[1] - 0.25, lb[2]], rot: [0, Math.PI / 4, 0] });
+  }),
+
+  cauldron: () => kitModel((add, s) => {
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      add(s.rock(0.08), 'stone', { at: [Math.sin(a) * 0.4, 0.04, Math.cos(a) * 0.4], scale: [1.15, 0.7, 1], jitter: 0.02, seed: 250 + i });
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI * 2;
+      add(s.cyl(0.035, 0.035, 0.42, 5), 'wood_dark', { at: [Math.sin(a) * 0.2, 0.03, Math.cos(a) * 0.2], rot: [-Math.cos(a) * 1.35, 0, Math.sin(a) * 1.35] });
+      add(s.box(0.035, 0.2, 0.035), 'iron', { at: [Math.sin(a + 0.5) * 0.22, 0, Math.cos(a + 0.5) * 0.22] });
+    }
+    add(s.cone(0.11, 0.18, 5), 'flame', { at: [0, 0.02, 0] });
+    add(s.cyl(0.3, 0.2, 0.18, 10), 'iron', { at: [0, 0.15, 0] });
+    add(s.cyl(0.25, 0.3, 0.16, 10), 'iron', { at: [0, 0.33, 0] });
+    add(s.ring(0.26, 0.03, 12), 'iron', { at: [0, 0.49, 0] });
+    add(s.cyl(0.235, 0.235, 0.02, 10), 'glow_shroom', { at: [0, 0.48, 0] });
+    for (const [x, z, r] of [[0.06, 0.05, 0.05], [-0.08, -0.02, 0.04], [0.02, -0.1, 0.03], [0.12, -0.06, 0.025]]) {
+      add(s.ball(r, 0), 'glow_shroom', { at: [x, 0.5 + r * 0.4, z] });
+    }
+    add(s.cyl(0.015, 0.015, 0.55, 4), 'wood_light', { at: [0.1, 0.45, 0.05], rot: [0.2, 0, -0.5] });
+  }),
+
+  mushroom_house: () => kitModel((add, s) => {
+    add(s.cyl(0.66, 0.7, 0.1, 10), 'footing');
+    add(s.cyl(0.46, 0.56, 1.05, 10), 'wax', { at: [0, 0.1, 0] });
+    add(s.cyl(0.93, 0.46, 0.12, 12), 'wax', { at: [0, 0.97, 0] });
+    add(s.dome(0.96, 12), 'mushroom_cap', { at: [0, 1.06, 0], scale: [1, 0.68, 1], jitter: 0.025, seed: 230 });
+    const rnd = kitRand(231);
+    for (let i = 0; i < 10; i++) {
+      const az = rnd() * Math.PI * 2, el = 0.25 + rnd() * 1.0;
+      const r = 0.96 * 1.0;
+      add(s.ball(0.07 + rnd() * 0.05, 0), 'wax',
+        { at: [Math.sin(az) * Math.cos(el) * r, 1.06 + Math.sin(el) * r * 0.68, Math.cos(az) * Math.cos(el) * r], scale: [1, 0.45, 1] });
+    }
+    add(s.box(0.38, 0.58, 0.05), 'wood_light', { at: [0, 0.1, 0.52] });
+    add(s.box(0.3, 0.5, 0.06), 'wood_dark', { at: [0, 0.12, 0.535] });
+    add(s.ball(0.022, 0), 'gift_b', { at: [0.09, 0.38, 0.575] });
+    for (const a of [1.25, -1.3, 2.75]) kitWindow(add, s, [Math.sin(a) * 0.5, 0.55, Math.cos(a) * 0.5], a, { w: 0.15, h: 0.18, frame: 'wood_light', sillSlot: 'wood_dark' });
+    kitWindow(add, s, [0, 0.82, 0.48], 0, { w: 0.13, h: 0.1, frame: 'wood_light', sill: false });
+    add(s.cyl(0.06, 0.075, 0.45, 6), 'stone', { at: [0.42, 1.28, -0.28] });
+    add(s.cyl(0.09, 0.09, 0.04, 6), 'stone', { at: [0.42, 1.72, -0.28] });
+    for (const [x, z] of [[0.05, 0.72], [-0.12, 0.92]]) add(s.cyl(0.13, 0.15, 0.04, 6), 'stone', { at: [x, 0, z] });
+    kitShroom(kitSub(add, [0.5, 0, 0.45], [0, 0, 0.15]), s, 0.12, 0.16, 'mushroom_cap');
+    kitShroom(kitSub(add, [0.62, 0, 0.3], [0, 0, -0.2]), s, 0.07, 0.1, 'mushroom_cap');
+  }),
+
+  ghost: () => kitModel((add, s) => {
+    add(s.box(0.4, 0.06, 0.2), 'stone', { at: [0, 0, -0.2] });
+    add(s.box(0.32, 0.4, 0.1), 'stone', { at: [0, 0.04, -0.2], jitter: 0.012, seed: 240 });
+    add(s.cyl(0.16, 0.16, 0.1, 8), 'stone', { at: [0, 0.44, -0.25], rot: [Math.PI / 2, 0, 0] });
+    add(s.box(0.16, 0.025, 0.02), 'slate', { at: [0, 0.32, -0.145] });
+    add(s.box(0.025, 0.16, 0.02), 'slate', { at: [0, 0.24, -0.145] });
+    add(s.ball(0.1, 1), 'moss', { at: [0.1, 0.58, -0.2], scale: [1.2, 0.35, 0.9] });
+    for (let i = 0; i < 4; i++) add(s.cone(0.025, 0.14, 3), 'leaf_dark', { at: [-0.18 + i * 0.03, 0, -0.08], rot: [0, 0, (i - 1.5) * 0.3] });
+    // The ghost, who floats and turns slowly (see FLOATERS).
+    add(s.cyl(0.19, 0.25, 0.42, 8), 'ghost', { at: [0, 0.62, 0.12], jitter: 0.03, seed: 241 });
+    add(s.dome(0.19, 8), 'ghost', { at: [0, 1.04, 0.12] });
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2;
+      add(s.cone(0.07, 0.1, 4), 'ghost', { at: [Math.sin(a) * 0.19, 0.63, 0.12 + Math.cos(a) * 0.19], rot: [Math.PI, 0, 0] });
+    }
+    for (const sx of [-1, 1]) add(s.ball(0.07, 0), 'ghost', { at: [sx * 0.24, 0.9, 0.16], scale: [1, 0.8, 1] });
+    for (const sx of [-1, 1]) add(s.box(0.04, 0.075, 0.03), 'iron', { at: [sx * 0.07, 1.06, 0.29] });
+    add(s.ball(0.03, 0), 'iron', { at: [0, 0.98, 0.3], scale: [1, 1.3, 0.6] });
+  }),
+
+  pumpkin_cottage: () => kitModel((add, s) => {
+    add(s.cyl(1.2, 1.25, 0.1, 12), 'footing');
+    add(s.cyl(1.05, 0.78, 0.75, 12), 'pumpkin', { at: [0, 0.1, 0] });
+    add(s.cyl(0.58, 1.05, 0.72, 12), 'pumpkin', { at: [0, 0.85, 0] });
+    add(s.cyl(0.13, 0.18, 0.55, 6), 'leaf_dark', { at: [0.05, 1.5, -0.05], rot: [0.2, 0, -0.25] });
+    add(s.cyl(0.11, 0.11, 0.05, 6), 'stone', { at: [0.2, 2.0, 0.05], rot: [0.2, 0, -0.25] });
+    add(s.arc(0.4, 0.035, Math.PI * 1.3, 10), 'leaf_dark', { at: [-0.25, 1.62, 0.1], rot: [Math.PI / 2 - 0.3, 0, 0.4] });
+    for (const [x, z, a] of [[-0.45, 0.25, 0.6], [-0.1, -0.5, 2.4], [0.35, 0.3, -0.5]]) {
+      kitSub(add, [x, 1.55, z], [0, a, 0])(s.cone(0.2, 0.45, 4), 'leaf_dark', { rot: [Math.PI / 2 - 0.5, 0, 0], scale: [1, 1, 0.25] });
+    }
+    add(s.box(0.52, 0.8, 0.06), 'wood_light', { at: [0, 0.1, 0.83] });
+    add(s.box(0.42, 0.72, 0.07), 'wood_dark', { at: [0, 0.12, 0.85] });
+    add(s.box(0.6, 0.06, 0.3), 'stone', { at: [0, 0.04, 1.0] });
+    for (const a of [-0.95, 0.95, 2.3, -2.3]) {
+      kitWindow(add, s, [Math.sin(a) * 1.0, 0.75, Math.cos(a) * 1.0], a, { w: 0.22, h: 0.24, frame: 'leaf_dark', sillSlot: 'wood_dark', shutters: 'wood_light' });
+    }
+    kitWindow(add, s, [0, 1.18, 0.88], 0.0, { w: 0.18, h: 0.14, frame: 'leaf_dark', sill: false });
+    add(s.cyl(0.025, 0.03, 0.9, 5), 'wood_dark', { at: [0.48, 0.1, 1.08] });
+    add(s.box(0.12, 0.15, 0.12), 'window_lit', { at: [0.48, 0.82, 1.08] });
+    add(s.cone(0.1, 0.08, 4), 'iron', { at: [0.48, 0.97, 1.08], rot: [0, Math.PI / 4, 0] });
+    kitPumpkin(kitSub(add, [-0.75, 0.08, 0.95], [0, 0.4, 0]), s, 0.17);
+    kitPumpkin(kitSub(add, [-0.95, 0.08, 0.7], [0, 1.4, 0]), s, 0.11);
+  }),
+
+  hay_maze: () => kitModel((add, s) => {
+    let n = 0;
+    const bale = (x, z, alongX, y) => add(s.box(alongX ? 0.54 : 0.3, 0.3, alongX ? 0.3 : 0.54), 'hay',
+      { at: [x, y || 0, z], rot: [0, ((n++ * 37) % 7 - 3) * 0.02, 0], jitter: 0.02, seed: 260 + n });
+    const S = 0.56;
+    for (let i = -2; i <= 2; i++) {
+      bale(i * S, -1.4, true);
+      if (i !== 0) bale(i * S, 1.4, true);
+      bale(-1.4, i * S, false);
+      bale(1.4, i * S, false);
+    }
+    bale(-0.84, 0.56, true); bale(-0.28, 0.56, true);
+    bale(0.56, -0.28, false); bale(0.56, -0.84, false);
+    bale(-0.56, -0.56, false);
+    for (const [x, z] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) bale(x, z, true, 0.3);
+    kitPumpkin(kitSub(add, [0.05, 0, -0.35], [0, 0.4, 0]), s, 0.22);
+    kitPumpkin(kitSub(add, [-0.95, 0, 1.0], [0, 1.2, 0]), s, 0.13);
+    add(s.cyl(0.025, 0.03, 0.9, 5), 'wood_dark', { at: [0.42, 0, 1.68] });
+    add(s.box(0.36, 0.2, 0.03), 'wood_light', { at: [0.42, 0.65, 1.7] });
+  }),
+
+  /* --- Winter Village ---------------------------------------------------- */
+
+  snowman: () => kitModel((add, s) => {
+    kitSnowman(add, s, 'iron', 'cloth_red');
+    for (const [x, z, r] of [[0.32, 0.18, 0.16], [-0.28, 0.24, 0.12], [0.1, -0.3, 0.14]]) {
+      add(s.ball(r, 1), 'snow', { at: [x, 0, z], scale: [1.3, 0.4, 1] });
+    }
+  }),
+
+  igloo: () => kitModel((add, s) => {
+    add(s.cyl(0.95, 1.0, 0.08, 12), 'footing');
+    add(s.dome(0.86, 12), 'snow', { at: [0, 0.08, 0] });
+    for (const h of [0.24, 0.46, 0.64]) add(s.ring(Math.sqrt(0.86 * 0.86 - h * h) + 0.005, 0.016, 14), 'ice', { at: [0, 0.08 + h, 0] });
+    add(s.vault(0.36, 0.62), 'snow', { at: [0, 0.08, 0.86] });
+    add(s.vault(0.24, 0.04), 'slate', { at: [0, 0.08, 1.17] });
+    add(s.box(0.16, 0.16, 0.06), 'window_lit', { at: [0.55, 0.38, 0.52], rot: [0, 0.8, 0] });
+    for (const [x, z, r] of [[-0.8, 0.6, 0.2], [0.85, -0.5, 0.24], [-0.4, -0.85, 0.18]]) {
+      add(s.ball(r, 1), 'snow', { at: [x, 0.05, z], scale: [1.4, 0.45, 1] });
+    }
+    add(s.cyl(0.015, 0.02, 0.6, 4), 'wood_dark', { at: [-0.55, 0.1, 0.78] });
+    add(s.box(0.2, 0.12, 0.01), 'gift_a', { at: [-0.45, 0.58, 0.78] });
+  }),
+
+  festive_pine: () => kitModel((add, s) => {
+    const o = { tiers: 4, base: 0.3, top: 1.55, r: 0.6, seed: 5 };
+    kitPine(add, s, o);
+    kitBaubles(add, s, Object.assign({ per: 5, ball: 0.045, bulb: 0.03, seed: 11 }, o));
+    add(s.ball(0.42, 1), 'snow', { at: [0, 0, 0], scale: [1.2, 0.3, 1.2] });
+    kitGift(add, s, [0.42, 0, 0.3], 0.4, 0.2, 0.16, 0.18, 'cloth_red', 'gift_b');
+  }),
+
+  presents: () => kitModel((add, s) => {
+    kitGift(add, s, [0, 0, 0], 0.2, 0.34, 0.28, 0.34, 'cloth_red', 'gift_b');
+    kitGift(add, s, [0.32, 0, 0.14], -0.4, 0.24, 0.2, 0.22, 'gift_a', 'frosting');
+    kitGift(add, s, [-0.24, 0, 0.22], 0.7, 0.2, 0.16, 0.2, 'gift_b', 'cloth_red');
+    kitGift(add, s, [0.02, 0.28, 0.01], -0.3, 0.2, 0.15, 0.18, 'leaf_pine', 'cloth_red');
+  }),
+
+  sled: () => kitModel((add, s) => {
+    const g = kitSub(add, [0, 0, 0], [0, 0.35, 0]);
+    for (const sx of [-1, 1]) {
+      g(s.box(0.035, 0.035, 0.9), 'iron', { at: [sx * 0.2, 0, -0.02] });
+      g(s.arc(0.1, 0.018, Math.PI, 8), 'iron', { at: [sx * 0.2, 0.1, 0.43], rot: [0, Math.PI / 2, 0] });
+      for (const z of [-0.28, 0.22]) g(s.box(0.035, 0.14, 0.035), 'wood_dark', { at: [sx * 0.2, 0.03, z] });
+      g(s.box(0.03, 0.03, 0.72), 'wood_light', { at: [sx * 0.24, 0.24, -0.05] });
+    }
+    for (let i = 0; i < 5; i++) g(s.box(0.48, 0.035, 0.12), 'cloth_red', { at: [0, 0.17, -0.35 + i * 0.15] });
+    g(s.box(0.015, 0.015, 0.4), 'rope', { at: [0, 0.18, 0.62], rot: [0.25, 0, 0] });
+    kitGift(g, s, [0, 0.2, -0.15], 0.3, 0.2, 0.15, 0.2, 'gift_a', 'gift_b');
+    g(s.box(0.3, 0.05, 0.2), 'canvas', { at: [0.02, 0.2, 0.15], rot: [0, -0.2, 0], jitter: 0.02, seed: 270 });
+  }),
+
+  cocoa_stand: () => kitModel((add, s) => {
+    add(s.box(1.24, 0.08, 0.86), 'footing');
+    add(s.box(1.1, 0.72, 0.42), 'wood_light', { at: [0, 0.08, 0.14] });
+    add(s.box(1.18, 0.05, 0.5), 'wood_dark', { at: [0, 0.8, 0.14] });
+    add(s.box(0.6, 0.22, 0.03), 'frosting', { at: [0, 0.36, 0.36] });
+    add(s.cyl(0.05, 0.045, 0.1, 6), 'choc', { at: [0, 0.42, 0.38], rot: [Math.PI / 2, 0, 0] });
+    for (const [x, z, h] of [[-0.55, 0.36, 1.5], [0.55, 0.36, 1.5], [-0.55, -0.32, 1.5], [0.55, -0.32, 1.5]]) {
+      add(s.cyl(0.03, 0.035, h, 5), 'wood_dark', { at: [x, 0.08, z] });
+    }
+    kitRoof(add, s, 'cloth_red', { W: 0.7, L: 1.1, H: 0.28, y: 1.56, ov: 0.12, t: 0.05, alongX: true, z: 0.02, cap: 'snow' });
+    for (const x of [-0.35, -0.2, 0.25]) {
+      add(s.cyl(0.04, 0.035, 0.09, 6), 'frosting', { at: [x, 0.85, 0.24] });
+      add(s.cyl(0.033, 0.033, 0.01, 6), 'choc', { at: [x, 0.935, 0.24] });
+      add(s.ball(0.03, 0), 'snow', { at: [x, 1.0, 0.24], scale: [1, 1.4, 1] });
+    }
+    add(s.cyl(0.12, 0.1, 0.2, 8), 'iron', { at: [0.05, 0.85, 0.06] });
+    add(s.cyl(0.07, 0.11, 0.05, 8), 'iron', { at: [0.05, 1.05, 0.06] });
+    add(s.box(0.012, 0.16, 0.012), 'rope', { at: [0.48, 1.32, 0.36] });
+    add(s.box(0.1, 0.13, 0.1), 'window_lit', { at: [0.48, 1.18, 0.36] });
+    for (const x of [-0.3, 0.3]) {
+      add(s.cyl(0.11, 0.11, 0.04, 8), 'cloth_red', { at: [x, 0.36, 0.62] });
+      add(s.cyl(0.025, 0.025, 0.36, 4), 'wood_dark', { at: [x, 0, 0.62] });
+    }
+  }),
+
+  ice_pond: () => kitModel((add, s) => {
+    add(s.cyl(1.0, 1.04, 0.06, 12), 'footing');
+    add(s.cyl(0.9, 0.9, 0.05, 12), 'ice', { at: [0, 0.05, 0] });
+    for (const [R, a] of [[0.5, 0.2], [0.32, 2.4], [0.62, 3.9]]) {
+      add(s.arc(R, 0.01, 2.2, 12), 'snow', { at: [0.05, 0.105, -0.05], rot: [Math.PI / 2, 0, a] });
+    }
+    for (let i = 0; i < 13; i++) {
+      const a = i / 13 * Math.PI * 2;
+      add(s.ball(0.13 + (i % 3) * 0.03, 0), 'snow', { at: [Math.sin(a) * 0.95, 0.04, Math.cos(a) * 0.95], scale: [1.3, 0.5, 1] });
+    }
+    add(s.cyl(0.12, 0.12, 0.012, 8), 'slate', { at: [-0.4, 0.1, 0.25] });
+    add(s.cyl(0.006, 0.01, 0.5, 4), 'wood_light', { at: [-0.25, 0.1, 0.25], rot: [0, 0, 0.9] });
+    add(s.rock(0.12), 'stone', { at: [0.7, 0.12, -0.6] });
+    add(s.cyl(0.025, 0.03, 1.0, 5), 'wood_dark', { at: [0.95, 0, 0.45] });
+    add(s.box(0.12, 0.15, 0.12), 'window_lit', { at: [0.95, 0.95, 0.45] });
+    add(s.cone(0.1, 0.08, 4), 'iron', { at: [0.95, 1.1, 0.45], rot: [0, Math.PI / 4, 0] });
+  }),
+
+  light_post: () => kitModel((add, s) => {
+    add(s.cyl(0.1, 0.12, 0.06, 6), 'stone');
+    add(s.cyl(0.03, 0.04, 1.7, 6), 'wood_dark');
+    add(s.box(0.6, 0.035, 0.035), 'wood_dark', { at: [0.2, 1.55, 0] });
+    add(s.ring(0.12, 0.04, 10), 'leaf_pine', { at: [0, 1.2, 0.05], rot: [Math.PI / 2, 0, 0] });
+    add(s.ball(0.04, 0), 'cloth_red', { at: [0, 1.09, 0.1], scale: [1.6, 0.8, 0.8] });
+    for (let i = 0; i < 16; i++) {
+      const a = i * 0.95, y = 0.3 + i * 0.075;
+      add(s.ball(0.026, 0), i % 4 === 1 ? 'cloth_red' : (i % 4 === 3 ? 'gift_a' : 'window_lit'),
+        { at: [Math.sin(a) * 0.06, y, Math.cos(a) * 0.06] });
+    }
+    add(s.box(0.01, 0.16, 0.01), 'rope', { at: [0.46, 1.4, 0] });
+    add(s.box(0.12, 0.15, 0.12), 'window_lit', { at: [0.46, 1.24, 0] });
+    add(s.cone(0.1, 0.08, 4), 'iron', { at: [0.46, 1.39, 0], rot: [0, Math.PI / 4, 0] });
+    add(s.box(0.14, 0.03, 0.14), 'iron', { at: [0.46, 1.21, 0] });
+    add(s.box(0.62, 0.035, 0.06), 'snow', { at: [0.2, 1.585, 0] });
+  }),
+
+  snow_family: () => kitModel((add, s) => {
+    kitSnowman(kitSub(add, [-0.45, 0, -0.25], [0, 0.35, 0], 1.3), s, 'iron', 'cloth_red');
+    kitSnowman(kitSub(add, [0.5, 0, -0.15], [0, -0.3, 0], 1.0), s, 'gift_a', 'gift_b');
+    kitSnowman(kitSub(add, [0.05, 0, 0.5], [0, 0.1, 0], 0.62), s, 'cloth_red', 'gift_a');
+    for (const [x, z, r] of [[0.9, 0.5, 0.2], [-0.9, 0.4, 0.18], [0, -0.85, 0.22], [-0.3, 0.85, 0.12]]) {
+      add(s.ball(r, 1), 'snow', { at: [x, 0, z], scale: [1.4, 0.42, 1] });
+    }
+  }),
+
+  ice_palace: () => kitModel((add, s) => {
+    add(s.box(3.0, 0.14, 2.5), 'footing');
+    add(s.box(1.6, 1.25, 1.2), 'ice', { at: [0, 0.14, -0.15] });
+    add(s.box(1.66, 0.08, 1.26), 'snow', { at: [0, 1.39, -0.15] });
+    add(s.dome(0.62, 12), 'ice', { at: [0, 1.46, -0.15], scale: [1, 1.15, 1] });
+    kitShard(kitSub(add, [0, 2.1, -0.15], [0, 0, 0]), s, 0.1, 0.4, 'crystal');
+    for (let i = -3; i <= 3; i++) add(s.cone(0.04, 0.18, 4), 'ice', { at: [i * 0.22, 1.39, 0.47], rot: [Math.PI, 0, 0] });
+    for (const [cx, cz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      const x = cx * 1.15, z = cz * 0.85;
+      add(s.cyl(0.3, 0.34, 1.75, 8), 'ice', { at: [x, 0.14, z] });
+      add(s.cyl(0.37, 0.3, 0.12, 8), 'snow', { at: [x, 1.89, z] });
+      add(s.cone(0.38, 0.95, 8), 'ice', { at: [x, 2.0, z] });
+      kitShard(kitSub(add, [x, 2.9, z], [0, 0, 0]), s, 0.05, 0.12, 'crystal');
+      const a = Math.atan2(x, z);
+      kitWindow(add, s, [x + Math.sin(a) * 0.31, 1.0, z + Math.cos(a) * 0.31], a, { w: 0.12, h: 0.24, frame: 'snow', sill: false });
+    }
+    add(s.vault(0.38, 0.5), 'snow', { at: [0, 0.14, 0.62] });
+    add(s.vault(0.27, 0.04), 'slate', { at: [0, 0.14, 0.88] });
+    for (const x of [-0.5, 0.5]) {
+      kitWindow(add, s, [x, 0.75, 0.45], 0, { w: 0.16, h: 0.3, frame: 'snow', sill: false });
+    }
+    add(s.box(0.8, 0.06, 0.4), 'snow', { at: [0, 0.0, 1.05] });
+    for (const x of [-0.9, 0.9]) add(s.ball(0.2, 1), 'snow', { at: [x, 0.08, 1.0], scale: [1.4, 0.5, 1] });
+  }),
+
+  town_tree: () => kitModel((add, s) => {
+    const o = { tiers: 6, base: 0.55, top: 3.3, r: 1.15, seed: 6, trunk: 0.14 };
+    kitPine(add, s, o);
+    kitBaubles(add, s, Object.assign({ per: 9, ball: 0.07, bulb: 0.045, seed: 12 }, o));
+    add(s.ball(1.0, 1), 'snow', { at: [0, 0, 0], scale: [1.25, 0.26, 1.25] });
+    const rnd = kitRand(280);
+    const cols = [['cloth_red', 'gift_b'], ['gift_a', 'frosting'], ['gift_b', 'cloth_red'], ['leaf_pine', 'gift_b']];
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * Math.PI * 2 + rnd(), r = 0.75 + rnd() * 0.35, k = 0.16 + rnd() * 0.14, c = cols[i % 4];
+      kitGift(add, s, [Math.sin(a) * r, 0.04, Math.cos(a) * r], rnd() * 3, k * 1.2, k, k, c[0], c[1]);
+    }
+  }),
+
+  /* --- Sugar Cove -------------------------------------------------------- */
+
+  lollipop_tree: () => kitModel((add, s) => {
+    kitLollipop(add, s, 'candy_pink', 'frosting', 0.42, 1.2);
+    kitLollipop(kitSub(add, [0.34, 0, 0.2], [0.12, 1.2, -0.15], 0.6), s, 'candy_mint', 'candy_lemon', 0.42, 1.2);
+    kitGumdrop(kitSub(add, [-0.25, 0, 0.18], [0, 0, 0]), s, 0.1, 'candy_lemon');
+  }),
+
+  gumdrop_bush: () => kitModel((add, s) => {
+    const drops = [[0, 0, 0.22, 'candy_pink'], [0.27, 0.1, 0.16, 'candy_mint'], [-0.22, 0.12, 0.17, 'candy_lemon'],
+                   [0.05, -0.26, 0.15, 'candy_mint'], [-0.08, 0.28, 0.12, 'candy_pink'], [0.3, -0.2, 0.1, 'candy_lemon']];
+    for (const [x, z, r, c] of drops) {
+      kitGumdrop(kitSub(add, [x, 0, z], [0, x * 4, 0]), s, r, c);
+      add(s.box(0.02, 0.02, 0.02), 'frosting', { at: [x + r * 0.2, r * 1.6, z] });
+    }
+  }),
+
+  candy_cane_lamp: () => kitModel((add, s) => {
+    add(s.cyl(0.11, 0.13, 0.06, 8), 'frosting');
+    kitCandyStripes(add, s, [0, 0.06, 0], 9, 0.17, 0.04);
+    const top = 0.06 + 9 * 0.17;
+    add(s.arc(0.16, 0.04, Math.PI, 10), 'cloth_red', { at: [0.16, top, 0] });
+    for (const a of [0.45, 1.45, 2.45]) add(s.arc(0.16, 0.043, 0.28, 3), 'frosting', { at: [0.16, top, 0], rot: [0, 0, a] });
+    add(s.box(0.012, 0.13, 0.012), 'rope', { at: [0.32, top - 0.13, 0] });
+    add(s.cone(0.1, 0.08, 4), 'cloth_red', { at: [0.32, top - 0.16, 0], rot: [0, Math.PI / 4, 0] });
+    add(s.box(0.13, 0.17, 0.13), 'window_lit', { at: [0.32, top - 0.33, 0] });
+    add(s.box(0.15, 0.03, 0.15), 'frosting', { at: [0.32, top - 0.36, 0] });
+  }),
+
+  cupcake_house: () => kitModel((add, s) => {
+    add(s.cyl(0.8, 0.84, 0.08, 14), 'footing');
+    add(s.cyl(0.78, 0.62, 0.85, 14), 'candy_pink', { at: [0, 0.08, 0] });
+    for (let i = 0; i < 14; i++) {
+      const a = (i + 0.5) / 14 * Math.PI * 2;
+      add(s.box(0.025, 0.85, 0.025), 'frosting', { at: [Math.sin(a) * 0.7, 0.08, Math.cos(a) * 0.7], rot: [Math.cos(a) * 0.19, 0, -Math.sin(a) * 0.19] });
+    }
+    add(s.cyl(0.86, 0.8, 0.18, 14), 'ginger', { at: [0, 0.93, 0] });
+    add(s.cyl(0.82, 0.88, 0.22, 14), 'frosting', { at: [0, 1.08, 0], jitter: 0.015, seed: 290 });
+    add(s.cyl(0.6, 0.8, 0.24, 14), 'frosting', { at: [0, 1.3, 0], jitter: 0.015, seed: 291 });
+    add(s.cyl(0.38, 0.6, 0.22, 14), 'frosting', { at: [0, 1.54, 0] });
+    add(s.cone(0.4, 0.42, 14), 'frosting', { at: [0, 1.76, 0] });
+    add(s.ball(0.14, 1), 'cloth_red', { at: [0, 2.24, 0] });
+    add(s.cyl(0.012, 0.018, 0.25, 4), 'leaf_dark', { at: [0.02, 2.33, 0], rot: [0, 0, -0.5] });
+    const rnd = kitRand(292), sc = ['candy_mint', 'candy_lemon', 'gift_a', 'cloth_red'];
+    for (let i = 0; i < 22; i++) {
+      const a = rnd() * Math.PI * 2, t = rnd();
+      const r = 0.84 - t * 0.5, y = 1.2 + t * 0.62;
+      add(s.box(0.07, 0.022, 0.022), sc[i % 4], { at: [Math.sin(a) * r, y, Math.cos(a) * r], rot: [rnd(), rnd() * 3, rnd()] });
+    }
+    add(s.box(0.42, 0.62, 0.05), 'frosting', { at: [0, 0.08, 0.66] });
+    add(s.box(0.32, 0.54, 0.06), 'choc', { at: [0, 0.1, 0.675] });
+    for (const a of [-1.15, 1.15, 2.6]) kitWindow(add, s, [Math.sin(a) * 0.69, 0.42, Math.cos(a) * 0.69], a, { w: 0.16, h: 0.2, frame: 'frosting', sillSlot: 'ginger' });
+    kitWindow(add, s, [0, 1.38, 0.73], 0, { w: 0.16, h: 0.12, frame: 'candy_pink', sill: false });
+    add(s.cyl(0.045, 0.045, 0.34, 6), 'candy_lemon', { at: [0.48, 1.32, -0.35] });
+    add(s.cone(0.04, 0.12, 5), 'flame', { at: [0.48, 1.68, -0.35] });
+  }),
+
+  gingerbread_house: () => kitModel((add, s) => {
+    const W = 1.3, L = 1.0, WH = 0.85, y0 = 0.1, H = 0.58, ov = 0.12;
+    add(s.box(W + 0.16, y0, L + 0.16), 'footing');
+    add(s.box(W, WH, L), 'ginger', { at: [0, y0, 0] });
+    add(s.gable(L, H, W), 'ginger', { at: [0, y0 + WH, 0], rot: [0, Math.PI / 2, 0] });
+    kitRoof(add, s, 'choc', { W: L, L: W, H, y: y0 + WH, ov, t: 0.08, alongX: true, cap: 'frosting' });
+    const a = Math.atan2(H, L / 2), ey = y0 + WH - ov * Math.tan(a) - 0.02;
+    for (const sz of [-1, 1]) for (let i = 0; i < 13; i++) {
+      add(s.ball(0.045, 0), 'frosting', { at: [-0.72 + i * 0.12, ey, sz * (L / 2 + ov)], scale: [1, 1.3, 1] });
+    }
+    for (let i = 0; i < 5; i++) {
+      kitGumdrop(kitSub(add, [-0.52 + i * 0.26, y0 + WH + H + 0.06, 0], [0, i, 0]), s, 0.07, ['candy_pink', 'candy_mint', 'candy_lemon'][i % 3]);
+    }
+    for (const [cx, cz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) add(s.box(0.05, WH, 0.05), 'frosting', { at: [cx * W / 2, y0, cz * L / 2] });
+    add(s.box(0.38, 0.58, 0.05), 'frosting', { at: [0, y0, L / 2] });
+    add(s.box(0.3, 0.52, 0.06), 'candy_mint', { at: [0, y0, L / 2 + 0.005] });
+    add(s.ball(0.025, 0), 'gift_b', { at: [0.09, y0 + 0.26, L / 2 + 0.05] });
+    for (const sx of [-1, 1]) {
+      kitWindow(add, s, [sx * 0.42, y0 + 0.38, L / 2], 0, { w: 0.18, h: 0.2, frame: 'frosting', sillSlot: 'frosting', shutters: 'candy_pink' });
+      kitWindow(add, s, [sx * W / 2, y0 + 0.38, 0], sx * Math.PI / 2, { w: 0.18, h: 0.2, frame: 'frosting', sillSlot: 'frosting' });
+      kitCandyStripes(add, s, [sx * 0.3, 0, L / 2 + 0.3], 4, 0.11, 0.03);
+      add(s.arc(0.06, 0.03, Math.PI, 6), 'cloth_red', { at: [sx * 0.3 + sx * 0.06, 0.44, L / 2 + 0.3], rot: [0, 0, sx > 0 ? 0 : 0] });
+    }
+    add(s.box(0.2, 0.5, 0.2), 'ginger', { at: [0.4, y0 + WH + 0.1, -0.22] });
+    add(s.box(0.24, 0.05, 0.24), 'frosting', { at: [0.4, y0 + WH + 0.6, -0.22] });
+    add(s.box(0.5, 0.04, 0.3), 'frosting', { at: [0, 0.0, L / 2 + 0.22] });
+  }),
+
+  donut_swing: () => kitModel((add, s) => {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      add(s.cyl(0.035, 0.045, 1.5, 6), 'candy_mint', { at: [sx * 0.66, 0, sz * 0.26], rot: [-sz * 0.17, 0, 0] });
+    }
+    add(s.cyl(0.042, 0.042, 1.44, 6), 'candy_lemon', { at: [0.72, 1.46, 0], rot: [0, 0, Math.PI / 2] });
+    for (const sx of [-1, 1]) add(s.box(0.014, 0.88, 0.014), 'rope', { at: [sx * 0.26, 0.62, 0] });
+    add(s.ring(0.26, 0.11, 14), 'ginger', { at: [0, 0.55, 0] });
+    add(s.ring(0.26, 0.1, 14), 'candy_pink', { at: [0, 0.6, 0], scale: [1, 0.6, 1], jitter: 0.012, seed: 300 });
+    const rnd = kitRand(301), sc = ['candy_mint', 'candy_lemon', 'frosting', 'gift_a'];
+    for (let i = 0; i < 16; i++) {
+      const a = rnd() * Math.PI * 2, r = 0.2 + rnd() * 0.12;
+      add(s.box(0.05, 0.016, 0.016), sc[i % 4], { at: [Math.sin(a) * r, 0.655, Math.cos(a) * r], rot: [0, rnd() * 3, 0] });
+    }
+  }),
+
+  ice_cream_cart: () => kitModel((add, s) => {
+    add(s.box(0.9, 0.5, 0.5), 'frosting', { at: [0, 0.22, 0] });
+    add(s.box(0.92, 0.1, 0.52), 'candy_pink', { at: [0, 0.48, 0] });
+    add(s.box(0.94, 0.05, 0.54), 'candy_mint', { at: [0, 0.72, 0] });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      add(s.cyl(0.2, 0.2, 0.05, 10), 'iron', { at: [sx * 0.28, 0.2, sz * 0.26], rot: [sz * Math.PI / 2, 0, 0] });
+      add(s.cyl(0.05, 0.05, 0.06, 6), 'gift_b', { at: [sx * 0.28, 0.2, sz * 0.27], rot: [sz * Math.PI / 2, 0, 0] });
+    }
+    add(s.box(0.04, 0.04, 0.44), 'wood_dark', { at: [-0.68, 0.58, 0] });
+    for (const sz of [-1, 1]) add(s.box(0.24, 0.03, 0.03), 'wood_dark', { at: [-0.56, 0.6, sz * 0.2] });
+    add(s.cyl(0.02, 0.02, 1.0, 5), 'frosting', { at: [0.18, 0.74, -0.12] });
+    add(s.cyl(0.6, 0.6, 0.04, 8), 'candy_pink', { at: [0.18, 1.62, -0.12] });
+    add(s.cone(0.6, 0.3, 8), 'candy_mint', { at: [0.18, 1.66, -0.12] });
+    add(s.ball(0.04, 0), 'candy_lemon', { at: [0.18, 1.98, -0.12] });
+    for (const [x, c] of [[-0.25, 'candy_pink'], [-0.05, 'choc'], [0.15, 'candy_lemon']]) {
+      add(s.cone(0.05, 0.16, 6), 'ginger', { at: [x, 0.93, 0.12], rot: [Math.PI, 0, 0] });
+      add(s.ball(0.065, 1), c, { at: [x, 0.96, 0.12] });
+    }
+    add(s.box(0.5, 0.16, 0.02), 'candy_lemon', { at: [0, 0.27, 0.26] });
+  }),
+
+  macaron_stack: () => kitModel((add, s) => {
+    add(s.cyl(0.3, 0.26, 0.04, 12), 'frosting');
+    const cols = ['candy_pink', 'candy_mint', 'candy_lemon', 'reef_violet'];
+    const mac = (g, c) => {
+      g(s.cyl(0.18, 0.16, 0.05, 12), c);
+      g(s.cyl(0.15, 0.15, 0.035, 12), 'frosting', { at: [0, 0.05, 0] });
+      g(s.cyl(0.16, 0.18, 0.05, 12), c, { at: [0, 0.085, 0] });
+    };
+    for (let i = 0; i < 4; i++) mac(kitSub(add, [(i % 2) * 0.02 - 0.01, 0.04 + i * 0.135, 0], [(i % 2 ? 0.06 : -0.05), i * 0.5, 0.03]), cols[i]);
+    mac(kitSub(add, [0.27, 0.05, 0.1], [0.1, 0.3, 0.9], 0.72), 'candy_pink');
+  }),
+
+  cake_castle: () => kitModel((add, s) => {
+    add(s.cyl(1.7, 1.75, 0.12, 16), 'footing');
+    add(s.cyl(1.45, 1.5, 0.8, 16), 'candy_pink', { at: [0, 0.12, 0] });
+    add(s.cyl(1.52, 1.52, 0.12, 16), 'frosting', { at: [0, 0.86, 0] });
+    for (let i = 0; i < 16; i++) {
+      const a = (i + 0.5) / 16 * Math.PI * 2;
+      add(s.cone(0.07, 0.18 + (i % 3) * 0.08, 5), 'frosting', { at: [Math.sin(a) * 1.47, 0.9, Math.cos(a) * 1.47], rot: [Math.PI, 0, 0] });
+    }
+    add(s.cyl(1.05, 1.08, 0.7, 16), 'frosting', { at: [0, 0.98, 0] });
+    add(s.cyl(1.1, 1.1, 0.1, 16), 'candy_mint', { at: [0, 1.55, 0] });
+    add(s.cyl(0.65, 0.68, 0.6, 16), 'candy_mint', { at: [0, 1.65, 0] });
+    add(s.cyl(0.7, 0.7, 0.1, 16), 'frosting', { at: [0, 2.22, 0] });
+    add(s.ball(0.2, 1), 'cloth_red', { at: [0, 2.48, 0] });
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * Math.PI * 2;
+      add(s.cyl(0.035, 0.035, 0.3, 6), 'candy_lemon', { at: [Math.sin(a) * 0.45, 2.3, Math.cos(a) * 0.45] });
+      add(s.cone(0.035, 0.1, 5), 'flame', { at: [Math.sin(a) * 0.45, 2.62, Math.cos(a) * 0.45] });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * Math.PI * 2 + Math.PI / 4, x = Math.sin(a) * 1.28, z = Math.cos(a) * 1.28;
+      add(s.cyl(0.26, 0.2, 0.5, 10), 'candy_pink', { at: [x, 0.98, z] });
+      add(s.cyl(0.24, 0.28, 0.12, 10), 'frosting', { at: [x, 1.48, z] });
+      add(s.cone(0.24, 0.3, 10), 'frosting', { at: [x, 1.6, z] });
+      add(s.ball(0.07, 0), 'cloth_red', { at: [x, 1.94, z] });
+      add(s.cyl(0.01, 0.01, 0.35, 4), 'wood_dark', { at: [x, 1.94, z] });
+      add(s.box(0.16, 0.1, 0.01), 'candy_lemon', { at: [x + 0.08, 2.2, z] });
+    }
+    add(s.box(0.58, 0.72, 0.06), 'frosting', { at: [0, 0.12, 1.47] });
+    add(s.box(0.48, 0.64, 0.07), 'choc', { at: [0, 0.12, 1.48] });
+    for (let i = 0; i < 6; i++) {
+      const a = (i + 0.5) / 6 * Math.PI * 2;
+      if (Math.abs(Math.sin(a)) < 0.3 && Math.cos(a) > 0) continue;
+      kitWindow(add, s, [Math.sin(a) * 1.47, 0.45, Math.cos(a) * 1.47], a, { w: 0.18, h: 0.22, frame: 'frosting', sill: false });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * Math.PI * 2;
+      kitWindow(add, s, [Math.sin(a) * 1.06, 1.2, Math.cos(a) * 1.06], a, { w: 0.16, h: 0.2, frame: 'candy_pink', sill: false });
+    }
+  }),
+
+  candy_grove: () => kitModel((add, s) => {
+    kitLollipop(kitSub(add, [-0.45, 0, -0.3], [0, 0.4, 0], 1.25), s, 'candy_pink', 'frosting', 0.42, 1.2);
+    kitLollipop(kitSub(add, [0.55, 0, -0.2], [0, -0.5, 0.05], 1.0), s, 'candy_mint', 'candy_lemon', 0.42, 1.2);
+    kitLollipop(kitSub(add, [0.05, 0, 0.55], [0.05, 1.3, 0], 0.8), s, 'reef_violet', 'frosting', 0.42, 1.2);
+    for (const [x, z, r, c] of [[-0.8, 0.45, 0.16, 'candy_lemon'], [0.75, 0.6, 0.13, 'candy_pink'], [-0.1, -0.85, 0.15, 'candy_mint'], [0.95, -0.7, 0.1, 'candy_lemon']]) {
+      kitGumdrop(kitSub(add, [x, 0, z], [0, x, 0]), s, r, c);
+    }
+    kitCandyStripes(add, s, [-0.9, 0, -0.6], 6, 0.12, 0.035);
+  }),
+
+  /* --- Coral Reef -------------------------------------------------------- */
+
+  coral_branch: () => kitModel((add, s) => {
+    add(s.rock(0.2), 'stone', { at: [0, 0.05, 0], scale: [1.4, 0.45, 1.1], jitter: 0.03, seed: 310 });
+    const rnd = kitRand(311);
+    kitCoral(add, s, 'reef_violet', [0, 0.08, 0], 0.32, 0.06, 0.1, 0.1, 2, rnd);
+    kitCoral(add, s, 'coral', [0.2, 0.06, 0.1], 0.22, 0.045, -0.2, -0.5, 1, rnd);
+    kitCoral(add, s, 'coral', [-0.18, 0.05, 0.08], 0.2, 0.04, 0.3, 0.55, 1, rnd);
+  }),
+
+  coral_fan: () => kitModel((add, s) => {
+    add(s.rock(0.18), 'stone', { at: [0, 0.05, 0], scale: [1.3, 0.45, 1], jitter: 0.03, seed: 320 });
+    add(s.sector(0.5, 0.18 * Math.PI, 0.82 * Math.PI, 0.03, 9), 'coral', { at: [0, 0.02, 0], jitter: 0.025, seed: 321 });
+    add(s.sector(0.34, 0.2 * Math.PI, 0.8 * Math.PI, 0.03, 7), 'reef_violet', { at: [0.18, 0.02, 0.12], rot: [0, 0.9, 0.15], jitter: 0.02, seed: 322 });
+    for (const [x, z, h] of [[-0.22, 0.14, 0.34], [-0.3, 0.02, 0.24], [-0.15, 0.24, 0.2]]) {
+      add(s.cyl(0.055, 0.045, h, 7), 'reef_teal', { at: [x, 0.02, z] });
+      add(s.cyl(0.035, 0.035, 0.01, 7), 'slate', { at: [x, 0.02 + h, z] });
+    }
+    add(s.star(0.08, 0.035, 0.025), 'coral', { at: [0.3, 0.015, 0.28], rot: [-Math.PI / 2, 0, 0.4] });
+  }),
+
+  giant_clam: () => kitModel((add, s) => {
+    add(s.dome(0.55, 10), 'raked', { scale: [1, 0.16, 0.9] });
+    kitClam(add, s, [0, 0, 0], 1, 330);
+    add(s.star(0.08, 0.035, 0.025), 'coral', { at: [0.48, 0.02, 0.22], rot: [-Math.PI / 2, 0, 0.4] });
+    add(s.cone(0.07, 0.12, 6), 'pearl', { at: [-0.45, 0.01, 0.3], rot: [0, 0, 1.2], scale: [1, 1, 0.6] });
+  }),
+
+  treasure_chest: () => kitModel((add, s) => {
+    add(s.dome(0.48, 10), 'raked', { scale: [1, 0.2, 0.85] });
+    const g = kitSub(add, [0, 0.04, 0], [0, 0.3, 0]);
+    g(s.box(0.5, 0.3, 0.34), 'wood_dark');
+    for (const y of [0, 0.27]) g(s.box(0.52, 0.04, 0.36), 'gold', { at: [0, y, 0] });
+    for (const x of [-0.18, 0.18]) g(s.box(0.04, 0.3, 0.36), 'gold', { at: [x, 0, 0] });
+    g(s.box(0.07, 0.08, 0.03), 'gold', { at: [0, 0.18, 0.175] });
+    g(s.ball(0.19, 1), 'gold', { at: [0, 0.3, 0], scale: [1.15, 0.35, 0.75] });
+    const lid = kitSub(g, [0, 0.3, -0.17], [-1.25, 0, 0]);
+    lid(s.vault(0.17, 0.5), 'wood_dark', { at: [0, 0, 0.17], rot: [0, Math.PI / 2, 0] });
+    for (const x of [-0.18, 0.18]) lid(s.vault(0.18, 0.04), 'gold', { at: [x, 0, 0.17], rot: [0, Math.PI / 2, 0] });
+    for (const [x, z, c] of [[0.08, 0.02, 'crystal'], [-0.1, -0.03, 'reef_violet'], [0.02, 0.07, 'cloth_red']]) {
+      g(s.ball(0.035, 0), c, { at: [x, 0.36, z] });
+    }
+    for (const [x, z] of [[0.35, 0.25], [0.42, 0.1], [-0.3, 0.32], [0.25, 0.38]]) {
+      add(s.cyl(0.04, 0.04, 0.012, 8), 'gold', { at: [x, 0.04, z], rot: [0.3, 0, 0.2] });
+    }
+  }),
+
+  anchor: () => kitModel((add, s) => {
+    add(s.dome(0.45, 10), 'raked', { scale: [1, 0.15, 0.9] });
+    const g = kitSub(add, [0, 0.0, 0], [0.22, 0.5, 0.32]);
+    g(s.box(0.07, 0.95, 0.07), 'iron', { at: [0, -0.05, 0] });
+    g(s.box(0.42, 0.06, 0.06), 'iron', { at: [0, 0.72, 0] });
+    g(s.ring(0.075, 0.022, 10), 'iron', { at: [0, 0.97, 0], rot: [Math.PI / 2, 0, 0] });
+    g(s.arc(0.3, 0.04, Math.PI, 12), 'iron', { at: [0, 0.25, 0], rot: [0, 0, Math.PI] });
+    for (const sx of [-1, 1]) g(s.cone(0.07, 0.13, 3), 'iron', { at: [sx * 0.3, 0.2, 0], rot: [0, 0, -sx * 0.5] });
+    g(s.ring(0.09, 0.025, 10), 'rope', { at: [0, 0.5, 0] });
+    for (let i = 0; i < 4; i++) add(s.box(0.035, 0.035, 0.14), 'rope', { at: [0.25 + i * 0.03, 0.02, 0.1 + i * 0.12], rot: [0, 0.4 - i * 0.3, 0] });
+    for (let i = 0; i < 4; i++) add(s.cone(0.03, 0.22, 3), 'leaf_jungle', { at: [-0.25 + i * 0.04, 0.02, 0.2], rot: [0, 0, (i - 1.5) * 0.35] });
+  }),
+
+  wreck_bow: () => kitModel((add, s) => {
+    add(s.dome(1.1, 10), 'raked', { scale: [1, 0.16, 0.8] });
+    const g = kitSub(add, [0, 0.02, 0], [0, 0.5, 0.18]);
+    g(s.box(0.1, 0.1, 2.0), 'wood_dark', { at: [0, 0, -0.1] });
+    for (let i = 0; i < 5; i++) {
+      const z = -0.85 + i * 0.4, R = 0.52 - i * 0.07;
+      g(s.arc(R, 0.035, Math.PI, 10), 'wood_light', { at: [0, R, z], rot: [0, 0, Math.PI] });
+    }
+    for (const [x, y, z, rz, len] of [[0.44, 0.34, -0.25, 0.45, 1.5], [0.48, 0.12, -0.15, 0.0, 1.3], [0.4, 0.55, -0.45, 0.8, 0.9], [-0.46, 0.15, -0.5, 0, 0.8]]) {
+      g(s.box(0.05, 0.13, len), 'wood_dark', { at: [x, y, z], rot: [0, 0, rz], jitter: 0.015, seed: 340 + x * 10 });
+    }
+    g(s.box(0.1, 1.0, 0.1), 'wood_dark', { at: [0, 0, 0.92], rot: [0.32, 0, 0] });
+    g(s.cyl(0.06, 0.075, 0.9, 6), 'wood_light', { at: [0, 0.05, -0.35], rot: [-0.3, 0, 0.25] });
+    g(s.box(0.42, 0.36, 0.015), 'canvas', { at: [-0.18, 0.62, -0.45], rot: [0.1, 0.3, 0.3], jitter: 0.03, seed: 345 });
+    for (let i = 0; i < 5; i++) add(s.cone(0.04, 0.3, 3), 'leaf_jungle', { at: [0.55 + i * 0.05, 0.02, -0.3 + i * 0.08], rot: [0, 0, (i - 2) * 0.3] });
+    add(s.star(0.08, 0.035, 0.025), 'coral', { at: [-0.6, 0.06, 0.45], rot: [-Math.PI / 2, 0, 0.4] });
+  }),
+
+  buoy: () => kitModel((add, s) => {
+    add(s.dome(0.38, 10), 'raked', { scale: [1, 0.2, 1] });
+    const g = kitSub(add, [0, 0, 0], [0.14, 0, 0.1]);
+    g(s.cyl(0.24, 0.28, 0.3, 10), 'cloth_red', { at: [0, 0.02, 0] });
+    g(s.cyl(0.245, 0.245, 0.08, 10), 'frosting', { at: [0, 0.32, 0] });
+    g(s.cone(0.24, 0.18, 10), 'cloth_red', { at: [0, 0.4, 0] });
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI * 2;
+      g(s.box(0.022, 0.42, 0.022), 'iron', { at: [Math.sin(a) * 0.1, 0.52, Math.cos(a) * 0.1] });
+    }
+    g(s.ball(0.075, 1), 'window_lit', { at: [0, 0.78, 0] });
+    g(s.cone(0.12, 0.1, 6), 'iron', { at: [0, 0.94, 0] });
+    g(s.ring(0.27, 0.025, 12), 'rope', { at: [0, 0.16, 0] });
+    add(s.box(0.16, 0.12, 0.16), 'stone', { at: [0.42, 0, 0.2], rot: [0, 0.4, 0] });
+    for (let i = 0; i < 4; i++) add(s.ring(0.035, 0.012, 6), 'iron', { at: [0.18 + i * 0.06, 0.04, 0.08 + i * 0.03], rot: [i % 2 ? Math.PI / 2 : 0, 0, 0] });
+  }),
+
+  kelp: () => kitModel((add, s) => {
+    add(s.rock(0.16), 'stone', { at: [0, 0.04, 0], scale: [1.3, 0.45, 1], jitter: 0.02, seed: 350 });
+    const rnd = kitRand(351);
+    for (let k = 0; k < 5; k++) {
+      let p = [Math.sin(k * 1.3) * 0.12, 0.04, Math.cos(k * 1.3) * 0.12];
+      const n = 5 + Math.floor(rnd() * 3), yaw = rnd() * 3;
+      for (let i = 0; i < n; i++) {
+        const lz = Math.sin(i * 1.4 + k) * 0.28;
+        add(s.box(0.09 - i * 0.006, 0.24, 0.018), k % 2 ? 'leaf_jungle' : 'moss', { at: p, rot: [0, yaw + i * 0.4, lz] });
+        p = [p[0] - Math.sin(lz) * 0.22, p[1] + Math.cos(lz) * 0.22, p[2]];
+        if (i % 2) add(s.ball(0.03, 0), 'hay', { at: [p[0] + 0.04, p[1] - 0.06, p[2]] });
+      }
+    }
+  }),
+
+  reef_arch: () => kitModel((add, s) => {
+    add(s.arc(0.85, 0.22, Math.PI, 10), 'stone', { at: [0, 0.05, 0], jitter: 0.07, seed: 360 });
+    for (const sx of [-1, 1]) add(s.rock(0.32), 'stone', { at: [sx * 0.88, 0.16, 0], scale: [1.1, 0.7, 1], jitter: 0.05, seed: 361 + sx });
+    const rnd = kitRand(362);
+    kitCoral(add, s, 'reef_violet', [-0.3, 0.9, 0], 0.2, 0.045, 0.1, 0.3, 1, rnd);
+    kitCoral(add, s, 'coral', [0.35, 0.88, 0.05], 0.18, 0.04, -0.2, -0.3, 1, rnd);
+    add(s.sector(0.35, 0.2 * Math.PI, 0.8 * Math.PI, 0.025, 7), 'coral', { at: [-0.9, 0.3, 0.15], rot: [0, 0.6, 0], jitter: 0.02, seed: 363 });
+    add(s.sector(0.3, 0.2 * Math.PI, 0.8 * Math.PI, 0.025, 7), 'reef_violet', { at: [0.95, 0.3, -0.1], rot: [0, -0.8, 0], jitter: 0.02, seed: 364 });
+    for (const [x, z, h] of [[0.55, 0.35, 0.3], [0.65, 0.25, 0.22], [-0.55, -0.35, 0.26]]) add(s.cyl(0.05, 0.04, h, 7), 'reef_teal', { at: [x, 0, z] });
+    kitClam(add, s, [0.05, 0, 0.45], 0.45, 365);
+    add(s.star(0.09, 0.04, 0.03), 'coral', { at: [-0.35, 0.02, 0.5], rot: [-Math.PI / 2, 0, 0.4] });
+  }),
+
+  pearl_grotto: () => kitModel((add, s) => {
+    add(s.cyl(1.25, 1.3, 0.1, 12), 'footing');
+    add(s.cave(1.05, Math.PI * 0.62), 'stone', { at: [0, 0.08, -0.1], scale: [1, 0.85, 0.95], jitter: 0.07, seed: 370 });
+    add(s.cave(1.0, Math.PI * 0.62), 'stone', { at: [0, 0.08, -0.1], scale: [-1, 0.8, 0.9] });
+    add(s.cyl(0.95, 0.95, 0.03, 12), 'raked', { at: [0, 0.08, -0.1] });
+    kitClam(add, s, [0, 0.1, -0.25], 1.15, 371);
+    const rnd = kitRand(372);
+    kitCoral(add, s, 'reef_violet', [-0.85, 0.1, 0.5], 0.26, 0.05, 0.2, 0.3, 1, rnd);
+    kitCoral(add, s, 'coral', [0.85, 0.1, 0.45], 0.24, 0.05, 0.2, -0.3, 1, rnd);
+    add(s.ball(0.3, 1), 'moss', { at: [0, 0.95, -0.15], scale: [1.6, 0.3, 1.2], jitter: 0.03, seed: 373 });
+    for (const [x, z] of [[0.6, 0.9], [-0.45, 0.95]]) add(s.rock(0.1), 'stone', { at: [x, 0.08, z] });
+  }),
+
+  /* --- Starfall ---------------------------------------------------------- */
+
+  crystal: () => kitModel((add, s) => {
+    add(s.rock(0.2), 'stone', { at: [0, 0.05, 0], scale: [1.3, 0.5, 1.1], jitter: 0.03, seed: 380 });
+    for (const [x, z, r, h, lx, lz] of [[0, 0, 0.11, 0.52, 0, 0], [0.13, 0.05, 0.07, 0.32, 0.1, -0.5], [-0.12, 0.06, 0.07, 0.28, 0.3, 0.45],
+                                        [0.03, -0.13, 0.065, 0.26, -0.5, 0.1], [-0.05, 0.15, 0.05, 0.2, 0.5, -0.2]]) {
+      kitShard(kitSub(add, [x, 0.04, z], [lx, x * 3, lz]), s, r, h);
+    }
+  }),
+
+  moon_lamp: () => kitModel((add, s) => {
+    add(s.cyl(0.11, 0.13, 0.06, 6), 'stone');
+    add(s.cyl(0.025, 0.035, 1.5, 6), 'iron');
+    add(s.arc(0.16, 0.02, Math.PI * 1.25, 10), 'iron', { at: [0.16, 1.5, 0], rot: [0, 0, -Math.PI * 0.25] });
+    add(s.box(0.01, 0.1, 0.01), 'iron', { at: [0.32, 1.34, 0] });
+    add(s.arc(0.17, 0.06, Math.PI * 1.15, 12), 'moon', { at: [0.32, 1.2, 0], rot: [0, 0, Math.PI * 0.95] });
+    add(s.star(0.06, 0.025, 0.025), 'star', { at: [0.42, 1.1, 0] });
+    add(s.box(0.006, 0.12, 0.006), 'iron', { at: [0.42, 1.14, 0] });
+  }),
+
+  star_lantern: () => kitModel((add, s) => {
+    add(s.cyl(0.1, 0.12, 0.06, 6), 'stone');
+    add(s.cyl(0.025, 0.035, 1.25, 6), 'wood_dark');
+    add(s.box(0.04, 0.04, 0.04), 'gold', { at: [0, 1.25, 0] });
+    for (const r of [0, Math.PI / 2]) add(s.star(0.2, 0.09, 0.07), 'star', { at: [0, 1.5, 0], rot: [0, r, 0] });
+    add(s.cyl(0.008, 0.008, 0.08, 4), 'gold', { at: [0, 1.27, 0] });
+  }),
+
+  telescope: () => kitModel((add, s) => {
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI * 2;
+      add(s.cyl(0.02, 0.025, 0.95, 5), 'wood_dark', { at: [Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3], rot: [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32] });
+    }
+    add(s.ball(0.05, 0), 'gold', { at: [0, 0.9, 0] });
+    const g = kitSub(add, [0, 0.9, 0], [-0.75, 0.6, 0]);
+    g(s.cyl(0.07, 0.09, 0.85, 8), 'gift_a', { at: [0, -0.32, 0] });
+    for (const y of [-0.3, 0.1, 0.5]) g(s.cyl(0.095, 0.095, 0.04, 8), 'gold', { at: [0, y, 0] });
+    g(s.cyl(0.03, 0.035, 0.14, 6), 'gold', { at: [0, -0.44, 0] });
+    g(s.cyl(0.065, 0.065, 0.01, 8), 'crystal', { at: [0, 0.535, 0] });
+    add(s.cyl(0.14, 0.14, 0.04, 8), 'wood_light', { at: [0.45, 0.32, 0.25] });
+    add(s.cyl(0.03, 0.03, 0.32, 5), 'wood_dark', { at: [0.45, 0, 0.25] });
+    add(s.box(0.22, 0.01, 0.16), 'canvas', { at: [0.45, 0.36, 0.25], rot: [0, 0.4, 0] });
+    add(s.star(0.025, 0.012, 0.005), 'star', { at: [0.45, 0.375, 0.25], rot: [-Math.PI / 2, 0, 0] });
+  }),
+
+  glow_shrooms: () => kitModel((add, s) => {
+    add(s.ball(0.3, 1), 'moss', { scale: [1.2, 0.18, 1], jitter: 0.02, seed: 390 });
+    for (const [x, z, r, h, l] of [[0, 0, 0.13, 0.26, 0.05], [0.17, 0.08, 0.09, 0.18, -0.2], [-0.14, 0.1, 0.08, 0.15, 0.25],
+                                   [0.06, -0.16, 0.07, 0.13, 0.1], [-0.2, -0.1, 0.05, 0.1, -0.3], [0.25, -0.12, 0.04, 0.08, 0.3]]) {
+      kitShroom(kitSub(add, [x, 0.02, z], [l, x * 5, -l]), s, r, h, 'glow_shroom');
+    }
+  }),
+
+  cloud_bench: () => kitModel((add, s) => {
+    for (const x of [-0.4, -0.13, 0.13, 0.4]) add(s.ball(0.2, 1), 'cloud', { at: [x, 0.32, 0], scale: [1, 0.7, 1], jitter: 0.02, seed: 400 + x * 10 });
+    for (const x of [-0.3, 0, 0.3]) add(s.ball(0.19, 1), 'cloud', { at: [x, 0.6, -0.17], scale: [1, 0.9, 0.7] });
+    for (const sx of [-1, 1]) {
+      add(s.ball(0.14, 1), 'cloud', { at: [sx * 0.56, 0.46, -0.02] });
+      add(s.ball(0.15, 1), 'cloud', { at: [sx * 0.34, 0.1, 0], scale: [1, 0.8, 1] });
+    }
+    add(s.star(0.11, 0.05, 0.06), 'star', { at: [0.22, 0.5, 0.02], rot: [-0.5, 0.2, 0.3] });
+    add(s.ball(0.07, 1), 'moon', { at: [-0.25, 0.5, 0.02], scale: [1, 0.7, 1] });
+  }),
+
+  planet_orb: () => kitModel((add, s) => {
+    add(s.cyl(0.22, 0.28, 0.12, 8), 'stone');
+    add(s.cyl(0.1, 0.14, 0.5, 8), 'stone', { at: [0, 0.12, 0] });
+    add(s.cyl(0.2, 0.12, 0.08, 8), 'stone', { at: [0, 0.62, 0] });
+    add(s.ball(0.22, 1), 'planet', { at: [0, 1.05, 0] });
+    add(s.ring(0.36, 0.022, 18), 'gold', { at: [0, 1.05, 0], rot: [0.4, 0, 0.3] });
+    add(s.ball(0.06, 1), 'moon', { at: [0.44, 1.2, 0.05] });
+  }),
+
+  moonflowers: () => kitModel((add, s) => {
+    for (const [x, z, a] of [[0.1, -0.15, 3.0], [-0.18, 0.02, 4.2], [0.2, 0.15, 1.5], [-0.05, 0.22, 0.3]]) kitLeaf(add, s, 'leaf_dark', [x, 0.02, z], a, 0.17, 0.06);
+    for (const [x, z, h] of [[0, 0, 0.45], [0.16, 0.08, 0.32], [-0.14, 0.1, 0.36], [0.05, -0.16, 0.28], [-0.12, -0.1, 0.24]]) {
+      add(s.cyl(0.01, 0.014, h, 4), 'leaf_dark', { at: [x, 0, z], rot: [x * 0.6, 0, -z * 0.6] });
+      const g = kitSub(add, [x, h, z], [-0.5, x * 9, 0]);
+      for (let i = 0; i < 5; i++) {
+        g(s.cone(0.04, 0.11, 3), 'moon', { rot: [0, i / 5 * Math.PI * 2, 1.25], scale: [1, 1, 0.35] });
+      }
+      g(s.ball(0.025, 0), 'star', { at: [0, 0.01, 0] });
+    }
+  }),
+
+  crystal_spire: () => kitModel((add, s) => {
+    add(s.cyl(1.0, 1.05, 0.1, 10), 'footing');
+    add(s.rock(0.5), 'stone', { at: [0, 0.15, 0], scale: [1.6, 0.5, 1.4], jitter: 0.06, seed: 410 });
+    kitShard(kitSub(add, [0, 0.2, 0], [0, 0.3, 0]), s, 0.26, 1.9);
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * Math.PI * 2, r = 0.42 + (i % 2) * 0.2;
+      kitShard(kitSub(add, [Math.sin(a) * r, 0.12, Math.cos(a) * r], [Math.cos(a) * 0.45, a, -Math.sin(a) * 0.45]), s, 0.1 + (i % 3) * 0.03, 0.4 + (i % 3) * 0.25);
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + 0.3;
+      add(s.rock(0.09), 'stone', { at: [Math.sin(a) * 0.95, 0.08, Math.cos(a) * 0.95] });
+    }
+  }),
+
+  star_arch: () => kitModel((add, s) => {
+    for (const sx of [-1, 1]) {
+      add(s.cyl(0.14, 0.17, 0.3, 6), 'stone', { at: [sx * 0.95, 0, 0] });
+      add(s.cyl(0.05, 0.06, 1.0, 6), 'iron', { at: [sx * 0.95, 0.3, 0] });
+    }
+    add(s.arc(0.95, 0.045, Math.PI, 16), 'iron', { at: [0, 1.3, 0] });
+    add(s.arc(0.85, 0.02, Math.PI, 16), 'gold', { at: [0, 1.3, 0] });
+    for (let i = 1; i < 8; i++) {
+      const a = i / 8 * Math.PI, x = Math.cos(a) * 0.85, y = 1.3 + Math.sin(a) * 0.85;
+      const drop = 0.12 + (i % 3) * 0.1;
+      add(s.box(0.008, drop, 0.008), 'gold', { at: [x, y - drop, 0] });
+      add(s.star(0.08 + (i % 2) * 0.03, 0.035 + (i % 2) * 0.012, 0.04), 'star', { at: [x, y - drop - 0.06, 0], rot: [0, i * 0.5, 0] });
+    }
+    add(s.star(0.2, 0.09, 0.07), 'star', { at: [0, 2.35, 0] });
+  }),
+});
+
 /* --- the island ---------------------------------------------------------
    Terrain is a base function plus an editable offset field. The base comes
    from a seed, so every island is a different shape; the offset grid is what
@@ -2874,6 +3931,31 @@ const PACK_TINTS = {
   raked:   [0xE4D8BC, 0xE6EAF0, 0xDCC69C, 0xF0E2D6, 0xD2C8AE],
   moss:    [0x6A8A44, 0xA8BAB4, 0x82803A, 0x7EA05E, 0x4E7046],
   koi:     [0xE9823A, 0xDA9470, 0xE2782A, 0xF2907C, 0xDD7A3A],
+
+  // Harvest. The pumpkins deepen in autumn and pale under frost.
+  pumpkin:      [0xE58A2E, 0xD8925A, 0xE07A1E, 0xEE9A52, 0xD27A2C],
+  mushroom_cap: [0xC8483A, 0xB8676A, 0xC0402A, 0xD8607A, 0xB0463A],
+  wax:          [0xF2E8D2],
+  // Winter. Snow is snow in any season; that is half the joke of a summer snowman.
+  snow:         [0xF4F6F8],
+  ice:          [0xBFE2EE],
+  gift_a:       [0x5A8FC4],
+  gift_b:       [0xE8C24A],
+  // Sugar.
+  candy_pink:   [0xEE7FA6],
+  candy_mint:   [0x6FD3B0],
+  candy_lemon:  [0xF4CF4E],
+  frosting:     [0xFFF4EC],
+  choc:         [0x6A4030],
+  ginger:       [0xC08048],
+  // Reef.
+  reef_violet:  [0x9C7AD0],
+  reef_teal:    [0x4FB8B0],
+  gold:         [0xE8B83A],
+  iron:         [0x4A4E56],
+  // Starfall.
+  planet:       [0x8A7AD8],
+  cloud:        [0xEDEAF6],
 };
 PALETTES.forEach((pal, i) => {
   for (const slot in PACK_TINTS) {
@@ -3898,6 +4980,33 @@ const GLOW_SOURCES = {
   stone_lantern:{ color: 0xFFCE86, range: 5.0,  power: 1.1, height: 0.7 },
   tea_house:   { color: 0xFFC978, range: 5.5,  power: 1.0, height: 0.6 },
   pagoda:      { color: 0xFFC978, range: 7.0,  power: 1.3, height: 1.4 },
+  jack_lantern:   { color: 0xFFA040, range: 4.0, power: 0.9, height: 0.45 },
+  cauldron:       { color: 0x7CFFB0, range: 3.5, power: 0.7, height: 0.55 },
+  mushroom_house: { color: 0xFFC978, range: 5.0, power: 0.9, height: 0.65 },
+  pumpkin_cottage:{ color: 0xFFB060, range: 6.0, power: 1.1, height: 0.9 },
+  ghost:          { color: 0xA8C4FF, range: 3.5, power: 0.6, height: 0.95 },
+  crooked_tree:   { color: 0xFFC978, range: 3.5, power: 0.6, height: 0.9 },
+  igloo:          { color: 0xFFC978, range: 4.5, power: 0.8, height: 0.4 },
+  festive_pine:   { color: 0xFFD890, range: 4.0, power: 0.7, height: 1.0 },
+  light_post:     { color: 0xFFD890, range: 4.5, power: 0.9, height: 1.3 },
+  cocoa_stand:    { color: 0xFFC978, range: 4.0, power: 0.8, height: 1.2 },
+  ice_pond:       { color: 0xFFC978, range: 3.5, power: 0.6, height: 1.0 },
+  ice_palace:     { color: 0xA8DCFF, range: 7.0, power: 1.2, height: 1.4 },
+  town_tree:      { color: 0xFFD890, range: 6.0, power: 1.2, height: 2.0 },
+  candy_cane_lamp:{ color: 0xFFC978, range: 4.5, power: 0.9, height: 1.25 },
+  cupcake_house:  { color: 0xFFC978, range: 5.0, power: 0.9, height: 0.6 },
+  gingerbread_house:{ color: 0xFFC978, range: 5.0, power: 0.9, height: 0.6 },
+  cake_castle:    { color: 0xFFC978, range: 8.0, power: 1.3, height: 1.4 },
+  buoy:           { color: 0xFFE0A0, range: 4.0, power: 0.8, height: 0.8 },
+  giant_clam:     { color: 0xE8D8FF, range: 3.0, power: 0.6, height: 0.35 },
+  pearl_grotto:   { color: 0xE8D8FF, range: 4.5, power: 0.9, height: 0.6 },
+  crystal:        { color: 0x7FE0FF, range: 4.0, power: 0.9, height: 0.4 },
+  crystal_spire:  { color: 0x7FE0FF, range: 7.0, power: 1.4, height: 1.2 },
+  moon_lamp:      { color: 0xFFF0C0, range: 5.0, power: 1.0, height: 1.2 },
+  star_lantern:   { color: 0xFFE080, range: 5.0, power: 1.0, height: 1.5 },
+  glow_shrooms:   { color: 0x60FFC8, range: 3.5, power: 0.7, height: 0.3 },
+  star_arch:      { color: 0xFFE080, range: 6.0, power: 1.1, height: 1.6 },
+  moonflowers:    { color: 0xFFF0C0, range: 2.5, power: 0.4, height: 0.35 },
 };
 
 /* A soft halo billboard at each source, so a lamp reads as glowing even when
@@ -4100,6 +5209,15 @@ const SURFACE = {
   arcane:      { roughness: 0.25, metalness: 0.0 },
   tome_mote:   { roughness: 0.25, metalness: 0.0 },
   water:       { roughness: 0.22, metalness: 0.1 },
+  ice:         { roughness: 0.18, metalness: 0.05 },
+  crystal:     { roughness: 0.15, metalness: 0.0 },
+  pearl:       { roughness: 0.2,  metalness: 0.1 },
+  gold:        { roughness: 0.35, metalness: 0.55 },
+  iron:        { roughness: 0.55, metalness: 0.35 },
+  candy_pink:  { roughness: 0.45, metalness: 0.0 },
+  candy_mint:  { roughness: 0.45, metalness: 0.0 },
+  candy_lemon: { roughness: 0.45, metalness: 0.0 },
+  snow:        { roughness: 0.95, metalness: 0.0 },
   stone:       { roughness: 0.92, metalness: 0.0 },
   wall_stone:  { roughness: 0.9,  metalness: 0.0 },
   slate:       { roughness: 0.74, metalness: 0.0 },
@@ -4193,6 +5311,9 @@ const moon = new THREE.Mesh(
 moon.visible = false;
 scene.add(moon);
 
+// Every slot that lights up after dark: the baked ones and the kit's.
+const GLOW_SLOTS = [...new Set(['window_lit', 'flame', 'arcane'].concat(Object.keys(KIT_GLOW)))];
+
 function applyTimeOfDay() {
   if (!sceneReady) return;
   const p = PALETTES[state.paletteIndex % PALETTES.length];
@@ -4230,7 +5351,7 @@ function applyTimeOfDay() {
   renderer.toneMappingExposure = state.settings.exposure * (1 - night * 0.28);
 
   // Windows, lanterns and fires only earn their glow once it's dark.
-  for (const slot of ['window_lit', 'flame', 'arcane']) {
+  for (const slot of GLOW_SLOTS) {
     const mats = TINTABLE[slot];
     if (!mats) continue;
     for (const m of mats) {
@@ -5374,7 +6495,9 @@ function resolvePlacement(typeId, x, z) {
 const FREE_YAW = new Set(['pine', 'tree_round', 'palm', 'bush', 'flowers', 'rock',
   'jungle_tree', 'bamboo', 'fern', 'fruit_bush', 'jungle_flower',
   'coral', 'driftwood', 'reeds', 'crate', 'barrel', 'pine_great', 'oak_great',
-  'sakura', 'maple', 'bonsai', 'moss_boulder', 'great_sakura']);
+  'sakura', 'maple', 'bonsai', 'moss_boulder', 'great_sakura',
+  'pumpkin', 'haystack', 'corn_stalks', 'crooked_tree', 'festive_pine', 'presents', 'lollipop_tree',
+  'gumdrop_bush', 'macaron_stack', 'coral_branch', 'coral_fan', 'kelp', 'crystal', 'glow_shrooms', 'moonflowers']);
 const FIXED_YAW = new Set(['fence', 'path', 'field', 'clear', 'raise', 'lower', 'level']);
 
 function siteHash(x, z) {
@@ -5687,11 +6810,14 @@ const spinners = [];
 const FLOATERS = {
   library:    { mats: ['tome_cover', 'tome_page', 'tome_mote'] },
   great_tome: { mats: ['tome_mote'] },        // only the motes drift; the book stays put
+  ghost:      { mats: ['ghost', 'iron'] },     // the ghost drifts over its stone
+  planet_orb: { mats: ['planet', 'gold', 'moon'] },
 };
 const floaters = [];
 
 const SWAYERS = new Set(['pine', 'tree_round', 'bush', 'flowers', 'pine_great', 'oak_great',
-                         'sakura', 'maple', 'great_sakura']);
+                         'sakura', 'maple', 'great_sakura',
+                         'corn_stalks', 'crooked_tree', 'festive_pine', 'lollipop_tree', 'kelp', 'moonflowers']);
 const swayers = [];
 
 function spawn(b) {
@@ -6413,7 +7539,9 @@ function updateHens(dt) {
 }
 
 const GATHERING = ['stall', 'market_hall', 'well', 'fountain', 'gazebo', 'campfire', 'signal_fire', 'shelter', 'library', 'shrine', 'orchard',
-                   'tea_house', 'pagoda', 'koi_pond'];
+                   'tea_house', 'pagoda', 'koi_pond',
+                   'cauldron', 'hay_maze', 'cocoa_stand', 'ice_pond', 'town_tree', 'ice_cream_cart',
+                   'donut_swing', 'telescope', 'cloud_bench', 'star_arch'];
 
 /* --- birds ---------------------------------------------------------------
    A few always crossing the sky. Plant trees and they start coming down to
@@ -6424,6 +7552,7 @@ const PERCH_HEIGHT = {
   pine: 1.55, tree_round: 1.35, palm: 2.30, jungle_tree: 3.15,
   pine_great: 3.05, oak_great: 2.75, bush: 0.55, fruit_bush: 0.7,
   sakura: 1.45, maple: 1.35, great_sakura: 2.7,
+  crooked_tree: 1.25, festive_pine: 1.3, town_tree: 3.0, lollipop_tree: 1.95,
 };
 const birds = [];
 const birdRoot = new THREE.Group();
@@ -6586,6 +7715,8 @@ const DOOR_OUT = {
   cottage: 1.25, cottage_tall: 1.15, bungalow: 1.30, manor: 1.60, tower: 1.35,
   windmill: 1.60, lighthouse: 1.45, barn: 1.45, castle: 2.30, shelter: 1.05,
   stall: 1.20, market_hall: 1.90, library: 2.35, tea_house: 1.30,
+  mushroom_house: 0.95, pumpkin_cottage: 1.40, igloo: 1.45, ice_palace: 1.45,
+  cupcake_house: 1.00, gingerbread_house: 1.00, cake_castle: 1.95,
 };
 
 function doorOf(b) {
@@ -6937,7 +8068,9 @@ function walkable(x, z, ignoreUid) {
    the ground under itself" — true of twenty-two things including fountains,
    farm plots and drying racks. Asking for a bench away from the houses then
    counted a fountain as a house. These lists say what was actually meant. */
-const HOMES = ['cottage', 'cottage_tall', 'bungalow', 'manor', 'tower', 'castle'];
+const HOMES = ['cottage', 'cottage_tall', 'bungalow', 'manor', 'tower', 'castle',
+               'mushroom_house', 'pumpkin_cottage', 'igloo', 'ice_palace', 'cupcake_house',
+               'gingerbread_house', 'cake_castle'];
 const isHome = (t) => HOMES.indexOf(t) >= 0;
 
 /* Anything people would congregate at. A quiet corner has to be away from these
@@ -7063,7 +8196,7 @@ function updateRequests(dt) {
    Nothing announces this. It wants ten or more pines standing close enough
    together to count as one wood, and it picks a spot on the outside looking in.
    ------------------------------------------------------------------------ */
-const EVERGREENS = ['pine', 'pine_great'];
+const EVERGREENS = ['pine', 'pine_great', 'festive_pine'];
 const WOOD_NEED = 10;
 const WOOD_REACH = 5.5;      // how close pines must be to count as one wood
 let bear = null;
@@ -8275,6 +9408,17 @@ const FOUND_METHOD = {
   pagoda: 'three stone lanterns',
   great_sakura: 'three cherry trees',
   zen_garden: 'three runs of stepping stones',
+  pumpkin_cottage: 'three pumpkin patches',
+  hay_maze: 'three haystacks',
+  snow_family: 'three snowmen',
+  ice_palace: 'three igloos',
+  town_tree: 'three festive pines',
+  cake_castle: 'three cupcake houses',
+  candy_grove: 'three gumdrop patches',
+  reef_arch: 'three branch corals',
+  pearl_grotto: 'three giant clams',
+  crystal_spire: 'three crystal clusters',
+  star_arch: 'three star lanterns',
 };
 
 /* What a locked entry says. Enough to know the kind of thing it is and roughly
@@ -8295,6 +9439,17 @@ const LOCKED_HINT = {
   pagoda: 'somewhere quiet',
   great_sakura: 'the blossom',
   zen_garden: 'somewhere quiet',
+  pumpkin_cottage: 'somewhere to live',
+  hay_maze: 'the farm',
+  snow_family: 'the snow',
+  ice_palace: 'somewhere to live',
+  town_tree: 'the snow',
+  cake_castle: 'somewhere to live',
+  candy_grove: 'something sweet',
+  reef_arch: 'the reef',
+  pearl_grotto: 'the reef',
+  crystal_spire: 'the stars',
+  star_arch: 'the stars',
 };
 
 function openFound() {
@@ -8575,13 +9730,23 @@ const RANKS = [
                                           'signpost', 'stall'] },
   { at: 2800,  name: 'Harbour',   opens: ['shelter', 'raft', 'crate', 'barrel', 'torch',
                                           'fish_rack', 'palm', 'reeds', 'driftwood', 'coral'] },
+  { at: 3400,  name: 'Harvest',   opens: ['pumpkin', 'jack_lantern', 'haystack', 'scarecrow', 'corn_stalks',
+                                          'crooked_tree', 'cauldron', 'mushroom_house', 'ghost'] },
   { at: 4000,  name: 'Blossom',   opens: ['sakura', 'maple', 'bonsai', 'stone_lantern', 'torii',
                                           'koi_pond', 'arch_bridge', 'raked_sand', 'stepping_stones',
                                           'moss_boulder', 'water_basin', 'tea_house'] },
   { at: 5200,  name: 'Village',   opens: ['windmill', 'lighthouse', 'radio'] },
+  { at: 6600,  name: 'Tidepool',  opens: ['coral_branch', 'coral_fan', 'giant_clam', 'treasure_chest', 'anchor',
+                                          'wreck_bow', 'buoy', 'kelp'] },
   { at: 8200,  name: 'Wildwood',  opens: ['jungle_tree', 'bamboo', 'fern', 'fruit_bush',
                                           'jungle_flower', 'totem'] },
+  { at: 10200, name: 'Snowfall',  opens: ['snowman', 'igloo', 'festive_pine', 'presents', 'sled', 'cocoa_stand',
+                                          'ice_pond', 'light_post'] },
   { at: 12500, name: 'Renown',    opens: ['observatory'] },
+  { at: 14500, name: 'Sugarloaf', opens: ['lollipop_tree', 'gumdrop_bush', 'candy_cane_lamp', 'cupcake_house',
+                                          'gingerbread_house', 'donut_swing', 'ice_cream_cart', 'macaron_stack'] },
+  { at: 17000, name: 'Starfall',  opens: ['crystal', 'moon_lamp', 'star_lantern', 'telescope', 'glow_shrooms',
+                                          'cloud_bench', 'planet_orb', 'moonflowers'] },
 ];
 
 /* Which rank is this island at? */

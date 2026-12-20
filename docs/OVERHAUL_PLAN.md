@@ -237,7 +237,8 @@ accent. This sits in shared storage (`SHARED_KEY`), like discoveries do now.
 6. **Extended ranks and archipelago rank.** Slot unlocks.
 7. **Collection Book** with golden variants.
 8. **Guests**, friendship and multiple requests.
-9. **Theme packs 2 to 6** (Harvest, Winter, Sugar, Reef, Starfall) and their palettes.
+9. **Theme packs 2 to 6** (Harvest, Winter, Sugar, Reef, Starfall). ✅ *Done:* 41 placeables and 11
+   merges, see §5.4. The packs reuse the five existing palettes rather than adding new ones.
 10. **Daily gift, real-date seasons, "while you were away"**, and save export/import.
 
 ### 5.1 Live co-op building ✅ *Done (needs a relay to work across the internet)*
@@ -325,6 +326,32 @@ and their baked data is gone from the file (about 200 KB smaller).
 New kit helpers: `KIT_SHAPES.gable` (roof prism), `kitRoof` (two slabs and a ridge cap),
 `kitWindow` (frame, glazing bar, sill and shutters), `kitSub` (place a group as one) and
 `kitPine`.
+
+### 5.4 Theme packs 2 to 6 ✅ *Done*
+
+Five packs, each with eight or nine placeables and two or three merges, all built in code with
+the model kit (52 new models, 93 in all). Each pack has its own toolbar tab, its own rank, a theme
+for harmony scoring and island titles, and Discoveries entries for its merges.
+
+| Pack | Opens at | Placeables | Merges (three of these → that) |
+|---|---|---|---|
+| Harvest | Harvest, 3,400 | pumpkins, jack-o'-lantern, haystack, scarecrow, corn, crooked tree, cauldron, mushroom house, ghost | pumpkins → pumpkin cottage, haystacks → hay maze |
+| Reef | Tidepool, 6,600 | branch coral, fan coral, giant clam, treasure chest, anchor, wrecked bow, buoy, kelp | branch coral → reef arch, clams → pearl grotto |
+| Winter | Snowfall, 10,200 | snowman, igloo, festive pine, presents, sled, cocoa stand, ice pond, lamp post | snowmen → snow family, igloos → ice palace, festive pines → town tree |
+| Sugar | Sugarloaf, 14,500 | lollipop tree, gumdrops, candy-cane lamp, cupcake house, gingerbread house, donut swing, ice-cream cart, macarons | cupcake houses → cake castle, gumdrops → candy grove |
+| Starfall | Starfall, 17,000 | crystal, moon lamp, star lantern, telescope, glow shrooms, cloud bench, planet orb, moonflowers | crystals → crystal spire, star lanterns → star arch |
+
+What each piece is wired into: glow at night (`KIT_GLOW` slots and `GLOW_SOURCES` lights for
+lanterns, crystals, pearls, ghosts, the moon and stars), sway for plants, bob and spin for the
+ghost and planet orb (`FLOATERS`), bird perches, villager gathering spots and homes,
+and the bear's wood count for the pines. New material slots (pumpkin, snow, ice, candy, frosting,
+gingerbread, reef colours, gold, iron and others) take their colours from `PACK_TINTS`. Pumpkin
+and mushroom caps change with the palette; the rest keep one colour in every palette. The toolbar
+tabs now scroll sideways on narrow screens.
+
+New kit shapes and helpers: `dome`, `arc`, `star`, `sector`, `vault` and `cave` shapes, plus
+`kitPumpkin`, `kitShroom`, `kitSnowman`, `kitGift`, `kitLollipop`, `kitGumdrop`, `kitCoral`,
+`kitClam`, `kitShard`, `kitLimb` and `kitLeaf`.
 
 ---
 
