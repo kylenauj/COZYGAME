@@ -240,6 +240,37 @@ accent. This sits in shared storage (`SHARED_KEY`), like discoveries do now.
 9. **Theme packs 2 to 6** (Harvest, Winter, Sugar, Reef, Starfall) and their palettes.
 10. **Daily gift, real-date seasons, "while you were away"**, and save export/import.
 
+### 5.1 Live co-op building ✅ *Done (needs a relay to work across the internet)*
+
+One player opens their island ("Build together" on the menu) and gets a five-letter code and an
+invite link (`#join=CODE`). Up to five friends join and build on the same island live.
+
+- **Host-authoritative.** The host's browser holds the only real island. A guest's click is a
+  request (`place`, `remove`, `move`, `landStart`/`land`/`landEnd`, `undo`, `redo`). The host
+  checks it with the same rules as its own clicks (`placeReason`), runs it through the same
+  functions, and refuses with a reason the guest sees as a toast.
+- **Shared action functions.** `eraseBuilding(uid)`, `moveBuilding(uid,x,z,rot)`,
+  `applyIslandData(d)` and `reloadWorld()` are used by local play and network play alike.
+- **Change lists.** At most five times a second the host diffs the island against a shadow copy
+  and sends what changed: pieces added or removed, ground edits (rounded to 1e-4), paths, fields,
+  charm, score pops and new discoveries. Change lists are numbered; a guest that sees a gap asks
+  for the whole island again. A joining guest gets a chunked snapshot first.
+- **Feels local.** Guests hear their knock at once, paint and sculpt with local prediction, and
+  hold back the host's view of the ground until their stroke is acknowledged, so the brush never
+  flickers. Friends' cursors appear as rings in their colour with a name tag saying what they're
+  holding.
+- **Safe homes.** A guest's own island is saved before joining and never written while away;
+  leaving (or the host closing) loads it back. Requests, secrets and the leaderboard only run on
+  the host. Undo is shared and lives with the host.
+- **Budget-aware.** Cursors 3/s while moving, land strokes in 0.15 s batches, heartbeats every
+  5 s, and nothing while idle. That fits Supabase's free Realtime quota for small groups.
+- **Transport.** `NET_CONFIG` near the "building together" section takes a Supabase project URL
+  and publishable key. With them, Supabase Realtime broadcast relays the messages (the client
+  library loads from jsDelivr only when someone opens or joins an island). Without them the game
+  falls back to a `BroadcastChannel`, which links windows of the same browser. The tests use that.
+- **Also fixed:** boot loaded slot 1's island under the last-used slot's number, so the first
+  save could write slot 1's island over another slot.
+
 ---
 
 ## 6. The adapted prompt (hand this to a coding agent)

@@ -103,6 +103,35 @@ body.is-photo .naujmark{display:none}
   text-transform:uppercase;cursor:pointer}
 .found-close:hover{background:var(--honey);color:#21160c}
 
+/* Building together: the invite panel, friends' name tags, the HUD chip. */
+.coop .found-inner{max-width:440px}
+.coop-section{display:block;margin-top:18px}
+.coop-label{display:block;margin-bottom:6px;font-size:.68rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--sand-faint)}
+.coop-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.coop-note{margin:4px 0 0;font-size:.8rem;line-height:1.45;color:var(--sand-dim)}
+.coop-code{font-family:var(--font-display);font-size:2.6rem;letter-spacing:.2em;color:var(--honey)}
+.coop-code-in{width:8.5em;text-transform:uppercase;letter-spacing:.24em}
+.coop-btn{padding:8px 16px;border:1px solid var(--hairline);border-radius:999px;
+  background:transparent;color:var(--sand);font-family:var(--font-ui);font-size:.78rem;
+  letter-spacing:.06em;cursor:pointer}
+.coop-btn:hover{border-color:var(--honey)}
+.coop-btn:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
+.coop-btn--main{background:var(--honey);border-color:var(--honey);color:#21160c}
+.coop-btn--main:hover{filter:brightness(1.08)}
+.coop-people{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.coop-people li{padding:4px 11px;border:1px solid var(--c);border-radius:999px;
+  font-size:.78rem;color:var(--sand)}
+.coop-people li::before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;
+  border-radius:50%;background:var(--c)}
+.coop-status{min-height:1.2em;margin:14px 0 0;font-size:.8rem;color:var(--honey)}
+.coop-chip{color:var(--honey)}
+.coop-tags{position:fixed;inset:0;z-index:3;pointer-events:none}
+.coop-tag{position:absolute;top:0;left:0;padding:3px 10px 4px;border-radius:999px;
+  background:var(--c);color:#1d1510;font-family:var(--font-ui);font-size:.72rem;font-weight:600;
+  white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;transition:opacity .3s}
+body.is-photo .coop-tags{opacity:0}
+
 /* A single line that appears once, when something is worth pointing out. */
 /* Choosing a season for a new island. Each swatch shows the palette's own
    sky, land and water, so the choice is made by eye rather than by name. */
@@ -586,6 +615,7 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
 <div class="warmth" id="warmth"></div>
 
 <div class="scorepops" id="scorepops"></div>
+<div class="coop-tags" id="coop-tags"></div>
 <div class="inspect" id="inspect" aria-hidden="true"></div>
 
 <button type="button" class="naujmark" id="naujmark" aria-label="Back to kylenauj.com">
@@ -599,6 +629,41 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
     <p class="found-count" id="found-count"></p>
     <div class="found-grid" id="found-grid"></div>
     <button type="button" class="found-close" id="found-close">Close</button>
+  </div>
+</div>
+
+<div class="found coop" id="coop" hidden>
+  <div class="found-inner">
+    <p class="eyebrow">Building together</p>
+    <h2 class="found-title">Build with friends</h2>
+    <label class="coop-section"><span class="coop-label">Your name</span>
+      <input class="board-input" id="coop-name" maxlength="16" placeholder="What friends will see" autocomplete="nickname"></label>
+    <div id="coop-idle">
+      <div class="coop-section"><span class="coop-label">Open your island</span>
+        <p class="coop-note">Friends build on it with you, live. It stays yours, and is saved here as usual.</p>
+        <div class="coop-row"><button type="button" class="coop-btn coop-btn--main" id="coop-host">Open my island</button></div>
+      </div>
+      <div class="coop-section"><span class="coop-label">Join a friend</span>
+        <div class="coop-row">
+          <input class="board-input coop-code-in" id="coop-join-code" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Island code">
+          <button type="button" class="coop-btn" id="coop-join">Join</button>
+        </div>
+      </div>
+    </div>
+    <div id="coop-live" hidden>
+      <div class="coop-section"><span class="coop-label">Island code</span>
+        <div class="coop-code" id="coop-code"></div>
+        <p class="coop-note" id="coop-where"></p>
+        <ul class="coop-people" id="coop-people"></ul>
+        <div class="coop-row">
+          <button type="button" class="coop-btn coop-btn--main" id="coop-copy">Copy invite link</button>
+          <button type="button" class="coop-btn" id="coop-leave">Leave</button>
+        </div>
+      </div>
+    </div>
+    <p class="coop-note" id="coop-local" hidden>No online relay is set up in this copy of the game yet, so for now this links windows of this browser only.</p>
+    <p class="coop-status" id="coop-status" role="status"></p>
+    <button type="button" class="found-close" id="coop-close">Done</button>
   </div>
 </div>
 
@@ -761,6 +826,7 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
       <button type="button" class="link-button" id="hud-menu">Menu</button>
       <button type="button" class="link-button" id="hud-photo">Photo</button>
         <button type="button" class="link-button" id="hud-pause">Pause</button>
+      <button type="button" class="link-button coop-chip" id="hud-coop" hidden></button>
       <span class="hud-count" id="hud-count">0 things built</span>
       <span class="hud-count" id="hud-fps" hidden></span>
       <span class="hud-rank" id="hud-rank-wrap">
@@ -2693,6 +2759,19 @@ const state = {
               grain: 0, vignette: 35, warmth: 0 },
 };
 
+/* Who else is here, when building together. Declared beside state because
+   saving, undo and the frame loop all ask about it. See "building together". */
+const net = {
+  role: null,            // null, 'host' or 'guest'
+  code: '', id: '', name: '', colour: '', hostId: '', hostName: '', lastHostName: '',
+  transport: null, joining: null, people: new Map(),
+  applying: false,       // the host is carrying out a friend's action
+  seq: 0, shadow: null, pops: [], by: new Map(), landDone: [],
+  stroke: null, held: null, awaitLand: 0, awaitSince: 0,
+  queue: [], snapParts: null, resyncing: false,
+  flushIn: 0, flushSoon: false, lastHeard: 0, hbAt: 0,
+};
+
 /* Things you have learned, which follow you between islands. */
 function saveShared() {
   try {
@@ -2716,6 +2795,9 @@ function loadShared() {
 
 function saveGame() {
   saveShared();
+  // A guest is standing on someone else's island: their own stays as it was
+  // left, and is loaded back when they go home.
+  if (net.role === 'guest') return;
   try {
     localStorage.setItem(slotKey(activeSlot), JSON.stringify({
       saveVersion: SAVE_VERSION,
@@ -2772,14 +2854,7 @@ function loadGame() {
     const raw = localStorage.getItem(slotKey(activeSlot));
     if (!raw) return false;
     const d = JSON.parse(raw);
-    state.seed = d.seed || 1;
-    state.paletteIndex = d.paletteIndex || 0;
-    state.charm = d.charm || 0;
-    state.peak = Math.max(d.peak || 0, state.charm);
-    /* Favours already done on this island. These were saved but never read
-       back, so after a reload a finished request could be asked, and paid,
-       a second time. */
-    state.done = d.done || {};
+    applyIslandData(d);
     const stored = (function () {
       try { return localStorage.getItem(NAME_KEY + ':' + activeSlot) || ''; }
       catch (e) { return ''; }
@@ -2788,29 +2863,64 @@ function loadGame() {
     state.islandName = isAutoName(chosen) ? ('Island ' + (activeSlot + 1)) : chosen;
     state.unlocked = d.unlocked || state.unlocked || {};
     state.secrets = d.secrets || {};
-    if (typeof d.timeOfDay === 'number') dayPhase = d.timeOfDay;
-    state.placed = d.placed || (d.buildings ? d.buildings.length : 0);
     refreshDiscovered();
     applyPalette(state.paletteIndex);
     LANDFORMS = generateLandforms(state.seed);
     buildBaseCache();
-    edits = d.edits || {};
-    editHigh = 0;
-    for (const k in edits) noteEdit(edits[k]);
-    paths = d.paths || {};
-    fields = d.fields || {};
-    state.buildings = (d.buildings || []).filter(b => BY_ID[b.typeId]);
-    // Before version 5 buildings carried no record of their points. Give each
-    // what it would have earned, so removing an old cottage costs the same as
-    // removing a new one.
-    for (const b of state.buildings) {
-      if (typeof b.pts !== 'number') b.pts = pointsHeld(b.typeId);
-    }
     Object.assign(state.settings, d.settings || {});
     terrainDirty = true;
     return true;
   } catch (e) { return false; }
 }
+/* The parts of a save that make up the island itself: its ground, what stands
+   on it and what it has earned. Used by loading and by a friend's island
+   arriving over the network, so both read an island the same way. */
+function applyIslandData(d) {
+  state.seed = d.seed || 1;
+  state.paletteIndex = d.paletteIndex || 0;
+  state.charm = d.charm || 0;
+  state.peak = Math.max(d.peak || 0, state.charm);
+  /* Favours already done on this island. These were saved but never read
+     back, so after a reload a finished request could be asked, and paid,
+     a second time. */
+  state.done = d.done || {};
+  if (typeof d.timeOfDay === 'number') dayPhase = d.timeOfDay;
+  state.placed = d.placed || (d.buildings ? d.buildings.length : 0);
+  edits = d.edits || {};
+  editHigh = 0;
+  for (const k in edits) noteEdit(edits[k]);
+  paths = d.paths || {};
+  fields = d.fields || {};
+  state.buildings = (d.buildings || []).filter(b => BY_ID[b.typeId]);
+  // Before version 5 buildings carried no record of their points. Give each
+  // what it would have earned, so removing an old cottage costs the same as
+  // removing a new one.
+  for (const b of state.buildings) {
+    if (typeof b.pts !== 'number') b.pts = pointsHeld(b.typeId);
+  }
+}
+
+/* Rebuild everything seen from the island data now in state: ground, pieces
+   and the people and animals that live among them. */
+function reloadWorld() {
+  LANDFORMS = generateLandforms(state.seed);
+  buildBaseCache();
+  applyPalette(state.paletteIndex);
+  buildTerrain();
+  rebuildWorld();
+  while (villagers.length) villagerRoot.remove(villagers.pop().obj);
+  while (hens.length) villagerRoot.remove(hens.pop().obj);
+  while (birds.length) birdRoot.remove(birds.pop().obj);
+  while (cats.length) villagerRoot.remove(cats.pop().obj);
+  reader = null;
+  librarian = null;
+  syncVillagers();
+  syncHens();
+  syncBirds();
+  syncCats();
+  renderCount();
+}
+
 function hasSave() {
   try { return Boolean(localStorage.getItem(SAVE_KEY)); } catch (e) { return false; }
 }
@@ -2818,6 +2928,7 @@ function hasSave() {
 /* Move to another island. The one being left is written out first. */
 function switchSlot(i) {
   if (i === activeSlot) return;
+  if (net.role) netLeave(true);
   saveGame();
   activeSlot = i;
   try { localStorage.setItem(LAST_SLOT_KEY, String(i)); } catch (e) { /* ignore */ }
@@ -2841,22 +2952,7 @@ function switchSlot(i) {
     state.buildings = [];
   }
 
-  LANDFORMS = generateLandforms(state.seed);
-  buildBaseCache();
-  applyPalette(state.paletteIndex);
-  buildTerrain();
-  rebuildWorld();
-  while (villagers.length) villagerRoot.remove(villagers.pop().obj);
-  while (hens.length) villagerRoot.remove(hens.pop().obj);
-  while (birds.length) birdRoot.remove(birds.pop().obj);
-  while (cats.length) villagerRoot.remove(cats.pop().obj);
-  reader = null;
-  librarian = null;
-  syncVillagers();
-  syncHens();
-  syncBirds();
-  syncCats();
-  renderCount();
+  reloadWorld();
   buildSlotBar();
   refreshBoardPanel();
   saveGame();
@@ -2913,6 +3009,7 @@ function openSeasons() {
 }
 
 function newIsland(seasonIndex) {
+  if (net.role) netLeave(true);
   /* A new island is a new island, including to the scoreboard.
 
      The id was stored per slot and never cleared, so starting fresh in a slot
@@ -3740,6 +3837,7 @@ canvas.addEventListener('pointerdown', e => {
       aoCheap = true;
       levelTargetY = terrainHeight(p.x, p.z);   // Level works toward where you pressed
       applyLandTool(p.x, p.z);
+      if (net.role === 'guest') netLandStart(state.selected, levelTargetY, p.x, p.z);
     }
   }
 
@@ -3802,7 +3900,7 @@ canvas.addEventListener('pointermove', e => {
 
     if (sculpting) {
       const p = pointerToTerrain(e);
-      if (p) applyLandTool(p.x, p.z);
+      if (p) { applyLandTool(p.x, p.z); if (net.role === 'guest') netLandPoint(p.x, p.z); }
       updateBrushRing(e);
       return;
     }
@@ -3819,6 +3917,7 @@ canvas.addEventListener('pointermove', e => {
   if (isLandTool(state.selected)) updateBrushRing(e);
   else updateHover(e);
   inspectHover(e);
+  netCursorSend(e);
 });
 
 canvas.addEventListener('pointerup', e => {
@@ -3842,13 +3941,17 @@ canvas.addEventListener('pointerup', e => {
     syncHens();          // tilling ground brings hens to it
     terrainDirty = true;      // one full-quality rebuild now the drag is over
     reseatAll(); saveGame();
+    if (net.role === 'guest') netLandEnd();
     return;
   }
   if (wasClick && state.screen === 'playing') handleClick(e);
 });
 canvas.addEventListener('pointercancel', e => {
   rig.pointers.delete(e.pointerId); rig.pinch = 0;
-  if (sculpting) { sculpting = false; aoCheap = false; terrainDirty = true; reseatAll(); saveGame(); }
+  if (sculpting) {
+    sculpting = false; aoCheap = false; terrainDirty = true; reseatAll(); saveGame();
+    if (net.role === 'guest') netLandEnd();
+  }
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => {
@@ -4549,6 +4652,38 @@ function reseatAll() {
   }
 }
 
+/* Take one piece away, giving back what it earned. Shared by the eraser and by
+   a friend's eraser arriving over the network. */
+function eraseBuilding(uid) {
+  const doomed = state.buildings.find(b => b.uid === uid);
+  if (!doomed) return false;
+  remember('removing the ' + (BY_ID[doomed.typeId] ? BY_ID[doomed.typeId].name.toLowerCase() : 'piece'));
+  sound('remove');
+  const back = doomed.pts !== undefined ? doomed.pts : pointsHeld(doomed.typeId);
+  takeCharm(back);
+  if (back > 0) {
+    popScore(-back, '', doomed.x, terrainHeight(doomed.x, doomed.z) + 1.1, doomed.z);
+  }
+  puffAt(doomed.typeId, doomed.x, doomed.z, 0.8);
+  removeBuilding(uid);
+  return true;
+}
+
+/* Set a piece down somewhere new. Returns why not, or '' when it moved. */
+function moveBuilding(uid, x, z, rot) {
+  const b = state.buildings.find(q => q.uid === uid);
+  if (!b) return 'Someone else has moved that already';
+  const why = placeReason(b.typeId, x, z, b.uid);
+  if (why) return why;
+  b.x = x; b.z = z; b.rot = rot;
+  if (BY_ID[b.typeId].terrace) terraceUnder(b.x, b.z, standRadius(b.typeId));
+  rebuildWorld();
+  reseatAll();
+  syncVillagers();
+  saveGame();
+  return '';
+}
+
 function pickKind(typeId) {
   if (!BY_ID[typeId]) return;
   if (!isUnlocked(typeId)) { selectTool(typeId); return; }   // says when it arrives
@@ -4566,19 +4701,9 @@ function handleClick(e) {
     raycaster.setFromCamera(pointerNDC, camera);
     const hits = raycaster.intersectObjects(placedRoot.children, true);
     if (hits.length && hits[0].object.userData.uid) {
-      const doomed = state.buildings.find(b => b.uid === hits[0].object.userData.uid);
-      remember('removing the ' + (doomed && BY_ID[doomed.typeId]
-        ? BY_ID[doomed.typeId].name.toLowerCase() : 'piece'));
-      sound('remove');
-      if (doomed) {
-        const back = doomed.pts !== undefined ? doomed.pts : pointsHeld(doomed.typeId);
-        takeCharm(back);
-        if (back > 0) {
-          popScore(-back, '', doomed.x, terrainHeight(doomed.x, doomed.z) + 1.1, doomed.z);
-        }
-        puffAt(doomed.typeId, doomed.x, doomed.z, 0.8);
-      }
-      removeBuilding(hits[0].object.userData.uid);
+      const uid = hits[0].object.userData.uid;
+      if (net.role === 'guest') { sound('remove'); netOp({ op: 'remove', uid }); return; }
+      eraseBuilding(uid);
     }
     return;
   }
@@ -4598,7 +4723,11 @@ function handleClick(e) {
       if (!hits.length || !hits[0].object.userData.uid) return;
       const b = state.buildings.find(x => x.uid === hits[0].object.userData.uid);
       if (!b) return;
-      remember('moving the ' + (BY_ID[b.typeId] ? BY_ID[b.typeId].name.toLowerCase() : 'piece'));
+      // A guest's history lives with the host, which takes its own note when
+      // the move arrives.
+      if (net.role !== 'guest') {
+        remember('moving the ' + (BY_ID[b.typeId] ? BY_ID[b.typeId].name.toLowerCase() : 'piece'));
+      }
       carried = { uid: b.uid, from: { x: b.x, z: b.z, rot: b.rot } };
       toast('Carrying it \u2014 click to set it down, Esc to put it back');
       refreshGhost();
@@ -4610,16 +4739,19 @@ function handleClick(e) {
     const b = state.buildings.find(x => x.uid === carried.uid);
     if (!p || !b) { carried = null; return; }
 
-    const why = placeReason(b.typeId, p.x, p.z, b.uid);
+    const rot = placeYaw(b.typeId, p.x, p.z);
+    if (net.role === 'guest') {
+      const why = placeReason(b.typeId, p.x, p.z, b.uid);
+      if (why) { toast(why); return; }
+      carried = null;
+      refreshGhost();
+      sound('place', placePitch(b.typeId));
+      netOp({ op: 'move', uid: b.uid, x: p.x, z: p.z, rot });
+      return;
+    }
+    const why = moveBuilding(b.uid, p.x, p.z, rot);
     if (why) { toast(why); return; }
-
-    b.x = p.x; b.z = p.z; b.rot = placeYaw(b.typeId, p.x, p.z);
     carried = null;
-    if (BY_ID[b.typeId].terrace) terraceUnder(b.x, b.z, standRadius(b.typeId));
-    rebuildWorld();
-    reseatAll();
-    syncVillagers();
-    saveGame();
     return;
   }
   /* Nothing in hand: clicking something already built picks up another of
@@ -4661,10 +4793,18 @@ function placePitch(typeId) {
 
 function placeAtHover(e) {
   if (!hover || hover.reason || !state.selected) return;
+  if (net.role === 'guest') {
+    // The host builds it and tells everyone; the knock plays here at once so
+    // the click never feels ignored.
+    sound('place', placePitch(state.selected));
+    netOp({ op: 'place', typeId: state.selected, x: hover.x, z: hover.z,
+            rot: placeYaw(state.selected, hover.x, hover.z), alt: Boolean(e && e.altKey) });
+    return;
+  }
   remember('placing the ' + (BY_ID[state.selected] ? BY_ID[state.selected].name.toLowerCase() : 'piece'));
   sound('place', placePitch(state.selected));
   state.placed++;
-  checkNudges(state.selected, hover.x, hover.z);
+  if (!net.applying) checkNudges(state.selected, hover.x, hover.z);
   const placed = addBuilding(state.selected, hover.x, hover.z, placeYaw(state.selected, hover.x, hover.z));
   // Land with a little bounce and a puff, rather than simply being there.
   const landed = placedRoot.children.find(c => c.userData.uid === placed.uid);
@@ -4681,7 +4821,7 @@ function placeAtHover(e) {
 
   // Hold Alt to drop something next to its own kind without fusing, so a dense
   // wood stays a dense wood.
-  if (!e.altKey) tryMerge(placed);
+  if (!(e && e.altKey)) tryMerge(placed);
 
   // Population first, so anyone who has just arrived joins in the cheering.
   syncVillagers();
@@ -6725,7 +6865,7 @@ function loadBoard() {
    however many people play. Naming the island is the one thing we still have to
    ask for, since names are shown publicly. */
 function maybeSubmit() {
-  if (!boardAvailable || state.charm <= 0) return;
+  if (!boardAvailable || state.charm <= 0 || net.role === 'guest') return;
   const nameEl = document.getElementById('board-name');
 
   /* Only a name the player actually chose counts.
@@ -6858,10 +6998,16 @@ function buildMenu() {
   const list = $('menu-list');
   list.innerHTML = '';
   const items = [];
-  if (hasSave()) items.push(['Continue', 'Pick up your island', () => { loadGame(); buildTerrain(); syncSettings(); rebuildWorld(); setScreen('playing'); }]);
+  if (net.role) {
+    items.push(['Continue', net.role === 'host' ? 'Friends are building with you'
+                                                : 'Back to ' + net.hostName + '\u2019s island',
+      () => setScreen('playing')]);
+  } else if (hasSave()) items.push(['Continue', 'Pick up your island', () => { loadGame(); buildTerrain(); syncSettings(); rebuildWorld(); setScreen('playing'); }]);
   items.push([hasSave() ? 'New island' : 'Play', hasSave() ? 'A different shape entirely' : 'Begin your island',
     () => { openSeasons(); }]);
   items.push(['Discoveries', foundNote(), () => openFound()]);
+  items.push(['Build together', net.role ? 'Island ' + net.code + ' \u00b7 ' + (net.people.size + 1) + ' here'
+                                         : 'Invite a friend, or join one', () => openCoop()]);
   items.push(['Options', 'Light, shadow, comfort', () => setScreen('options')]);
   /* "Quit" promises something a web page cannot do, and the screen behind it
      told people to close the tab — which is wrong advice when the game is
@@ -7433,6 +7579,7 @@ function renderHint() {
 const pops = [];
 
 function popScore(points, label, x, y, z) {
+  if (net.role === 'host') net.pops.push([points, label || '', +x.toFixed(2), +y.toFixed(2), +z.toFixed(2)]);
   const layer = document.getElementById('scorepops');
   if (!layer) return;
   const el = document.createElement('div');
@@ -8103,7 +8250,7 @@ function snapshot() {
 
 /* Call BEFORE changing anything, naming what is about to happen. */
 function remember(what) {
-  if (!historyOn) return;
+  if (!historyOn || net.role === 'guest') return;
   future.length = 0;
   history.push({ what, world: snapshot() });
   if (history.length > HISTORY_MAX) history.shift();
@@ -8131,6 +8278,7 @@ function restore(w) {
 }
 
 function undoLast() {
+  if (net.role === 'guest') { netOp({ op: 'undo' }); return; }
   const step = history.pop();
   if (!step) { showNudge('nothing-to-undo', 'Nothing left to undo.'); return; }
   future.push({ what: step.what, world: snapshot() });
@@ -8142,9 +8290,11 @@ function undoLast() {
   }
   sound('undo');
   toast('Undid ' + step.what);
+  return 'Undid ' + step.what;
 }
 
 function redoLast() {
+  if (net.role === 'guest') { netOp({ op: 'redo' }); return; }
   const step = future.pop();
   if (!step) { toast('Nothing to put back'); return; }
   history.push({ what: step.what, world: snapshot() });
@@ -8157,6 +8307,7 @@ function redoLast() {
   }
   sound('redo');
   toast('Put back ' + step.what);
+  return 'Put back ' + step.what;
 }
 
 /* A short line, low on the screen, for things that need saying once. */
@@ -8301,7 +8452,7 @@ function frame(now) {
   updateReader(dt);
   updateLibrarian(dt);
   updateBear(dt);
-  updateRequests(dt);
+  if (net.role !== 'guest') updateRequests(dt);
   updateRadio(dt);
   updateAmbient(real);   // plays on the menu too, and through a pause
   updateHens(dt);
@@ -8313,7 +8464,11 @@ function frame(now) {
   updateCats(dt);
   updateGulls(dt);
   updateFish(dt);
-  if (state.screen === 'playing') { checkSecrets(dt); updateFireflies(dt); }
+  if (state.screen === 'playing') {
+    if (net.role !== 'guest') checkSecrets(dt);
+    updateFireflies(dt);
+  }
+  netDraw(real);
 
   /* Averaged over half a second. A per-frame number jitters too much to read,
      and the point of showing it is to tell a steady 60 from a steady 30. */
@@ -8428,6 +8583,13 @@ const BOOT = [
     }
   }],
   ['Shaping the island', () => {
+    /* Which island was open last has to be known BEFORE loading. Reading it
+       afterwards showed slot one's island under another slot's number, and
+       the first save then wrote slot one's island over that slot. */
+    try {
+      const last = parseInt(localStorage.getItem(LAST_SLOT_KEY) || '0', 10);
+      if (last >= 0 && last < SLOT_COUNT) activeSlot = last;
+    } catch (e) { /* ignore */ }
     if (!loadGame()) {
       state.seed = (Math.random() * 0xFFFFFFFF) >>> 0;
       LANDFORMS = generateLandforms(state.seed);
@@ -8438,10 +8600,6 @@ const BOOT = [
   ['Growing the grass', () => { buildTerrain(); shadeSea(); }],
   ['Filling the bay', () => { animateSea(0); }],
   ['Waking the villagers', () => {
-    try {
-      const last = parseInt(localStorage.getItem(LAST_SLOT_KEY) || '0', 10);
-      if (last >= 0 && last < SLOT_COUNT) activeSlot = last;
-    } catch (e) { /* ignore */ }
     armAudio();
     buildWeather();
     buildGlowPool();
@@ -8459,11 +8617,890 @@ const BOOT = [
 ];
 
 let bootStep = 0;
+/* --- building together -----------------------------------------------------
+
+   One player opens their island and friends join it with a five-letter code.
+   The island stays the host's: their browser holds the only real copy, carries
+   out everyone's actions in the order they arrive, and sends out what changed.
+   A friend's click is a request ("put a cottage here"), never a change of its
+   own, so two people can never disagree about what is standing where.
+
+   What a guest does:
+     - sends each action to the host, playing its sound at once so nothing
+       feels ignored, and lets the host's reply put the piece there;
+     - paints and sculpts land locally as they drag, and holds back the host's
+       view of the ground until the stroke is acknowledged, so the brush never
+       flickers;
+     - keeps their own island untouched in its slot, and goes back to it on
+       leaving.
+
+   The messages are small on purpose. A hosted relay has a budget measured in
+   messages a second, so the host sends a change list a few times a second at
+   most, cursors go out three times a second while moving, and nothing is sent
+   at all while nobody is doing anything.
+
+   Transport: Supabase Realtime when NET_CONFIG has a project in it, which
+   works between any two browsers. Without one it falls back to a
+   BroadcastChannel, which links windows of the same browser — enough to try it
+   and to test it, not enough to play with a friend across town.
+   ------------------------------------------------------------------------ */
+const NET_CONFIG = {
+  supabaseUrl: '',     // e.g. https://abcdefghijklmnop.supabase.co
+  supabaseKey: '',     // the project's publishable (anon) key — safe to ship
+};
+const NET_PROTO = 1;
+const NET_MAX_GUESTS = 5;
+const NET_CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // nothing that reads two ways
+const NET_TICK_MS = 100;
+const NET_PATCH_EVERY = 0.2;     // seconds between change lists, at most
+const NET_CURSOR_EVERY = 0.33;
+const NET_LAND_EVERY = 0.15;
+const NET_HEARTBEAT = 5;         // seconds
+const NET_TIMEOUT = 75;          // a hidden tab's timers slow right down; be patient
+const NET_SNAP_CHUNK = 60000;
+const PEER_COLOURS = ['#f2a65a', '#6cb4e0', '#b08ee0', '#7dcf9a', '#ec7f9e', '#e6d36a'];
+const COOP_NAME_KEY = 'cozy-island:v4:coop-name';
+const LAND_TOOLS_NET = new Set(['path', 'field', 'clear', 'raise', 'lower', 'level']);
+
+const netOnline = () => Boolean(NET_CONFIG.supabaseUrl && NET_CONFIG.supabaseKey);
+const netNow = () => performance.now() / 1000;
+
+function coopName() {
+  let n = '';
+  try { n = localStorage.getItem(COOP_NAME_KEY) || ''; } catch (e) { /* ignore */ }
+  return cleanName(n) || 'Friend';
+}
+function cleanName(n) {
+  return String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
+}
+function netMakeCode() {
+  let c = '';
+  const r = new Uint32Array(5);
+  crypto.getRandomValues(r);
+  for (let i = 0; i < 5; i++) c += NET_CODE_CHARS[r[i] % NET_CODE_CHARS.length];
+  return c;
+}
+const netCleanCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+const finiteAll = (...v) => v.every(n => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < 1e4);
+const round4 = (v) => Math.round(v * 1e4) / 1e4;
+
+/* --- transports ----------------------------------------------------------- */
+function localTransport() {
+  let ch = null, handler = null;
+  return {
+    kind: 'local',
+    open(code) {
+      ch = new BroadcastChannel('cozy-island-' + code);
+      ch.onmessage = (e) => { if (handler) handler(e.data); };
+      return Promise.resolve();
+    },
+    send(m) { if (ch) ch.postMessage(m); },
+    close() { if (ch) ch.close(); ch = null; },
+    onMessage(fn) { handler = fn; },
+  };
+}
+
+let supabaseLoading = null;
+function loadSupabase() {
+  if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
+  if (supabaseLoading) return supabaseLoading;
+  supabaseLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+    s.onload = () => (window.supabase ? resolve(window.supabase) : reject(new Error('The relay failed to load')));
+    s.onerror = () => { supabaseLoading = null; reject(new Error('Could not reach the relay')); };
+    document.head.appendChild(s);
+  });
+  return supabaseLoading;
+}
+
+let supabaseClient = null;
+function supabaseTransport() {
+  let channel = null, handler = null;
+  return {
+    kind: 'online',
+    async open(code) {
+      const lib = await loadSupabase();
+      supabaseClient = supabaseClient || lib.createClient(NET_CONFIG.supabaseUrl, NET_CONFIG.supabaseKey, {
+        auth: { persistSession: false },
+        realtime: { params: { eventsPerSecond: 20 } },
+      });
+      channel = supabaseClient.channel('cozy-' + code, { config: { broadcast: { self: false, ack: false } } });
+      channel.on('broadcast', { event: 'm' }, ({ payload }) => { if (handler) handler(payload); });
+      await new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error('The relay did not answer')), 9000);
+        channel.subscribe((status) => {
+          if (status === 'SUBSCRIBED') { clearTimeout(t); resolve(); }
+          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            clearTimeout(t); reject(new Error('The relay turned us away'));
+          }
+        });
+      });
+    },
+    send(m) { if (channel) channel.send({ type: 'broadcast', event: 'm', payload: m }); },
+    close() { if (channel && supabaseClient) supabaseClient.removeChannel(channel); channel = null; },
+    onMessage(fn) { handler = fn; },
+  };
+}
+const netMakeTransport = () => (netOnline() ? supabaseTransport() : localTransport());
+
+/* --- shared plumbing ------------------------------------------------------ */
+function netSend(m) {
+  if (!net.transport) return;
+  m.f = net.id;
+  try { net.transport.send(m); } catch (e) { /* a dropped message is caught by resync */ }
+}
+
+/* Somebody in the room. The host keeps the list; guests get copies of it. */
+function netPerson(id, name, colour) {
+  let p = net.people.get(id);
+  if (!p) {
+    p = { id, name, colour, seen: netNow(), cursor: null, ring: null, tag: null, bucket: 40, stroke: null };
+    net.people.set(id, p);
+  }
+  p.name = name; p.colour = colour;
+  return p;
+}
+function netForget(id) {
+  const p = net.people.get(id);
+  if (!p) return;
+  if (p.ring) scene.remove(p.ring);
+  if (p.tag) p.tag.remove();
+  net.people.delete(id);
+}
+function netRoster() {
+  const list = [{ id: net.id, name: net.name, colour: net.colour }];
+  for (const p of net.people.values()) list.push({ id: p.id, name: p.name, colour: p.colour });
+  return list;
+}
+function netResetSession() {
+  if (net.transport) { try { net.transport.close(); } catch (e) { /* ignore */ } }
+  for (const id of [...net.people.keys()]) netForget(id);
+  Object.assign(net, {
+    role: null, code: '', hostId: '', hostName: '', transport: null, joining: null,
+    seq: 0, shadow: null, pops: [], by: new Map(), landDone: [], stroke: null,
+    held: null, awaitLand: 0, queue: [], snapParts: null, resyncing: false,
+  });
+}
+
+/* --- hosting -------------------------------------------------------------- */
+async function netHost() {
+  if (net.role === 'host') return net.code;
+  if (net.role) netLeave(true);
+  const tr = netMakeTransport();
+  const code = netMakeCode();
+  tr.onMessage(netReceive);
+  await tr.open(code);
+  netResetSession();
+  Object.assign(net, {
+    role: 'host', code, transport: tr, id: 'h' + netMakeCode(), name: coopName(),
+    colour: PEER_COLOURS[0], lastHeard: netNow(),
+  });
+  net.hostId = net.id;
+  net.shadow = netShadow();
+  renderNet();
+  return code;
+}
+
+function netShadow() {
+  const b = new Map();
+  for (const x of state.buildings) b.set(x.uid, JSON.stringify(x));
+  return {
+    b, e: { ...edits }, p: { ...paths }, f: { ...fields },
+    charm: state.charm, peak: state.peak, placed: state.placed,
+    un: { ...state.unlocked }, name: state.islandName,
+  };
+}
+
+function dictDiff(cur, old, round) {
+  let out = null;
+  for (const k in cur) {
+    if (cur[k] !== old[k]) { (out || (out = {}))[k] = round ? round4(cur[k]) : cur[k]; old[k] = cur[k]; }
+  }
+  for (const k in old) {
+    if (!(k in cur)) { (out || (out = {}))[k] = null; delete old[k]; }
+  }
+  return out;
+}
+
+/* Everything that changed since the last list, or null if nothing did. */
+function netDiff() {
+  const sh = net.shadow;
+  const p = {};
+  const add = [], seen = new Set();
+  for (const b of state.buildings) {
+    seen.add(b.uid);
+    const j = JSON.stringify(b);
+    if (sh.b.get(b.uid) !== j) {
+      sh.b.set(b.uid, j);
+      const by = net.by.get(b.uid);
+      add.push(by ? { ...b, by } : b);
+    }
+  }
+  const del = [];
+  for (const uid of sh.b.keys()) if (!seen.has(uid)) { del.push(uid); sh.b.delete(uid); }
+  if (add.length) p.add = add;
+  if (del.length) p.del = del;
+  const e = dictDiff(edits, sh.e, true);   if (e) p.e = e;
+  const pa = dictDiff(paths, sh.p);        if (pa) p.p = pa;
+  const fi = dictDiff(fields, sh.f);       if (fi) p.fi = fi;
+  for (const k of ['charm', 'peak', 'placed']) {
+    if (state[k] !== sh[k]) { p[k] = state[k]; sh[k] = state[k]; }
+  }
+  if (state.islandName !== sh.name) { p.name = state.islandName; sh.name = state.islandName; }
+  const un = Object.keys(state.unlocked).filter(k => !sh.un[k]);
+  if (un.length) { p.un = un; for (const k of un) sh.un[k] = 1; }
+  if (net.pops.length) { p.pops = net.pops; net.pops = []; }
+  if (net.landDone.length) { p.ld = net.landDone; net.landDone = []; }
+  return Object.keys(p).length ? p : null;
+}
+
+function netFlush() {
+  net.flushIn = NET_PATCH_EVERY;
+  net.flushSoon = false;
+  if (!net.people.size) { net.shadow = netShadow(); net.pops = []; net.landDone = []; return; }
+  const p = netDiff();
+  if (!p) return;
+  p.t = 'patch';
+  p.seq = ++net.seq;
+  netSend(p);
+}
+
+function netIslandData() {
+  return {
+    seed: state.seed, paletteIndex: state.paletteIndex, islandName: islandName(),
+    charm: state.charm, peak: state.peak, placed: state.placed, done: state.done,
+    edits, paths, fields, buildings: state.buildings, timeOfDay: dayPhase,
+  };
+}
+
+function netSendSnapshot(to) {
+  netFlush();                 // so the snapshot and the numbering agree
+  const s = JSON.stringify(netIslandData());
+  const n = Math.max(1, Math.ceil(s.length / NET_SNAP_CHUNK));
+  for (let i = 0; i < n; i++) {
+    netSend({ t: 'snap', to, seq: net.seq, i, n, d: s.slice(i * NET_SNAP_CHUNK, (i + 1) * NET_SNAP_CHUNK) });
+  }
+}
+
+function hostReceive(m) {
+  const from = m.f;
+  if (m.t === 'hello') {
+    if (m.v !== NET_PROTO) { netSend({ t: 'nope', to: from, why: 'Your game is a different version' }); return; }
+    if (!net.people.has(from) && net.people.size >= NET_MAX_GUESTS) {
+      netSend({ t: 'nope', to: from, why: 'That island is full' }); return;
+    }
+    const used = new Set([net.colour, ...[...net.people.values()].map(p => p.colour)]);
+    const colour = PEER_COLOURS.find(c => !used.has(c)) || PEER_COLOURS[1];
+    const fresh = !net.people.has(from);
+    netPerson(from, cleanName(m.name) || 'Friend', colour);
+    netSend({ t: 'welcome', to: from, host: net.name, colour, people: netRoster() });
+    netSendSnapshot(from);
+    netSend({ t: 'people', people: netRoster() });
+    if (fresh) { toast(net.people.get(from).name + ' has come to build'); sound('pick'); }
+    renderNet();
+    return;
+  }
+  const p = net.people.get(from);
+  if (!p) {
+    // Someone the host has already given up on. Tell them, so they are not
+    // left building on an island that no longer hears them.
+    if (m.t === 'op' || m.t === 'hb') netSend({ t: 'nope', to: from, why: 'The island lost track of you' });
+    return;
+  }
+  p.seen = netNow();
+  if (m.t === 'bye') {
+    toast(p.name + ' has gone home');
+    netForget(from);
+    netSend({ t: 'people', people: netRoster() });
+    renderNet();
+    return;
+  }
+  if (m.t === 'cur') { netCursor(p, m); return; }
+  if (m.t === 'resync') { netSendSnapshot(from); return; }
+  if (m.t === 'op') {
+    // A modest allowance, refilled by the clock: plenty for building by hand,
+    // not enough for a script to bury the island.
+    if (p.bucket < 1) return;
+    p.bucket -= 1;
+    hostApply(p, m);
+  }
+}
+
+function hostApply(p, m) {
+  let refuse = '', note = '';
+  const before = new Set(state.buildings.map(b => b.uid));
+  const was = { sel: state.selected, rot: state.rotation, hover, lvl: levelTargetY };
+  net.applying = true;
+  try {
+    switch (m.op) {
+      case 'place': {
+        if (!BY_ID[m.typeId] || !finiteAll(m.x, m.z, m.rot)) break;
+        refuse = placeReason(m.typeId, m.x, m.z);
+        if (refuse) break;
+        state.selected = m.typeId;
+        state.rotation = m.rot - settleYaw(m.typeId, m.x, m.z);
+        hover = { x: m.x, z: m.z, reason: '' };
+        placeAtHover({ altKey: Boolean(m.alt) });
+        break;
+      }
+      case 'remove':
+        if (typeof m.uid === 'string') eraseBuilding(m.uid);
+        break;
+      case 'move': {
+        const b = typeof m.uid === 'string' && state.buildings.find(x => x.uid === m.uid);
+        if (!b || !finiteAll(m.x, m.z, m.rot)) { refuse = 'Someone else has moved that already'; break; }
+        refuse = placeReason(b.typeId, m.x, m.z, b.uid);
+        if (refuse) break;
+        remember('moving the ' + BY_ID[b.typeId].name.toLowerCase());
+        moveBuilding(b.uid, m.x, m.z, m.rot);
+        break;
+      }
+      case 'landStart':
+        if (!LAND_TOOLS_NET.has(m.tool) || !finiteAll(m.lvl, m.x, m.z)) break;
+        remember(m.tool === 'path' ? 'laying path' : m.tool === 'field' ? 'tilling' : 'shaping the land');
+        p.stroke = { tool: m.tool, lvl: m.lvl };
+        aoCheap = true;
+        hostLand(p, [m.x, m.z]);
+        break;
+      case 'land':
+        if (p.stroke && Array.isArray(m.pts)) hostLand(p, m.pts.slice(0, 240));
+        break;
+      case 'landEnd':
+        if (!p.stroke) break;
+        p.stroke = null;
+        if (!sculpting && ![...net.people.values()].some(q => q.stroke)) aoCheap = false;
+        syncHens();
+        terrainDirty = true;
+        reseatAll();
+        saveGame();
+        net.landDone.push(p.id);
+        break;
+      case 'undo': note = undoLast() || 'Nothing left to undo'; break;
+      case 'redo': note = redoLast() || 'Nothing to put back'; break;
+    }
+  } catch (err) {
+    console.error('could not carry out a friend\'s action', err);
+  } finally {
+    state.selected = was.sel; state.rotation = was.rot; hover = was.hover; levelTargetY = was.lvl;
+    net.applying = false;
+  }
+  for (const b of state.buildings) if (!before.has(b.uid)) net.by.set(b.uid, p.id);
+  refreshGhost();
+  if (refuse) netSend({ t: 'refuse', to: p.id, why: refuse });
+  if (note) netSend({ t: 'note', to: p.id, text: note });
+  net.flushSoon = true;
+}
+
+function hostLand(p, pts) {
+  const sel = state.selected, lvl = levelTargetY;
+  state.selected = p.stroke.tool;
+  levelTargetY = p.stroke.lvl;
+  try {
+    for (let i = 0; i + 1 < pts.length; i += 2) {
+      if (finiteAll(pts[i], pts[i + 1])) applyLandTool(pts[i], pts[i + 1]);
+    }
+  } finally { state.selected = sel; levelTargetY = lvl; }
+}
+
+/* --- joining -------------------------------------------------------------- */
+function netJoin(rawCode) {
+  const code = netCleanCode(rawCode);
+  if (code.length !== 5) return Promise.reject(new Error('A code is five letters'));
+  if (net.role === 'host' && net.code === code) return Promise.reject(new Error('That is your own island'));
+  return new Promise((resolve, reject) => {
+    const tr = netMakeTransport();
+    tr.onMessage(netReceive);
+    tr.open(code).then(() => {
+      if (net.role) netLeave(true);
+      netResetSession();
+      Object.assign(net, { code, transport: tr, id: 'g' + netMakeCode(), name: coopName(), lastHeard: netNow() });
+      net.joining = {
+        resolve, reject,
+        timer: setTimeout(() => {
+          if (!net.joining) return;
+          netResetSession();
+          reject(new Error('No island is open with that code'));
+        }, 7000),
+      };
+      netSend({ t: 'hello', name: net.name, v: NET_PROTO });
+    }, reject);
+  });
+}
+
+function netReceive(m) {
+  if (!m || typeof m !== 'object' || m.f === net.id) return;
+  if (m.to && m.to !== net.id) return;
+  if (net.role === 'host') { hostReceive(m); return; }
+  if (!net.joining && net.role !== 'guest') return;
+  if (m.f !== net.hostId && net.hostId) {
+    if (m.t === 'cur') { const p = net.people.get(m.f); if (p) netCursor(p, m); }
+    return;
+  }
+  net.lastHeard = netNow();
+  guestReceive(m);
+}
+
+function guestReceive(m) {
+  switch (m.t) {
+    case 'welcome':
+      if (!net.joining) return;
+      net.hostId = m.f;
+      net.hostName = cleanName(m.host) || 'a friend';
+      net.colour = m.colour;
+      netPeople(m.people);
+      return;
+    case 'nope':
+      if (net.joining) {
+        const j = net.joining;
+        clearTimeout(j.timer);
+        netResetSession();
+        j.reject(new Error(m.why || 'Could not join'));
+      } else if (net.role === 'guest') {
+        netLeave(true);
+        toast(m.why || 'The island closed');
+      }
+      return;
+    case 'snap': {
+      if (!net.snapParts || net.snapParts.seq !== m.seq || net.snapParts.n !== m.n) {
+        net.snapParts = { seq: m.seq, n: m.n, got: 0, parts: [] };
+      }
+      const sp = net.snapParts;
+      if (sp.parts[m.i] === undefined) { sp.parts[m.i] = m.d; sp.got++; }
+      if (sp.got < sp.n) return;
+      net.snapParts = null;
+      let d;
+      try { d = JSON.parse(sp.parts.join('')); } catch (e) { netSend({ t: 'resync' }); return; }
+      guestEnter(d, sp.seq);
+      return;
+    }
+    case 'patch':
+      if (net.joining || net.resyncing || net.role !== 'guest') {
+        net.queue.push(m);
+        if (net.queue.length > 400) net.queue.shift();
+        return;
+      }
+      guestPatch(m);
+      return;
+    case 'people': netPeople(m.people); renderNet(); return;
+    case 'cur': { const p = net.people.get(m.f); if (p) netCursor(p, m); return; }
+    case 'refuse': toast(m.why || 'That did not fit'); return;
+    case 'note': toast(String(m.text || '').slice(0, 80)); return;
+    case 'hb':
+      if (typeof m.day === 'number' && Math.abs(m.day - dayPhase) > 0.01) dayPhase = m.day;
+      return;
+    case 'end':
+      netLeave(true);
+      toast(net.lastHostName + ' has closed their island');
+      return;
+  }
+}
+
+function netPeople(list) {
+  if (!Array.isArray(list)) return;
+  const keep = new Set();
+  for (const q of list.slice(0, NET_MAX_GUESTS + 1)) {
+    if (!q || typeof q.id !== 'string' || q.id === net.id) continue;
+    keep.add(q.id);
+    netPerson(q.id, cleanName(q.name) || 'Friend', /^#[0-9a-f]{6}$/i.test(q.colour) ? q.colour : PEER_COLOURS[1]);
+  }
+  for (const id of [...net.people.keys()]) if (!keep.has(id)) netForget(id);
+}
+
+function guestEnter(d, seq) {
+  const first = net.role !== 'guest';
+  if (first) {
+    // The guest's own island is written out now and left alone until they
+    // come home.
+    saveGame();
+    net.role = 'guest';
+  }
+  carried = null;
+  history.length = 0;
+  future.length = 0;
+  applyIslandData(d);
+  state.islandName = cleanName(d.islandName) || net.hostName + '\u2019s island';
+  reloadWorld();
+  net.seq = seq;
+  net.resyncing = false;
+  net.held = null;
+  net.awaitLand = 0;
+  const waiting = net.queue.filter(p => p.seq > seq).sort((a, b) => a.seq - b.seq);
+  net.queue = [];
+  for (const p of waiting) { if (net.resyncing) break; guestPatch(p); }
+  if (first) {
+    const j = net.joining;
+    net.joining = null;
+    if (j) { clearTimeout(j.timer); j.resolve(net.hostName); }
+    if (state.screen !== 'playing') setScreen('playing');
+    toast('You are on ' + net.hostName + '\u2019s island');
+  }
+  renderNet();
+  renderTitle();
+}
+
+function guestPatch(m) {
+  if (m.seq <= net.seq) return;
+  if (m.seq !== net.seq + 1) {
+    // Something went missing on the way. Ask for the whole island again rather
+    // than build on a guess.
+    net.resyncing = true;
+    net.queue = [m];
+    netSend({ t: 'resync' });
+    return;
+  }
+  net.seq = m.seq;
+  let pieces = false, knocked = false;
+  if (Array.isArray(m.del)) {
+    for (const uid of m.del) removeBuilding(uid, true);
+    pieces = true;
+  }
+  if (Array.isArray(m.add)) {
+    for (const raw of m.add) {
+      if (!raw || !BY_ID[raw.typeId] || typeof raw.uid !== 'string') continue;
+      const { by, ...b } = raw;
+      const had = state.buildings.some(x => x.uid === b.uid);
+      if (had) removeBuilding(b.uid, true);
+      state.buildings.push(b);
+      spawn(b);
+      if (!had) {
+        const obj = placedRoot.children.find(c => c.userData.uid === b.uid);
+        if (obj) { obj.scale.setScalar(0.01); popping.push({ obj, t: 0, dur: 0.34 }); }
+        puffAt(b.typeId, b.x, b.z);
+        // This guest heard their own knock when they clicked.
+        if (by !== net.id && !knocked) { sound('place', placePitch(b.typeId)); knocked = true; }
+      }
+    }
+    pieces = true;
+  }
+  if (carried && !state.buildings.some(b => b.uid === carried.uid)) { carried = null; refreshGhost(); }
+
+  if (m.e || m.p || m.fi) {
+    if (net.stroke || net.awaitLand) {
+      // Mid-stroke: this guest's brush is already showing its own work. The
+      // host's version lands once the stroke has been acknowledged.
+      const h = net.held || (net.held = { e: {}, p: {}, fi: {} });
+      Object.assign(h.e, m.e || {}); Object.assign(h.p, m.p || {}); Object.assign(h.fi, m.fi || {});
+    } else {
+      netApplyGround(m);
+    }
+  }
+  if (Array.isArray(m.ld) && m.ld.includes(net.id)) {
+    net.awaitLand = Math.max(0, net.awaitLand - 1);
+    if (!net.awaitLand && !net.stroke && net.held) { netApplyGround(net.held); net.held = null; }
+  }
+  if (typeof m.charm === 'number') state.charm = m.charm;
+  if (typeof m.peak === 'number') state.peak = m.peak;
+  if (typeof m.placed === 'number') state.placed = m.placed;
+  if (typeof m.name === 'string') state.islandName = cleanName(m.name) || state.islandName;
+  if (Array.isArray(m.pops)) {
+    for (const q of m.pops.slice(0, 12)) {
+      if (Array.isArray(q) && finiteAll(q[0], q[2], q[3], q[4])) popScore(q[0], String(q[1]).slice(0, 40), q[2], q[3], q[4]);
+    }
+  }
+  if (Array.isArray(m.un)) {
+    let found = false;
+    for (const id of m.un) if (BY_ID[id] && unlock(id)) found = true;
+    if (found) { buildGroups(); buildToolbar(); saveShared(); }
+  }
+  if (pieces) { syncVillagers(); syncHens(); syncCats(); }
+  renderCount();
+  renderTitle();
+}
+
+function netApplyGround(m) {
+  const put = (dict, diff) => {
+    for (const k in diff) { if (diff[k] === null) delete dict[k]; else dict[k] = diff[k]; }
+  };
+  if (m.e) { put(edits, m.e); for (const k in m.e) if (m.e[k] !== null) noteEdit(m.e[k]); }
+  if (m.p) put(paths, m.p);
+  if (m.fi) put(fields, m.fi);
+  terrainDirty = true;
+  reseatAll();
+}
+
+/* --- a guest's land strokes ------------------------------------------------ */
+function netLandStart(tool, lvl, x, z) {
+  net.stroke = { pts: [], sentAt: netNow() };
+  net.awaitLand++;
+  net.awaitSince = netNow();
+  netOp({ op: 'landStart', tool, lvl: round4(lvl), x: round4(x), z: round4(z) });
+}
+function netLandPoint(x, z) {
+  if (!net.stroke) return;
+  net.stroke.pts.push(round4(x), round4(z));
+}
+function netLandFlush() {
+  if (!net.stroke || !net.stroke.pts.length) return;
+  netOp({ op: 'land', pts: net.stroke.pts });
+  net.stroke.pts = [];
+  net.stroke.sentAt = netNow();
+}
+function netLandEnd() {
+  if (!net.stroke) return;
+  netLandFlush();
+  net.stroke = null;
+  netOp({ op: 'landEnd' });
+}
+
+function netOp(m) {
+  m.t = 'op';
+  netSend(m);
+}
+
+/* --- leaving ---------------------------------------------------------------- */
+function netLeave(quiet) {
+  if (!net.role && !net.joining) return;
+  const wasGuest = net.role === 'guest';
+  net.lastHostName = net.hostName || 'Your friend';
+  netSend({ t: net.role === 'host' ? 'end' : 'bye' });
+  if (net.joining) { clearTimeout(net.joining.timer); net.joining.reject(new Error('Stopped joining')); }
+  netResetSession();
+  if (wasGuest) {
+    // Home again: the guest's own island, exactly as they left it.
+    carried = null;
+    history.length = 0;
+    future.length = 0;
+    if (!loadGame()) newIsland();
+    else reloadWorld();
+    buildSlotBar();
+    if (!quiet) toast('Back on your own island');
+  } else if (!quiet) {
+    toast('Your island is your own again');
+  }
+  renderNet();
+  renderTitle();
+}
+
+/* --- the tick, off the frame loop -------------------------------------------
+   Timers keep running, slowly, when a tab is hidden; animation frames do not.
+   A host who switches tabs for a moment still carries out their friends'
+   building. */
+let netClock = 0;
+setInterval(() => {
+  if (!net.role && !net.joining) return;
+  const now = netNow();
+  const dt = Math.min(1, now - (netClock || now));
+  netClock = now;
+
+  if (net.role === 'host') {
+    for (const p of net.people.values()) p.bucket = Math.min(60, p.bucket + dt * 25);
+    net.flushIn -= dt;
+    if (net.flushSoon) net.flushIn = Math.min(net.flushIn, 0.04);
+    if (net.flushIn <= 0) netFlush();
+    for (const p of [...net.people.values()]) {
+      if (now - p.seen > NET_TIMEOUT) {
+        toast(p.name + ' lost the connection');
+        netForget(p.id);
+        netSend({ t: 'people', people: netRoster() });
+        renderNet();
+      }
+    }
+  }
+  if (net.role === 'guest') {
+    if (net.stroke && now - net.stroke.sentAt > NET_LAND_EVERY) netLandFlush();
+    // A stroke the host never acknowledged still gives way to the host in
+    // the end, so the ground cannot quietly drift apart.
+    if (net.awaitLand && !net.stroke && now - net.awaitSince > 4) {
+      net.awaitLand = 0;
+      if (net.held) { netApplyGround(net.held); net.held = null; }
+    }
+    if (now - net.lastHeard > NET_TIMEOUT) { netLeave(true); toast('Lost touch with the island'); return; }
+  }
+  if (now - (net.hbAt || 0) > NET_HEARTBEAT) {
+    net.hbAt = now;
+    netSend(net.role === 'host' ? { t: 'hb', day: round4(dayPhase) } : { t: 'hb' });
+  }
+}, NET_TICK_MS);
+
+window.addEventListener('pagehide', () => {
+  if (net.role) netSend({ t: net.role === 'host' ? 'end' : 'bye' });
+});
+
+/* --- friends' cursors ---------------------------------------------------------
+   A soft ring in each person's colour where they are pointing, with their name
+   and what they are holding floating above it. */
+let netCursorAt = 0, netCursorLast = '';
+function netCursorSend(e) {
+  if (!net.role) return;
+  const now = netNow();
+  if (now - netCursorAt < NET_CURSOR_EVERY) return;
+  const p = pointerToTerrain(e);
+  if (!p) return;
+  const tool = state.selected || '';
+  const key = p.x.toFixed(1) + ',' + p.z.toFixed(1) + ',' + tool;
+  if (key === netCursorLast) return;
+  netCursorAt = now;
+  netCursorLast = key;
+  netSend({ t: 'cur', x: +p.x.toFixed(2), z: +p.z.toFixed(2), tool });
+}
+
+const netRingGeo = new THREE.RingGeometry(0.42, 0.6, 28).rotateX(-Math.PI / 2);
+function netCursor(p, m) {
+  if (!finiteAll(m.x, m.z)) return;
+  const tool = typeof m.tool === 'string' ? m.tool.slice(0, 24) : '';
+  if (!p.cursor) p.cursor = { x: m.x, z: m.z };
+  Object.assign(p.cursor, { tx: m.x, tz: m.z, tool, at: netNow() });
+  if (!p.ring) {
+    p.ring = new THREE.Mesh(netRingGeo, new THREE.MeshBasicMaterial({
+      color: new THREE.Color(p.colour), transparent: true, opacity: 0.85, depthWrite: false,
+    }));
+    p.ring.renderOrder = 5;
+    scene.add(p.ring);
+  }
+  if (!p.tag) {
+    p.tag = document.createElement('div');
+    p.tag.className = 'coop-tag';
+    p.tag.style.setProperty('--c', p.colour);
+    const layer = document.getElementById('coop-tags');
+    if (layer) layer.appendChild(p.tag);
+  }
+  const what = tool && BY_ID[tool] ? BY_ID[tool].name
+             : tool === 'eraser' ? 'eraser' : tool === 'mover' ? 'moving' : tool;
+  p.tag.textContent = what ? p.name + ' \u00b7 ' + what.toLowerCase() : p.name;
+}
+
+function netDraw(dt) {
+  if (!net.role) return;
+  const now = netNow();
+  const playing = state.screen === 'playing';
+  for (const p of net.people.values()) {
+    const c = p.cursor;
+    if (!c || !p.ring) continue;
+    const k = 1 - Math.exp(-dt * 10);
+    c.x += (c.tx - c.x) * k;
+    c.z += (c.tz - c.z) * k;
+    const idle = now - c.at;
+    const show = playing && idle < 20;
+    const y = terrainHeight(c.x, c.z) + 0.12;
+    p.ring.visible = show;
+    p.ring.position.set(c.x, y, c.z);
+    p.ring.scale.setScalar(1 + 0.08 * Math.sin(now * 4));
+    if (!p.tag) continue;
+    const v = new THREE.Vector3(c.x, y + 1.3, c.z).project(camera);
+    if (!show || v.z > 1) { p.tag.style.opacity = '0'; continue; }
+    const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+    p.tag.style.transform = 'translate(-50%,-100%) translate(' + sx + 'px,' + sy + 'px)';
+    p.tag.style.opacity = idle > 12 ? '0.45' : '1';
+  }
+}
+
+/* --- interface ---------------------------------------------------------------- */
+function joinLink(code) {
+  return location.href.split('#')[0] + '#join=' + code;
+}
+
+function renderNet() {
+  const chip = document.getElementById('hud-coop');
+  if (chip) {
+    chip.hidden = !net.role;
+    const n = net.people.size + 1;
+    chip.textContent = net.role
+      ? 'Together \u00b7 ' + net.code + ' \u00b7 ' + n + (n === 1 ? ' here' : ' here')
+      : '';
+  }
+  const panel = document.getElementById('coop');
+  if (panel && !panel.hidden) renderCoopPanel();
+}
+
+function renderCoopPanel() {
+  const $c = (id) => document.getElementById(id);
+  const idle = !net.role;
+  $c('coop-idle').hidden = !idle;
+  $c('coop-live').hidden = idle;
+  $c('coop-local').hidden = netOnline();
+  if (idle) return;
+  $c('coop-code').textContent = net.code;
+  $c('coop-where').textContent = net.role === 'host'
+    ? 'Your island is open. Friends join with this code.'
+    : 'You are building on ' + net.hostName + '\u2019s island. Your own island is safe at home.';
+  $c('coop-copy').hidden = net.role !== 'host';
+  $c('coop-leave').textContent = net.role === 'host' ? 'Close my island' : 'Go home';
+  const list = $c('coop-people');
+  list.innerHTML = '';
+  for (const q of netRoster()) {
+    const li = document.createElement('li');
+    li.style.setProperty('--c', q.colour || PEER_COLOURS[0]);
+    li.textContent = q.name + (q.id === net.id ? ' (you)' : q.id === net.hostId ? ' (host)' : '');
+    list.appendChild(li);
+  }
+}
+
+function openCoop(prefill) {
+  const panel = document.getElementById('coop');
+  if (!panel) return;
+  document.getElementById('coop-name').value = coopName() === 'Friend' ? '' : coopName();
+  if (prefill) document.getElementById('coop-join-code').value = prefill;
+  document.getElementById('coop-status').textContent = '';
+  panel.hidden = false;
+  renderCoopPanel();
+}
+
+(function wireCoop() {
+  const $c = (id) => document.getElementById(id);
+  const panel = $c('coop');
+  if (!panel) return;
+  const status = (t) => { $c('coop-status').textContent = t; };
+  const keepName = () => {
+    const n = cleanName($c('coop-name').value);
+    try { localStorage.setItem(COOP_NAME_KEY, n); } catch (e) { /* ignore */ }
+    net.name = n || 'Friend';
+  };
+  $c('coop-close').addEventListener('click', () => { panel.hidden = true; });
+  // Typing a name or a code must not also rotate, erase or switch tools.
+  panel.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') panel.hidden = true;
+  });
+  $c('coop-name').addEventListener('change', keepName);
+  $c('coop-host').addEventListener('click', () => {
+    keepName();
+    status('Opening your island\u2026');
+    netHost().then(() => {
+      status('');
+      renderCoopPanel();
+      if (state.screen !== 'playing') setScreen('playing');
+    }, (err) => status(err.message || 'Could not open the island'));
+  });
+  const join = () => {
+    keepName();
+    status('Looking for that island\u2026');
+    netJoin($c('coop-join-code').value).then(() => {
+      status('');
+      panel.hidden = true;
+    }, (err) => status(err.message || 'Could not join'));
+  };
+  $c('coop-join').addEventListener('click', join);
+  $c('coop-join-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
+  $c('coop-join-code').addEventListener('input', (e) => { e.target.value = netCleanCode(e.target.value); });
+  $c('coop-copy').addEventListener('click', () => {
+    const link = joinLink(net.code);
+    const done = () => status('Invite link copied');
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => status(link));
+    else status(link);
+  });
+  $c('coop-leave').addEventListener('click', () => { netLeave(false); renderCoopPanel(); status(''); });
+  $c('hud-coop').addEventListener('click', () => openCoop());
+}());
+
+/* An invite link opens the panel with the code filled in. Joining waits for a
+   click, so nobody is carried onto someone's island just by opening a page. */
+function checkJoinLink() {
+  const m = /[#&]join=([A-Za-z0-9]{5})/.exec(location.hash);
+  if (!m) return;
+  // `history` in this script is the undo stack; the browser's is on window.
+  try { window.history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* ignore */ }
+  openCoop(netCleanCode(m[1]));
+}
+
 function boot() {
   if (bootStep >= BOOT.length) {
     loadingEl.classList.add('gone');
     setTimeout(() => loadingEl.remove(), 600);
     requestAnimationFrame(frame);
+    checkJoinLink();
+    window.addEventListener('hashchange', checkJoinLink);
     return;
   }
   const [label, work] = BOOT[bootStep];
