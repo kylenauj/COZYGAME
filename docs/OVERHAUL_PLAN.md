@@ -271,6 +271,34 @@ invite link (`#join=CODE`). Up to five friends join and build on the same island
 - **Also fixed:** boot loaded slot 1's island under the last-used slot's number, so the first
   save could write slot 1's island over another slot.
 
+### 5.2 Visual overhaul (v2) ✅ *Done*
+
+v1 was flat-shaded triangles over flat-coloured water, rendered straight to the screen. v2 keeps
+three.js r128 and the single file, and changes how everything is drawn.
+
+- **Lens.** A post pipeline (WebGL2 only; WebGL1 renders as before). The scene renders into a
+  multisampled target, gets blurred at half and quarter size, and is put back together with a
+  tilt-shift focus band (the miniature look, stronger when zoomed in), soft bloom (mostly lit
+  windows at night), a colour grade with split-toned shadows and highlights, a vignette and
+  dither. Options → Look has "Lens effects" and a "Miniature focus" slider.
+- **Ground.** Smooth per-node normals and colours instead of flat triangles. Each square splits
+  along the diagonal that follows the slope, and normals use a Sobel gradient, so banks read as
+  curves, not saw teeth. Paths and fields are painted in the shader from per-node weights: soft
+  edges, a trodden darker rim on paths, furrows in fields, fine grain and baked occlusion.
+- **Water.** Waves move on the GPU. The sea-floor depth is baked into a texture, so the colour
+  runs from turquoise shallows to deep blue, with foam at the shoreline, rolling foam bands and
+  small sun glints. The depth map fades out at its edges so its square never shows.
+- **Light.** One shared shader patch for every lit material: drifting cloud shadows on the
+  sunlight and a sky-tinted rim light. Both follow weather and night. Pieces opt out with
+  `userData.noRim`; thumbnails switch both off.
+- **Life.** Instanced grass tufts and flowers, scattered from the island seed and swaying in the
+  wind. They avoid paths, fields, sand, steep ground and buildings, and rescatter after edits.
+  Low-poly clouds circle the island and fade in when zoomed out. Touch devices get fewer of
+  each, a coarser sea and 2× instead of 4× multisampling.
+- **UI.** The HUD is grouped into frosted glass pills (navigation, co-op, renown and charm). The
+  hint, tabs and toolbar use the same glass. Chips lift on hover, the selected chip has a warm
+  gradient, and score pops spring in. Every element ID is unchanged.
+
 ---
 
 ## 6. The adapted prompt (hand this to a coding agent)

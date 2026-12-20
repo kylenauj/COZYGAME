@@ -599,6 +599,83 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
   .menu-item:hover,.menu-item:focus-visible{transform:none}
 }
+
+/* ===== v2 interface ============================================================
+   One family of frosted pills for everything that floats over the island: the
+   top bar, the hint, the tabs and the toolbar. Warmer glass, a lit top edge, a
+   soft drop shadow, so the controls sit on the picture rather than in it. */
+:root{
+  --ink-glass:rgba(20,34,38,.55);
+  --glass-edge:rgba(255,246,230,.17);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.11);
+  --honey-2:#ffc477;
+  --lift:0 12px 32px rgba(8,18,22,.26),0 2px 6px rgba(8,18,22,.16);
+}
+.hud-top{align-items:center;gap:10px;flex-wrap:wrap;
+  right:calc(clamp(16px,3vw,30px) + env(safe-area-inset-right))}
+.hud-pill{display:inline-flex;align-items:center;gap:2px;padding:4px;
+  border:1px solid var(--glass-edge);border-radius:999px;background:var(--ink-glass);
+  backdrop-filter:blur(16px) saturate(135%);-webkit-backdrop-filter:blur(16px) saturate(135%);
+  box-shadow:var(--glass-hi),var(--lift)}
+.hud-nav .link-button{padding:7px 14px;border-radius:999px;font-size:.7rem;letter-spacing:.16em;
+  text-shadow:none;color:rgba(248,238,220,.86);transition:background 200ms var(--ease),color 200ms var(--ease)}
+.hud-nav .link-button:hover{background:rgba(255,246,230,.1);color:var(--sand)}
+.hud-nav .link-button:focus-visible{outline:2px solid var(--honey);outline-offset:-2px}
+.coop-chip.hud-pill{padding:8px 15px;font-size:.7rem;letter-spacing:.12em;text-shadow:none}
+.hud-stats{gap:14px;padding:6px 16px 6px 14px}
+.hud-rank{margin-right:0}
+.hud-rank-name{font-size:.68rem;letter-spacing:.16em;color:var(--sand)}
+.hud-rank-track{width:86px;height:6px;background:rgba(255,246,230,.13);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.28)}
+.hud-rank-track i{background:linear-gradient(90deg,#e8924a,#ffd58a);
+  box-shadow:0 0 10px rgba(255,196,119,.65)}
+.hud-rank-next{font-size:.62rem}
+.hud-charm{font-size:.9rem;font-weight:600;color:var(--honey-2);text-shadow:none;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud-charm::before{content:'\2726';margin-right:6px;font-size:.78em;opacity:.9}
+.hud-count{font-size:.7rem;color:var(--sand-dim);text-shadow:none;white-space:nowrap}
+.hud-title{margin-left:4px;font-size:.92rem;text-shadow:0 1px 3px rgba(12,26,31,.5),0 2px 14px rgba(12,26,31,.55)}
+
+.buildbar-wrap{gap:8px}
+.buildbar-hint{padding:5px 15px;border-radius:999px;background:rgba(16,30,35,.4);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:rgba(248,238,220,.9);text-shadow:none;font-size:.71rem;line-height:1.5;max-width:100%}
+.buildbar-hint:empty{display:none}
+.buildgroups{border-color:var(--glass-edge);box-shadow:var(--glass-hi),var(--lift);
+  backdrop-filter:blur(16px) saturate(135%);-webkit-backdrop-filter:blur(16px) saturate(135%)}
+.grouptab.is-active{background:rgba(255,246,230,.16);color:var(--sand);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.buildbar{border-color:var(--glass-edge);border-radius:24px;padding:7px;
+  box-shadow:var(--glass-hi),0 18px 44px rgba(8,18,22,.3),0 3px 8px rgba(8,18,22,.18)}
+.chip{border-radius:18px;transition:background 200ms var(--ease),color 200ms var(--ease),
+  transform 260ms var(--ease),box-shadow 260ms var(--ease)}
+.chip:not(.is-locked):hover{transform:translateY(-3px);background:rgba(255,246,230,.09)}
+.chip.is-active{background:linear-gradient(180deg,#ffcb86,#f2a65a);color:#24170b;
+  box-shadow:0 8px 18px rgba(242,166,90,.42),inset 0 1px 0 rgba(255,255,255,.55);transform:translateY(-3px)}
+.chip-name{font-weight:500;letter-spacing:.01em}
+.chip.is-active .chip-key{opacity:.5}
+@media (pointer: fine){
+  .chip{min-width:76px}
+  .chip-thumb,.chip-glyph{width:50px;height:50px}
+  .chip-name{font-size:.8rem}
+}
+
+/* Score pops arrive with a little spring instead of simply appearing. */
+.scorepop{font-weight:700;letter-spacing:.01em;
+  text-shadow:0 1px 0 rgba(90,52,16,.55),0 2px 12px rgba(12,26,31,.7);
+  animation:popIn 380ms cubic-bezier(.3,1.6,.5,1) backwards}
+.scorepop--big{font-size:1.45rem;color:#FFE08F}
+@keyframes popIn{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+
+.inspect{border-color:var(--glass-edge);box-shadow:var(--glass-hi),var(--lift);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:12px;padding:7px 11px}
+.nudge{box-shadow:var(--glass-hi),var(--lift)}
+.found-inner,.seasons-inner,.board{box-shadow:var(--glass-hi),0 24px 60px rgba(6,14,18,.45)}
+@media (max-width:700px){
+  .hud-count{display:none}
+  .hud-stats{gap:10px;padding:5px 12px}
+}
+[hidden].hud-pill,.hud-pill[hidden]{display:none !important}
 </style>
 </head>
 <body>
@@ -782,6 +859,18 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
           </div>
         </div>
         <p class="settings-head">Look</p>
+        <div class="field">
+          <button type="button" class="field-head field-head--button" id="opt-fx" role="switch" aria-checked="true">
+            <span class="field-label">Lens effects</span>
+            <span class="switch is-on" aria-hidden="true"><span class="switch-knob"></span></span>
+          </button>
+          <span class="field-hint">Glow, miniature focus and colour grading. Turn off on a slow machine</span>
+        </div>
+        <label class="field">
+          <span class="field-head"><span class="field-label">Miniature focus</span><span class="field-value" id="val-focus">55%</span></span>
+          <input type="range" id="opt-focus" min="0" max="100" step="5" value="55">
+          <span class="field-hint">Softens the edges of the view, like a lens close to a model village</span>
+        </label>
         <label class="field">
           <span class="field-head"><span class="field-label">Film grain</span><span class="field-value" id="val-grain">0%</span></span>
           <input type="range" id="opt-grain" min="0" max="100" step="5" value="0">
@@ -823,19 +912,23 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
 
   <div class="hidden" id="screen-play">
     <div class="hud-top">
-      <button type="button" class="link-button" id="hud-menu">Menu</button>
-      <button type="button" class="link-button" id="hud-photo">Photo</button>
+      <nav class="hud-pill hud-nav" aria-label="Game">
+        <button type="button" class="link-button" id="hud-menu">Menu</button>
+        <button type="button" class="link-button" id="hud-photo">Photo</button>
         <button type="button" class="link-button" id="hud-pause">Pause</button>
-      <button type="button" class="link-button coop-chip" id="hud-coop" hidden></button>
-      <span class="hud-count" id="hud-count">0 things built</span>
-      <span class="hud-count" id="hud-fps" hidden></span>
-      <span class="hud-rank" id="hud-rank-wrap">
+      </nav>
+      <button type="button" class="link-button coop-chip hud-pill" id="hud-coop" hidden></button>
+      <div class="hud-pill hud-stats">
+        <span class="hud-rank" id="hud-rank-wrap">
           <span class="hud-rank-name" id="hud-rank"></span>
           <span class="hud-rank-track"><i id="hud-rank-bar"></i></span>
           <span class="hud-rank-next" id="hud-rank-next"></span>
         </span>
         <span class="hud-charm" id="hud-charm">0 points</span>
-        <span class="hud-title" id="hud-title"></span>
+        <span class="hud-count" id="hud-count">0 things built</span>
+        <span class="hud-count" id="hud-fps" hidden></span>
+      </div>
+      <span class="hud-title" id="hud-title"></span>
     </div>
     <div class="touchpad" id="touchpad">
       <button type="button" class="tbtn" id="t-rotate" aria-label="Turn the piece">
@@ -1471,7 +1564,10 @@ function thumbFor(id) {
     kit.cam.updateProjectionMatrix();
     kit.cam.lookAt(thumbMid);
     kit.sc.add(model);
+    const cloud = COZY_U.cozyCloud.value, rimC = COZY_U.cozyRim.value.clone();
+    COZY_U.cozyCloud.value = 0; COZY_U.cozyRim.value.setRGB(0, 0, 0);
     kit.r.render(kit.sc, kit.cam);
+    COZY_U.cozyCloud.value = cloud; COZY_U.cozyRim.value.copy(rimC);
     kit.sc.remove(model);
     thumbCache[key] = kit.r.domElement.toDataURL('image/png');
   } catch (e) {
@@ -2515,45 +2611,132 @@ terrainMesh.receiveShadow = true;
 
 function buildTerrain() {
   buildAoGrid();
+  TERRAIN_U.tPathA.value.copy(C_PATH_A);
+  TERRAIN_U.tPathB.value.copy(C_PATH_B);
   const n = Math.ceil(MESH_RADIUS / MESH_STEP);
-  const pos = [], col = [];
+  /* v2: smooth meadows, chiselled cliffs.
 
-  const push = (ai, aj, bi, bj, ci, cj, hash, onPath, tilled) => {
-    const ax = ai * MESH_STEP, az = aj * MESH_STEP, ay = nodeHeight(ai, aj);
-    const bx = bi * MESH_STEP, bz = bj * MESH_STEP, by = nodeHeight(bi, bj);
-    const cx = ci * MESH_STEP, cz = cj * MESH_STEP, cy = nodeHeight(ci, cj);
+     v1 shaded every triangle flat, so gentle grass showed the mesh's diagonal
+     grain everywhere and a painted path was a staircase of diamonds. Now each
+     grid node carries its own colour, normal and occlusion, so grass rolls
+     smoothly. Flat rock facets were tried and dropped: on a curved bank the
+     two halves of each grid square disagreed and the edge read as a saw blade.
+
+     Paths and tilled ground are no longer painted per cell. Each node holds
+     how much of the four cells around it is painted, and the shader turns that
+     into a soft-edged shape with a trodden rim and running furrows. */
+  const lo = -n - 1, W = 2 * n + 4;
+  const at = (i, j) => (i - lo) * W + (j - lo);
+  const H = new Float32Array(W * W);
+  for (let i = lo; i < lo + W; i++) for (let j = lo; j < lo + W; j++) H[at(i, j)] = nodeHeight(i, j);
+  const h = (i, j) => H[at(i, j)];
+
+  const NN = W * W;
+  const nodeCol = new Float32Array(NN * 3), nodeNrm = new Float32Array(NN * 3), nodePaint = new Float32Array(NN * 3);
+  const reach = MESH_RADIUS + MESH_STEP * 2;
+  for (let i = -n; i <= n + 1; i++) {
+    for (let j = -n; j <= n + 1; j++) {
+      const x = i * MESH_STEP, z = j * MESH_STEP;
+      if (Math.hypot(x, z) > reach) continue;
+      const k = at(i, j), y = h(i, j);
+      // Sobel rather than a plain central difference: a stepped bank (levelled
+      // ground meeting the slope) shades as one curve, not as a row of teeth.
+      const gx = ((h(i + 1, j - 1) - h(i - 1, j - 1)) + 2 * (h(i + 1, j) - h(i - 1, j))
+                + (h(i + 1, j + 1) - h(i - 1, j + 1))) / (8 * MESH_STEP);
+      const gz = ((h(i - 1, j + 1) - h(i - 1, j - 1)) + 2 * (h(i, j + 1) - h(i, j - 1))
+                + (h(i + 1, j + 1) - h(i + 1, j - 1))) / (8 * MESH_STEP);
+      const inv = 1 / Math.hypot(gx, 1, gz);
+      nodeNrm[k * 3] = -gx * inv; nodeNrm[k * 3 + 1] = inv; nodeNrm[k * 3 + 2] = -gz * inv;
+      const c = faceColour(y, Math.hypot(gx, gz), 0, false, false, x, z);
+      nodeCol[k * 3] = c.r; nodeCol[k * 3 + 1] = c.g; nodeCol[k * 3 + 2] = c.b;
+      let pw = 0, fw = 0;
+      if (y > -0.4) {
+        for (const [a, b] of [[i - 1, j - 1], [i - 1, j], [i, j - 1], [i, j]]) {
+          const key = key2(a, b);
+          if (fields[key] === 1) fw += 0.25;
+          else if (paths[key] === 1) pw += 0.25;
+        }
+      }
+      nodePaint[k * 3] = pw; nodePaint[k * 3 + 1] = fw;
+      nodePaint[k * 3 + 2] = 1 - occlusionAt(x, z, y);
+    }
+  }
+
+  const pos = [], col = [], nrm = [], paint = [];
+  // Every face shades smooth; steep ground still reads as rock through the
+  // node colour, which faceColour already takes from the slope.
+  const tri = (ai, aj, bi, bj, ci, cj) => {
+    const A = at(ai, aj), B = at(bi, bj), C = at(ci, cj);
+    const ax = ai * MESH_STEP, az = aj * MESH_STEP, ay = H[A];
+    const bx = bi * MESH_STEP, bz = bj * MESH_STEP, by = H[B];
+    const cx = ci * MESH_STEP, cz = cj * MESH_STEP, cy = H[C];
     pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
-
-    // Slope straight off the face normal, rather than four more height lookups.
-    const ux = bx - ax, uy = by - ay, uz = bz - az;
-    const vx = cx - ax, vy = cy - ay, vz = cz - az;
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const slope = Math.abs(ny) < 1e-9 ? 9 : Math.hypot(nx, nz) / Math.abs(ny);
-
-    const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3, my = (ay + by + cy) / 3;
-    const c = faceColour(my, slope, hash, onPath, tilled, mx, mz);
-    const k = 1 - occlusionAt(mx, mz, my);        // multiply the flat colour down
-    for (let i = 0; i < 3; i++) col.push(c.r * k, c.g * k, c.b * k);
+    for (const K of [A, B, C]) {
+      nrm.push(nodeNrm[K * 3], nodeNrm[K * 3 + 1], nodeNrm[K * 3 + 2]);
+      col.push(nodeCol[K * 3], nodeCol[K * 3 + 1], nodeCol[K * 3 + 2]);
+    }
+    for (const K of [A, B, C]) paint.push(nodePaint[K * 3], nodePaint[K * 3 + 1], nodePaint[K * 3 + 2]);
   };
 
   for (let i = -n; i < n; i++) {
     for (let j = -n; j < n; j++) {
       if (Math.hypot((i + 0.5) * MESH_STEP, (j + 0.5) * MESH_STEP) > MESH_RADIUS + MESH_STEP) continue;
-      // Stable per-quad hash, so the grass patchwork doesn't shimmer on rebuild.
-      const hash = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >> 3;
-      const onPath = paths[key2(i, j)] === 1;
-      const tilled = fields[key2(i, j)] === 1;
-      push(i, j, i, j + 1, i + 1, j + 1, hash, onPath, tilled);
-      push(i, j, i + 1, j + 1, i + 1, j, hash, onPath, tilled);
+      // Split along the diagonal whose ends sit closest in height, so a bank
+      // runs as one ramp instead of a row of teeth.
+      if (Math.abs(h(i, j) - h(i + 1, j + 1)) <= Math.abs(h(i + 1, j) - h(i, j + 1))) {
+        tri(i, j, i, j + 1, i + 1, j + 1);
+        tri(i, j, i + 1, j + 1, i + 1, j);
+      } else {
+        tri(i, j, i, j + 1, i + 1, j);
+        tri(i + 1, j, i, j + 1, i + 1, j + 1);
+      }
     }
   }
 
   terrainGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  terrainGeo.computeVertexNormals();
+  terrainGeo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  terrainGeo.setAttribute('paint', new THREE.Float32BufferAttribute(paint, 3));
   terrainGeo.computeBoundingSphere();
   terrainDirty = false;
+  if (typeof grassDirty !== 'undefined') grassDirty = true;
 }
+
+/* The terrain shader's part of v2: painted ground and a little grain. */
+const TERRAIN_U = {
+  tPathA: { value: new THREE.Color() }, tPathB: { value: new THREE.Color() },
+  tTillA: { value: C_TILL_A.clone() },  tTillB: { value: C_TILL_B.clone() },
+};
+terrainMesh.material.userData.noRim = true;
+terrainMesh.material.userData.cozyKind = 'terrain';
+terrainMesh.material.onBeforeCompile = function (shader) {
+  cozyPatch(shader, this);
+  Object.assign(shader.uniforms, TERRAIN_U);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute vec3 paint;\nvarying vec3 vPaint;\nvarying vec3 vWorldP;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaint = paint;\nvWorldP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vPaint;\nvarying vec3 vWorldP;\nuniform vec3 tPathA, tPathB, tTillA, tTillB;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        float g1 = cozyNoise(vWorldP.xz * 1.7);
+        float g2 = cozyNoise(vWorldP.xz * 5.5 + 3.1);
+        // Ground grain: the eye wants texture at this scale, not a gradient.
+        diffuseColor.rgb *= 0.93 + 0.14 * (g1 * 0.55 + g2 * 0.45);
+        float tPath = smoothstep(0.30, 0.52, vPaint.x + (g2 - 0.5) * 0.08);
+        vec3 pathC = mix(tPathA, tPathB, g1 * 0.6 + g2 * 0.4);
+        float trodden = smoothstep(0.16, 0.30, vPaint.x) * (1.0 - smoothstep(0.30, 0.46, vPaint.x));
+        diffuseColor.rgb *= 1.0 - trodden * 0.16;
+        diffuseColor.rgb = mix(diffuseColor.rgb, pathC, tPath);
+        float tField = smoothstep(0.30, 0.52, vPaint.y);
+        float furrow = abs(fract(dot(vWorldP.xz, vec2(0.62, 0.78)) * 1.8) - 0.5) * 2.0;
+        vec3 tillC = mix(tTillB, tTillA, smoothstep(0.25, 0.75, furrow)) * (0.92 + 0.12 * g2);
+        diffuseColor.rgb = mix(diffuseColor.rgb, tillC, tField);
+        diffuseColor.rgb *= vPaint.z;
+      }`);
+};
+terrainMesh.material.flatShading = false;
+terrainMesh.material.needsUpdate = true;
 
 /* --- sculpting ---------------------------------------------------------- */
 const BRUSH_RADIUS = 3.0, PATH_RADIUS = 1.0;
@@ -2756,7 +2939,8 @@ const state = {
               dayNight: true, timeOfDay: 0.18, weather: 'clear', invertDrag: false,
               fireflies: true, showFps: false,
               sound: true,
-              grain: 0, vignette: 35, warmth: 0 },
+              grain: 0, vignette: 35, warmth: 0,
+              effects: true, focus: 55 },
 };
 
 /* Who else is here, when building together. Declared beside state because
@@ -3068,6 +3252,87 @@ renderer.toneMappingExposure = state.settings.exposure;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
+
+/* --- v2 shading, shared by every lit material ---------------------------------
+
+   Two things every surface on the island should have, added once, here, rather
+   than material by material:
+
+     CLOUD SHADOWS  Soft patches of shade drifting across the whole island,
+                    roofs and villagers included. They dim the direct light
+                    only, never the sky light, so shade reads as shade rather
+                    than as dirt. Strength follows the weather and fades out
+                    at night.
+     RIM LIGHT      A faint glow in the sky's colour where a surface turns
+                    away from the camera. It lifts every silhouette off what
+                    is behind it, the single cheapest cue that makes a small
+                    model read as an object rather than a cut-out.
+
+   Patched in through onBeforeCompile on the base Material, so materials made
+   anywhere (models, the kit, villagers, terrain) all take it. Uniform objects
+   are shared, so one assignment a frame updates every program.
+   ------------------------------------------------------------------------ */
+const COZY_U = {
+  cozyInvView: { value: new THREE.Matrix4() },
+  cozyTime:    { value: 0 },
+  cozyCloud:   { value: 0.3 },
+  cozyRim:     { value: new THREE.Color(0, 0, 0) },
+};
+const COZY_HEAD = `
+uniform mat4 cozyInvView;
+uniform float cozyTime;
+uniform float cozyCloud;
+uniform vec3 cozyRim;
+float cozyHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float cozyNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(cozyHash(i), cozyHash(i + vec2(1.0, 0.0)), f.x),
+             mix(cozyHash(i + vec2(0.0, 1.0)), cozyHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float cozyClouds(vec3 w) {
+  vec2 p = w.xz * 0.042 + vec2(cozyTime * 0.016, cozyTime * 0.010);
+  float n = cozyNoise(p) * 0.62 + cozyNoise(p * 2.3 + 7.1) * 0.38;
+  return 1.0 - cozyCloud * smoothstep(0.48, 0.74, n);
+}
+`;
+const COZY_LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(
+  'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );',
+  'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );\n\t\tdirectLight.color *= cozyShade;');
+
+function cozyPatch(shader, mat) {
+  const fs = shader.fragmentShader;
+  if (fs.indexOf('#include <lights_fragment_begin>') < 0 || fs.indexOf('vViewPosition') < 0) return;
+  Object.assign(shader.uniforms, COZY_U);
+  let f = fs.replace('#include <common>', '#include <common>\n' + COZY_HEAD);
+  f = f.replace('#include <lights_fragment_begin>',
+    'float cozyShade = cozyClouds((cozyInvView * vec4(-vViewPosition, 1.0)).xyz);\n' + COZY_LIGHTS);
+  if (!(mat && mat.userData && mat.userData.noRim)) {
+    f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += cozyRim * diffuseColor.rgb
+        * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);`);
+  }
+  shader.fragmentShader = f;
+}
+THREE.Material.prototype.onBeforeCompile = function (shader) { cozyPatch(shader, this); };
+THREE.Material.prototype.customProgramCacheKey = function () {
+  return 'cozy2' + (this.userData && this.userData.noRim ? '-norim' : '')
+       + (this.userData && this.userData.cozyKind ? '-' + this.userData.cozyKind : '');
+};
+
+/* Per frame: where the camera is, the clock, and how cloudy and how lit. */
+let cozyClock = 0;
+function updateCozy(dt) {
+  cozyClock += dt;
+  COZY_U.cozyTime.value = cozyClock;
+  camera.updateMatrixWorld();
+  COZY_U.cozyInvView.value.copy(camera.matrixWorld);
+  const night = nightAmount(dayPhase);
+  const w = state.settings.weather || 'clear';
+  const cloudy = w === 'rain' ? 0.5 : w === 'cloudy' || w === 'overcast' ? 0.44 : w === 'snow' ? 0.36 : 0.28;
+  COZY_U.cozyCloud.value = cloudy * (1 - night);
+  COZY_U.cozyRim.value.copy(skyLow).lerp(skyHigh, 0.3).multiplyScalar(0.34 * (1 - night * 0.55));
+}
 
 const scene = new THREE.Scene();
 scene.background = lin(0xF3CFA0);
@@ -3533,71 +3798,534 @@ positionSun();
 
 scene.add(terrainMesh);
 
-/* The sea is a low-poly plane whose vertices ride a couple of sine waves.
-   flatShading means the facets catch the sun without needing normals rebuilt
-   every frame, which is what makes this cheap enough to animate. */
-const SEA_SPAN = 150, SEA_SEG = IS_TOUCH ? 38 : 60;
+/* The sea, v2.
+
+   v1 moved the vertices on the CPU and coloured them by depth, which at two and
+   a half units a vertex made the shallows blotchy and the surf a white halo.
+
+   Now the waves run on the GPU with matching normals, and the water reads the
+   depth of the sea floor from a small texture baked whenever the island
+   changes. That gives a clean shallow-to-deep gradient, clear water over the
+   sand so the beach runs on under the surface, surf that hugs the shore and
+   rolls in, and a scatter of sun glints out in the open water. */
+const SEA_SPAN = 150, SEA_SEG = IS_TOUCH ? 48 : 90;
 const seaGeo = new THREE.PlaneGeometry(SEA_SPAN, SEA_SPAN, SEA_SEG, SEA_SEG);
 seaGeo.rotateX(-Math.PI / 2);
-const seaBase = Float32Array.from(seaGeo.attributes.position.array);
+const SEA_TEX_N = 208, SEA_TEX_SPAN = 96, SEA_DEPTH_RANGE = 4.5;
+const seaDepthData = new Uint8Array(SEA_TEX_N * SEA_TEX_N * 4);
+const seaDepthTex = new THREE.DataTexture(seaDepthData, SEA_TEX_N, SEA_TEX_N, THREE.RGBAFormat);
+seaDepthTex.magFilter = THREE.LinearFilter;
+seaDepthTex.minFilter = THREE.LinearFilter;
+seaDepthTex.generateMipmaps = false;
+const SEA_U = {
+  seaTime:    { value: 0 },
+  seaDepth:   { value: seaDepthTex },
+  seaShallow: { value: new THREE.Color() },
+  seaDeep:    { value: new THREE.Color() },
+  seaFoamC:   { value: new THREE.Color(0xF4F1E6) },
+  seaGlint:   { value: 1 },
+};
 const seaMat = new THREE.MeshStandardMaterial({
-  roughness: 0.28, metalness: 0.15, flatShading: true, vertexColors: true });
+  roughness: 0.16, metalness: 0.05, transparent: true });
+seaMat.userData.noRim = true;
+seaMat.userData.cozyKind = 'sea';
+seaMat.onBeforeCompile = function (shader) {
+  cozyPatch(shader, this);
+  Object.assign(shader.uniforms, SEA_U);
+  const W = `
+    float sx = position.x, sz = position.z, st = seaTime;
+    float sw1 = sin(sx * 0.22 + st * 0.9), sc1 = cos(sz * 0.18 + st * 0.7);
+    float sa2 = (sx + sz) * 0.42 - st * 1.5;
+    float sdx = 0.13 * 0.22 * cos(sx * 0.22 + st * 0.9) * sc1 + 0.06 * 0.42 * cos(sa2);
+    float sdz = -0.13 * sw1 * 0.18 * sin(sz * 0.18 + st * 0.7) + 0.06 * 0.42 * cos(sa2);
+    vec3 objectNormal = normalize(vec3(-sdx, 1.0, -sdz));`;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nuniform float seaTime;\nvarying vec2 vSeaXZ;')
+    .replace('#include <beginnormal_vertex>', W)
+    .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
+      transformed.y += 0.13 * sw1 * sc1 + 0.06 * sin(sa2);
+      vSeaXZ = position.xz;`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+      uniform float seaTime, seaGlint;
+      uniform sampler2D seaDepth;
+      uniform vec3 seaShallow, seaDeep, seaFoamC;
+      varying vec2 vSeaXZ;`)
+    .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+      {
+        // Small ripples on top of the big swell, in view space; enough to
+        // break up the highlights.
+        float r1 = cozyNoise(vSeaXZ * 1.6 + vec2(seaTime * 0.35, seaTime * 0.2));
+        float r2 = cozyNoise(vSeaXZ * 2.7 - vec2(seaTime * 0.25, -seaTime * 0.3));
+        normal = normalize(normal + vec3(r1 - 0.5, 0.0, r2 - 0.5) * 0.22);
+      }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 suv = vSeaXZ / ${SEA_TEX_SPAN.toFixed(1)} + 0.5;
+      // Fades to open water well before the edge of the depth map, so its
+      // square never shows on the sea.
+      float inside = smoothstep(0.0, 0.14, min(min(suv.x, 1.0 - suv.x), min(suv.y, 1.0 - suv.y)));
+      float dep = mix(${SEA_DEPTH_RANGE.toFixed(1)}, texture2D(seaDepth, suv).r * ${SEA_DEPTH_RANGE.toFixed(1)} - 0.5, inside);
+      float nz = cozyNoise(vSeaXZ * 1.2 + seaTime * 0.12);
+      vec3 water = mix(seaShallow, seaDeep, smoothstep(0.1, 2.4, dep));
+      float shore = 1.0 - smoothstep(0.02, 0.26 + nz * 0.16, dep);
+      float roll = sin(dep * 6.5 - seaTime * 1.3 + nz * 2.6) * 0.5 + 0.5;
+      float bands = smoothstep(0.84, 0.96, roll) * (1.0 - smoothstep(0.12, 1.25, dep));
+      float seaFoam = clamp(max(shore, bands * 0.75) * (0.7 + 0.3 * nz), 0.0, 1.0);
+      diffuseColor.rgb = mix(water, seaFoamC, seaFoam);
+      // Clear only in the shallows, where the beach running on under the
+      // surface is the point; opaque soon after, so the sea keeps its colour.
+      diffuseColor.a = mix(mix(0.38, 1.0, smoothstep(0.0, 1.5, dep)), 1.0, max(seaFoam, 1.0 - inside));`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      {
+        float g = cozyNoise(vSeaXZ * 4.2 + vec2(seaTime * 0.45, -seaTime * 0.3))
+                * cozyNoise(vSeaXZ * 6.1 - vec2(seaTime * 0.3, seaTime * 0.4))
+                * cozyNoise(vSeaXZ * 0.35 + seaTime * 0.05);
+        totalEmissiveRadiance += vec3(1.0, 0.95, 0.82) * smoothstep(0.5, 0.62, g) * seaGlint
+                               * smoothstep(0.6, 2.0, dep) * (1.0 - seaFoam);
+      }`);
+};
 const sea = new THREE.Mesh(seaGeo, seaMat);
 sea.position.y = SEA_LEVEL;
-sea.receiveShadow = true;
+// No shadows on the water: at golden hour the island's shadow runs out past
+// the shadow map's edge and was cut off in a hard straight line on the sea.
+sea.receiveShadow = false;
+sea.renderOrder = 1;
 scene.add(sea);
 
 // A big flat plane behind it, so the horizon doesn't end at the wave field.
 const seaFar = new THREE.Mesh(new THREE.PlaneGeometry(900, 900),
   new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.12 }));
 seaFar.rotation.x = -Math.PI / 2;
-seaFar.position.y = SEA_LEVEL - 0.05;
+// Well below the troughs: the waves dip 0.2 under sea level, and a plane just
+// beneath them showed through every trough as a stripe.
+seaFar.position.y = SEA_LEVEL - 0.6;
 scene.add(seaFar);
 
-/* Shallow water reads lighter. Recomputed whenever the island changes. */
-const FOAM = lin(0xF2F0E4);
+/* Bake how deep the water is over the island, for the shader. Skipped while a
+   brush is mid-stroke (it rebuilds every frame then) and done on release. */
 function shadeSea() {
   if (!LANDFORMS.length) return;     // nothing to measure depth against yet
-  const pos = seaGeo.attributes.position;
-  const deep = PALETTES[state.paletteIndex % PALETTES.length].sea;
-  const shallow = PALETTES[state.paletteIndex % PALETTES.length].seaShallow || deep;
-  const cDeep = lin(deep), cShallow = lin(shallow);
-  const col = new Float32Array(pos.count * 3);
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const x = seaBase[i * 3], z = seaBase[i * 3 + 2];
-    const depth = SEA_LEVEL - terrainHeight(x, z);
-    const t = clamp01(depth / 2.2);          // 0 at the waterline, 1 offshore
-    c.copy(cShallow).lerp(cDeep, t);
-    /* Surf where the water meets the land.
-
-       This existed but was far too faint and too narrow to see — a 0.55 blend
-       over a band a third of a metre wide, against a shoreline that is mostly
-       cliff. A wider, stronger band is what tells you the two surfaces are
-       meeting rather than simply overlapping. */
-    if (depth > -0.2 && depth < 0.72) {
-      // Narrow and strong at the line itself, falling away quickly. Wide and
-      // bright reads as a white halo round the island rather than as surf.
-      const edge = 1 - Math.abs(depth - 0.18) / 0.46;
-      if (edge > 0) c.lerp(FOAM, Math.min(1, edge * edge) * 0.78);
+  const p = PALETTES[state.paletteIndex % PALETTES.length];
+  SEA_U.seaDeep.value.copy(lin(p.sea));
+  SEA_U.seaShallow.value.copy(lin(p.seaShallow || p.sea));
+  if (aoCheap) return;
+  const N = SEA_TEX_N, step = SEA_TEX_SPAN / N;
+  for (let v = 0; v < N; v++) {
+    const z = (v + 0.5) * step - SEA_TEX_SPAN / 2;
+    for (let u = 0; u < N; u++) {
+      const x = (u + 0.5) * step - SEA_TEX_SPAN / 2;
+      const d = SEA_LEVEL - terrainHeight(x, z);
+      const k = Math.round(clamp01((d + 0.5) / SEA_DEPTH_RANGE) * 255);
+      const o = (v * N + u) * 4;
+      seaDepthData[o] = k; seaDepthData[o + 1] = k; seaDepthData[o + 2] = k; seaDepthData[o + 3] = 255;
     }
-    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
-  seaGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  seaDepthTex.needsUpdate = true;
 }
 
+/* The waves run in the shader now; this only keeps its clock. */
 function animateSea(t) {
-  const pos = seaGeo.attributes.position;
-  const arr = pos.array;
-  for (let i = 0; i < pos.count; i++) {
-    const x = seaBase[i * 3], z = seaBase[i * 3 + 2];
-    arr[i * 3 + 1] =
-        0.13 * Math.sin(x * 0.22 + t * 0.9) * Math.cos(z * 0.18 + t * 0.7)
-      + 0.06 * Math.sin((x + z) * 0.42 - t * 1.5);
-  }
-  pos.needsUpdate = true;
+  SEA_U.seaTime.value = t;
+  SEA_U.seaGlint.value = 0.9 * (1 - nightAmount(dayPhase) * 0.85);
 }
 
+
+
+/* --- v2 post-processing ---------------------------------------------------------
+
+   The island is a miniature, so it is shown like one:
+
+     MINIATURE FOCUS  The top and bottom of the frame soften, the way a close
+                      lens on a model village does. Stronger as you zoom in.
+     GLOW             Bright things bleed light: lit windows and lanterns at
+                      night, sunlit plaster and sea glints by day.
+     GRADE            A gentle S-curve, a touch more colour, warm highlights
+                      and cool shadows, shifting with the time of day.
+
+   No EffectComposer: the scene renders once into a multisampled target (so it
+   keeps its antialiasing), is shrunk and blurred twice at half and quarter
+   size, and one last pass mixes the lot onto the screen. Five cheap passes.
+   Three tone-maps and encodes into the target as usual, so all of this works
+   on finished, display-ready colour.
+
+   WebGL 1 has no multisampled targets; there, and with Effects off in the
+   options, the scene draws straight to the screen as it always did.
+   ------------------------------------------------------------------------ */
+const POST = {
+  ok: Boolean(renderer.capabilities && renderer.capabilities.isWebGL2),
+  w: 0, h: 0, main: null, half: null, halfB: null, quarter: null, quarterB: null,
+};
+const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const postScene = new THREE.Scene();
+const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null);
+postQuad.frustumCulled = false;
+postScene.add(postQuad);
+
+const POST_VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const postMat = (frag, uniforms) => new THREE.ShaderMaterial({
+  vertexShader: POST_VERT, fragmentShader: frag, uniforms,
+  depthTest: false, depthWrite: false });
+
+const postDown = postMat(`
+  uniform sampler2D tSrc; uniform vec2 texel; varying vec2 vUv;
+  void main() {
+    vec4 c = texture2D(tSrc, vUv + texel * vec2(-0.5, -0.5)) + texture2D(tSrc, vUv + texel * vec2(0.5, -0.5))
+           + texture2D(tSrc, vUv + texel * vec2(-0.5, 0.5)) + texture2D(tSrc, vUv + texel * vec2(0.5, 0.5));
+    gl_FragColor = c * 0.25;
+  }`, { tSrc: { value: null }, texel: { value: new THREE.Vector2() } });
+
+const postBlur = postMat(`
+  uniform sampler2D tSrc; uniform vec2 dir; varying vec2 vUv;
+  void main() {
+    vec4 c = texture2D(tSrc, vUv) * 0.2270;
+    c += (texture2D(tSrc, vUv + dir * 1.3846) + texture2D(tSrc, vUv - dir * 1.3846)) * 0.3162;
+    c += (texture2D(tSrc, vUv + dir * 3.2308) + texture2D(tSrc, vUv - dir * 3.2308)) * 0.0703;
+    gl_FragColor = c;
+  }`, { tSrc: { value: null }, dir: { value: new THREE.Vector2() } });
+
+const POST_U = {
+  tScene: { value: null }, tHalf: { value: null }, tQuarter: { value: null },
+  uTilt: { value: 0.5 }, uFocus: { value: 0.5 }, uBand: { value: 0.16 },
+  uBloom: { value: 0.15 }, uThresh: { value: 0.7 },
+  uSat: { value: 1.08 }, uContrast: { value: 1.06 },
+  uLift: { value: new THREE.Color(0, 0, 0) }, uGain: { value: new THREE.Color(1, 1, 1) },
+  uVig: { value: 0.0 }, uAspect: { value: 1 },
+};
+const postFinal = postMat(`
+  uniform sampler2D tScene, tHalf, tQuarter;
+  uniform float uTilt, uFocus, uBand, uBloom, uThresh, uSat, uContrast, uVig, uAspect;
+  uniform vec3 uLift, uGain;
+  varying vec2 vUv;
+  void main() {
+    vec3 sharp = texture2D(tScene, vUv).rgb;
+    vec3 mid = texture2D(tHalf, vUv).rgb;
+    vec3 soft = texture2D(tQuarter, vUv).rgb;
+    float d = abs(vUv.y - uFocus) + 0.35 * abs(vUv.x - 0.5) * abs(vUv.x - 0.5);
+    float t = smoothstep(uBand, uBand + 0.34, d) * uTilt;
+    vec3 c = mix(sharp, mid, clamp(t * 2.0, 0.0, 1.0));
+    c = mix(c, soft, clamp(t * 2.0 - 1.0, 0.0, 1.0));
+
+    float sl = dot(soft, vec3(0.299, 0.587, 0.114));
+    c += soft * smoothstep(uThresh, 1.0, sl) * uBloom;
+    vec3 ml = mid * smoothstep(uThresh + 0.08, 1.0, dot(mid, vec3(0.299, 0.587, 0.114)));
+    c += ml * uBloom * 0.5;
+
+    float l = dot(c, vec3(0.299, 0.587, 0.114));
+    c = mix(vec3(l), c, uSat);
+    c = (c - 0.5) * uContrast + 0.5;
+    c += uLift * (1.0 - smoothstep(0.0, 0.6, l));
+    c *= mix(vec3(1.0), uGain, smoothstep(0.35, 1.0, l));
+    vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0);
+    c *= 1.0 - uVig * smoothstep(0.35, 1.05, length(q));
+    // A whisper of noise stops the sky and sea gradients from banding.
+    c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+    gl_FragColor = vec4(c, 1.0);
+  }`, POST_U);
+
+const postOn = () => POST.ok && state.settings.effects !== false;
+
+function postTarget(w, h, multi) {
+  const opts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+                 format: THREE.RGBAFormat, encoding: THREE.sRGBEncoding,
+                 depthBuffer: multi, stencilBuffer: false };
+  const t = multi ? new THREE.WebGLMultisampleRenderTarget(w, h, opts) : new THREE.WebGLRenderTarget(w, h, opts);
+  if (multi) t.samples = IS_TOUCH ? 2 : 4;
+  return t;
+}
+
+const postSize = new THREE.Vector2();
+function postResize() {
+  renderer.getDrawingBufferSize(postSize);
+  const w = Math.max(2, postSize.x | 0), h = Math.max(2, postSize.y | 0);
+  if (POST.main && w === POST.w && h === POST.h) return;
+  for (const k of ['main', 'half', 'halfB', 'quarter', 'quarterB']) if (POST[k]) POST[k].dispose();
+  POST.w = w; POST.h = h;
+  POST.main = postTarget(w, h, true);
+  const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
+  const qw = Math.max(1, w >> 2), qh = Math.max(1, h >> 2);
+  POST.half = postTarget(hw, hh, false); POST.halfB = postTarget(hw, hh, false);
+  POST.quarter = postTarget(qw, qh, false); POST.quarterB = postTarget(qw, qh, false);
+}
+
+function postPass(mat, target) {
+  postQuad.material = mat;
+  renderer.setRenderTarget(target);
+  renderer.render(postScene, postCam);
+}
+
+/* What the grade and the lens are doing right now. */
+function postTune() {
+  const night = nightAmount(dayPhase);
+  const dusk = Math.sin(clamp01(1 - Math.abs(night - 0.5) * 2) * Math.PI * 0.5);
+  const focus = (state.settings.focus === undefined ? 55 : state.settings.focus) / 100;
+  // Closer in, the stronger the miniature: a model village seen up close.
+  const near = clamp01((90 - rig.dist) / 70);
+  POST_U.uTilt.value = state.screen === 'playing' ? focus * (0.45 + 0.55 * near) : focus * 0.22;
+  POST_U.uBand.value = 0.2 - near * 0.08;
+  POST_U.uFocus.value = 0.5;
+  POST_U.uBloom.value = 0.07 + night * 0.68 + dusk * 0.1;
+  POST_U.uThresh.value = 0.8 - night * 0.3;
+  POST_U.uSat.value = 1.1 - night * 0.08;
+  POST_U.uContrast.value = 1.06;
+  // Cool shadows, warm light; deeper blue at night, rosier at dusk.
+  POST_U.uLift.value.setRGB(-0.012 + dusk * 0.02, 0.004, 0.03 + night * 0.025);
+  POST_U.uGain.value.setRGB(1.03 + dusk * 0.03, 1.0, 0.95 - dusk * 0.02);
+  POST_U.uVig.value = 0.0;
+  POST_U.uAspect.value = POST.w / Math.max(1, POST.h);
+}
+
+/* Draw one frame, through the lens when there is one. */
+function renderFrame() {
+  if (!postOn()) {
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+    return;
+  }
+  postResize();
+  postTune();
+  renderer.setRenderTarget(POST.main);
+  renderer.render(scene, camera);
+
+  postDown.uniforms.tSrc.value = POST.main.texture;
+  postDown.uniforms.texel.value.set(1 / POST.w, 1 / POST.h);
+  postPass(postDown, POST.half);
+  postBlur.uniforms.tSrc.value = POST.half.texture;
+  postBlur.uniforms.dir.value.set(1 / POST.half.width, 0);
+  postPass(postBlur, POST.halfB);
+  postBlur.uniforms.tSrc.value = POST.halfB.texture;
+  postBlur.uniforms.dir.value.set(0, 1 / POST.half.height);
+  postPass(postBlur, POST.half);
+
+  postDown.uniforms.tSrc.value = POST.half.texture;
+  postDown.uniforms.texel.value.set(1 / POST.half.width, 1 / POST.half.height);
+  postPass(postDown, POST.quarter);
+  for (let i = 0; i < 2; i++) {
+    postBlur.uniforms.tSrc.value = POST.quarter.texture;
+    postBlur.uniforms.dir.value.set((1 + i) / POST.quarter.width, 0);
+    postPass(postBlur, POST.quarterB);
+    postBlur.uniforms.tSrc.value = POST.quarterB.texture;
+    postBlur.uniforms.dir.value.set(0, (1 + i) / POST.quarter.height);
+    postPass(postBlur, POST.quarter);
+  }
+
+  POST_U.tScene.value = POST.main.texture;
+  POST_U.tHalf.value = POST.half.texture;
+  POST_U.tQuarter.value = POST.quarter.texture;
+  postPass(postFinal, null);
+}
+
+
+/* --- v2: clouds over the sea, grass in the meadows --------------------------
+
+   CLOUDS  A few fat low-poly clouds circle slowly out over the open water. They
+           stay outside the island's rim, so from any normal camera height they
+           frame the island rather than covering it. Lit like everything else,
+           so they turn gold at dusk and slate at night.
+
+   GRASS   Tufts and a scatter of tiny flowers over the grassy ground, one draw
+           call each. Never on paths, fields, sand, rock or under anything
+           built; the scatter is seeded by the island, so it doesn't reshuffle
+           when the ground is touched. They sway with a shared wind.
+   ------------------------------------------------------------------------ */
+const CLOUD_COUNT = IS_TOUCH ? 6 : 10;
+const clouds = [];
+function rand32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function cloudGeometry(rnd) {
+  const pos = [];
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const puffs = 5 + ((rnd() * 4) | 0);
+  const len = 4 + rnd() * 4;
+  for (let i = 0; i < puffs; i++) {
+    const t = puffs === 1 ? 0.5 : i / (puffs - 1);
+    const r = (0.9 + Math.sin(t * Math.PI) * 1.5) * (0.8 + rnd() * 0.4);
+    const g = new THREE.IcosahedronGeometry(r, 1);   // already non-indexed in r128
+    e.set(rnd() * 3, rnd() * 3, rnd() * 3);
+    m.compose(new THREE.Vector3((t - 0.5) * len, Math.sin(t * Math.PI) * 0.5 + rnd() * 0.3, (rnd() - 0.5) * 1.6),
+              q.setFromEuler(e), new THREE.Vector3(1, 0.72, 0.9));
+    g.applyMatrix4(m);
+    const a = g.attributes.position.array;
+    // Flatten the underside, the way a fair-weather cumulus sits on a level base.
+    for (let k = 1; k < a.length; k += 3) if (a[k] < -0.25) a[k] = -0.25 + (a[k] + 0.25) * 0.25;
+    pos.push(...a);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const cloudMat = new THREE.MeshStandardMaterial({
+  color: 0xFFFFFF, roughness: 1, metalness: 0, flatShading: true,
+  emissive: 0x2A2622, transparent: true, opacity: 0.95 });
+function buildClouds() {
+  const rnd = rand32(9001);
+  for (let i = 0; i < CLOUD_COUNT; i++) {
+    const mesh = new THREE.Mesh(cloudGeometry(rnd), cloudMat);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    const c = { mesh, ang: (i / CLOUD_COUNT) * Math.PI * 2 + rnd() * 0.5,
+                r: 30 + rnd() * 20, y: 7 + rnd() * 4, speed: 0.004 + rnd() * 0.004,
+                bob: rnd() * 6, scale: 0.6 + rnd() * 0.5 };
+    mesh.scale.setScalar(c.scale);
+    scene.add(mesh);
+    clouds.push(c);
+  }
+}
+function updateClouds(dt) {
+  if (!clouds.length) buildClouds();
+  for (const c of clouds) {
+    c.ang += c.speed * dt;
+    c.bob += dt * 0.2;
+    c.mesh.position.set(Math.cos(c.ang) * c.r, c.y + Math.sin(c.bob) * 0.4, Math.sin(c.ang) * c.r);
+    c.mesh.rotation.y = -c.ang + Math.PI / 2;
+  }
+  /* The island fills the frame at ordinary zoom, leaving no open sky or sea
+     for a cloud to sit in without covering it. Zoomed out, there is room, and
+     the clouds drift in to fill it. */
+  const room = clamp01((rig.dist - 62) / 30);
+  cloudMat.opacity = room * (state.settings.weather === 'rain' ? 0.98 : 0.95);
+  for (const c of clouds) c.mesh.visible = room > 0.01;
+  cloudMat.color.setScalar(state.settings.weather === 'rain' ? 0.72 : 1);
+}
+
+/* Grass. */
+const GRASS_COUNT = IS_TOUCH ? 1600 : 3600, FLOWER_COUNT = IS_TOUCH ? 140 : 320;
+function tuftGeometry() {
+  const pos = [], col = [], nrm = [];
+  for (let k = 0; k < 3; k++) {
+    const a = k * Math.PI / 3 + 0.3, ca = Math.cos(a), sa = Math.sin(a);
+    const lean = 0.05 * (k - 1);
+    const w = 0.05, hgt = 0.3 - k * 0.04;
+    pos.push(-ca * w, 0, -sa * w,  ca * w, 0, sa * w,  lean * sa, hgt, -lean * ca);
+    col.push(0.72, 0.72, 0.72, 0.72, 0.72, 0.72, 1.08, 1.1, 1.0);
+    // Lit like the ground under it rather than like a sheet of card.
+    for (let q = 0; q < 3; q++) nrm.push(0, 1, 0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  return g;
+}
+function swayPatch(shader, mat) {
+  cozyPatch(shader, mat);
+  Object.assign(shader.uniforms, COZY_U);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nuniform float cozyTime;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      {
+        vec3 ip = vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]);
+        float gust = sin(cozyTime * 1.7 + ip.x * 0.55 + ip.z * 0.35) * 0.6
+                   + sin(cozyTime * 0.9 + ip.x * 0.21) * 0.4;
+        transformed.x += gust * 0.07 * position.y / 0.3;
+        transformed.z += gust * 0.035 * position.y / 0.3;
+      }`);
+}
+const grassMat = new THREE.MeshStandardMaterial({
+  vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide });
+grassMat.userData.noRim = true;
+grassMat.userData.cozyKind = 'grass';
+grassMat.onBeforeCompile = function (shader) {
+  swayPatch(shader, this);
+  // Both faces of a blade are lit as the ground is; flipping the back face's
+  // normal turned half the meadow black.
+  shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
+    THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;', ''));
+};
+const grass = new THREE.InstancedMesh(tuftGeometry(), grassMat, GRASS_COUNT);
+grass.receiveShadow = true;
+grass.castShadow = false;
+grass.frustumCulled = false;
+grass.count = 0;
+// The colour buffer has to exist before the first draw: three decides once,
+// when it builds the shader, whether instances carry colours.
+grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(GRASS_COUNT * 3).fill(1), 3);
+scene.add(grass);
+
+const flowerGeo = new THREE.IcosahedronGeometry(0.055, 0);
+flowerGeo.translate(0, 0.22, 0);
+const flowerMat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, flatShading: true });
+flowerMat.userData.cozyKind = 'flower';
+flowerMat.onBeforeCompile = function (shader) { swayPatch(shader, this); };
+const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, FLOWER_COUNT);
+flowers.castShadow = false;
+flowers.frustumCulled = false;
+flowers.count = 0;
+flowers.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(FLOWER_COUNT * 3).fill(1), 3);
+scene.add(flowers);
+const FLOWER_TINTS = [0xFFF8EC, 0xFFE27A, 0xF6A9C0, 0xC9B3F0, 0xFFFFFF].map(c => lin(c));
+
+let grassDirty = true, grassAt = 0;
+function scatterGrass() {
+  grassDirty = false;
+  grassAt = performance.now();
+  if (state.settings.grass === false) { grass.count = 0; flowers.count = 0; return; }
+  const rnd = rand32((state.seed ^ 0x9E3779B9) >>> 0);
+  const stands = state.buildings.map(b => {
+    const def = BY_ID[b.typeId];
+    return { x: b.x, z: b.z, r: (def ? def.radius || 0.5 : 0.5) * 1.05 + 0.15 };
+  });
+  const free = (x, z) => {
+    for (const s of stands) {
+      const dx = x - s.x, dz = z - s.z;
+      if (dx * dx + dz * dz < s.r * s.r) return false;
+    }
+    return true;
+  };
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  const v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  let g = 0, f = 0;
+  const tries = (GRASS_COUNT + FLOWER_COUNT) * 4;
+  for (let t = 0; t < tries && (g < GRASS_COUNT || f < FLOWER_COUNT); t++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (MESH_RADIUS - 3);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const pick = rnd(), size = 0.75 + rnd() * 0.6, spin = rnd() * Math.PI * 2, shade = rnd();
+    const y = terrainHeight(x, z);
+    if (y < 0.75) continue;                                   // sand and shore
+    const sx = terrainHeight(x + 0.4, z) - y, sz = terrainHeight(x, z + 0.4) - y;
+    if (Math.hypot(sx, sz) / 0.4 > 0.5) continue;              // rock
+    const cell = key2(Math.floor(x / MESH_STEP), Math.floor(z / MESH_STEP));
+    if (paths[cell] || fields[cell]) continue;
+    if (!free(x, z)) continue;
+    q.setFromAxisAngle(up, spin);
+    v.set(x, y - 0.02, z);
+    if (pick < 0.085 && f < FLOWER_COUNT) {
+      sc.setScalar(0.8 + size * 0.4);
+      m.compose(v, q, sc);
+      flowers.setMatrixAt(f, m);
+      flowers.setColorAt(f, FLOWER_TINTS[(shade * FLOWER_TINTS.length) | 0]);
+      f++;
+    } else if (g < GRASS_COUNT) {
+      sc.set(size, size * (0.8 + shade * 0.5), size);
+      m.compose(v, q, sc);
+      grass.setMatrixAt(g, m);
+      col.copy(C_GRASS_A).lerp(C_GRASS_HI, shade * 0.8);
+      grass.setColorAt(g, col);
+      g++;
+    }
+  }
+  grass.count = g;
+  flowers.count = f;
+  grass.instanceMatrix.needsUpdate = true;
+  flowers.instanceMatrix.needsUpdate = true;
+  if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
+  if (flowers.instanceColor) flowers.instanceColor.needsUpdate = true;
+}
+function updateLife(dt) {
+  updateClouds(dt);
+  // Rebuilt after the ground or the buildings change, at most a few times a
+  // second, and never mid-stroke.
+  if (grassDirty && !aoCheap && performance.now() - grassAt > 300) scatterGrass();
+}
 
 sceneReady = true;
 // Deliberately no applyPalette() here. It shades the sea, which samples the
@@ -4493,6 +5221,7 @@ const SWAYERS = new Set(['pine', 'tree_round', 'bush', 'flowers', 'pine_great', 
 const swayers = [];
 
 function spawn(b) {
+  grassDirty = true;
   const outer = new THREE.Group();
   const pivot = new THREE.Group();
   pivot.add(PROTOTYPES[b.typeId].clone());
@@ -4610,6 +5339,7 @@ function addBuilding(typeId, x, z, rot, quiet) {
 }
 
 function removeBuilding(uid, quiet) {
+  grassDirty = true;
   // Anyone sheltering in this building has to come back out, or they'd be
   // invisible forever.
   for (const v of villagers) {
@@ -7697,6 +8427,9 @@ function syncSettings() {
   setSwitch($('opt-shadows'), s.shadows);
   setSwitch($('opt-flies'), s.fireflies);
   setSwitch($('opt-fps'), s.showFps);
+  setSwitch($('opt-fx'), s.effects !== false);
+  { const f = s.focus === undefined ? 55 : s.focus;
+    $('opt-focus').value = f; $('val-focus').textContent = f + '%'; }
   $('hud-fps').hidden = !s.showFps;
   setSwitch($('opt-snap'), s.snap);
   const g = $('opt-grain'), vg = $('opt-vig'), wm = $('opt-warm');
@@ -7813,6 +8546,16 @@ $('opt-flies').addEventListener('click', () => {
   setSwitch($('opt-flies'), state.settings.fireflies);
   saveGame();
 });
+$('opt-fx').addEventListener('click', () => {
+  state.settings.effects = state.settings.effects === false;
+  setSwitch($('opt-fx'), state.settings.effects);
+  saveGame();
+});
+$('opt-focus').addEventListener('input', e => {
+  state.settings.focus = parseFloat(e.target.value);
+  $('val-focus').textContent = state.settings.focus + '%';
+  saveGame();
+});
 $('opt-fps').addEventListener('click', () => {
   state.settings.showFps = !state.settings.showFps;
   setSwitch($('opt-fps'), state.settings.showFps);
@@ -7895,7 +8638,7 @@ const photoShot = $('photo-shot');
 if (photoShot) photoShot.addEventListener('click', () => {
   try {
     const gl = renderer.getContext();
-    renderer.render(scene, camera);          // fresh frame, still in the buffer
+    renderFrame();                           // fresh frame, still in the buffer
     const url = renderer.domElement.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = url;
@@ -8419,7 +9162,7 @@ let last = performance.now();
 function frame(now) {
   // A test harness can hold the camera still while it photographs a model.
   if (typeof globalThis !== 'undefined' && globalThis.__frozen) {
-    renderer.render(scene, camera);
+    renderFrame();
     requestAnimationFrame(frame);
     return;
   }
@@ -8434,6 +9177,8 @@ function frame(now) {
   // Sculpting marks the mesh dirty; rebuild at most once a frame.
   if (terrainDirty) { buildTerrain(); shadeSea(); }
   animateSea(now * 0.001);
+  updateCozy(real);
+  updateLife(real);
   updateVillagers(dt);
   easeApart(dt);
   // Belt and braces: nobody may stand inside a building, whatever route they
@@ -8550,7 +9295,7 @@ function frame(now) {
   sun.target.position.copy(rig.target);
   sun.target.updateMatrixWorld();
 
-  renderer.render(scene, camera);
+  renderFrame();
   requestAnimationFrame(frame);
 }
 
