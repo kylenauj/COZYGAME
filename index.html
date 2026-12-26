@@ -422,6 +422,17 @@ body.is-photo .photo-exit{opacity:1;pointer-events:auto}
 .inspect.is-on{opacity:1}
 .inspect b{font-weight:600;color:var(--honey)}
 .inspect i{font-style:normal;opacity:.7}
+/* Thought bubbles: what a villager has just decided to do. */
+.thoughts{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.thought{position:absolute;left:0;top:0;min-width:26px;height:26px;padding:0 5px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;
+  background:rgba(255,250,240,.94);box-shadow:0 2px 8px rgba(40,30,20,.18);
+  opacity:0;transition:opacity 220ms var(--ease);will-change:transform}
+.thought::after{content:'';position:absolute;left:50%;bottom:-4px;width:7px;height:7px;margin-left:-3px;
+  border-radius:50%;background:rgba(255,250,240,.94)}
+.thought.is-on{opacity:1;animation:thought-pop 260ms var(--ease)}
+@keyframes thought-pop{from{scale:.6}to{scale:1}}
+body.is-photo .thoughts{display:none}
 body.is-photo .inspect{display:none}
 .hud-count{font-size:.78rem;color:rgba(248,238,220,.75);text-shadow:0 1px 8px rgba(12,26,31,.6)}
 
@@ -851,6 +862,13 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
           <span class="field-hint">The island mirrored in the sea. Draws the scene twice</span>
         </div>
         <div class="field">
+          <button type="button" class="field-head field-head--button" id="opt-routes" role="switch" aria-checked="false">
+            <span class="field-label">Show villager routes</span>
+            <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+          </button>
+          <span class="field-hint">Dotted lines to wherever everyone is heading</span>
+        </div>
+        <div class="field">
           <button type="button" class="field-head field-head--button" id="opt-flies" role="switch" aria-checked="true">
             <span class="field-label">Fireflies</span>
             <span class="switch is-on" aria-hidden="true"><span class="switch-knob"></span></span>
@@ -1007,6 +1025,7 @@ const SEA_LEVEL   = -1.6;
 const BEACH_EDGE  = 19.0;
 const BEACH_WIDTH = 4.5;
 const MESH_RADIUS = 33.0;
+var NAV_TERRAIN_VER = 0;          // bumped whenever the ground is rebuilt; the villagers' walk grid follows
 const MESH_STEP   = 0.95;   // terrain triangle size, and the sculpt/path resolution
 const MIN_BUILD_Y = -0.9;
 
@@ -4393,6 +4412,7 @@ function buildTerrain() {
   terrainGeo.setAttribute('paint', new THREE.Float32BufferAttribute(paint, 3));
   terrainGeo.computeBoundingSphere();
   terrainDirty = false;
+  NAV_TERRAIN_VER++;
   if (typeof grassDirty !== 'undefined') grassDirty = true;
 }
 
@@ -7536,7 +7556,8 @@ function removeBuilding(uid, quiet) {
       v.inside = null;
       v.obj.visible = true;
       v.pause = 0;
-      v.dest = null;
+      v.intent = null;
+      v.goalAt = null;
     }
   }
   state.buildings = state.buildings.filter(b => b.uid !== uid);
@@ -7789,7 +7810,9 @@ const HAIRS  = [0x241A16, 0x3D2B1F, 0x6B4327, 0x8C5A2B, 0xC9A227, 0x9A9A9A];
 /* 'none' used to mean bald, and on a head this size that read as unfinished
    rather than as a choice. A close crop gives the same silhouette variety
    without anybody looking like a mannequin. */
-const HEADWEAR = ['crop', 'cap', 'sunhat', 'bun', 'short', 'long', 'kerchief'];
+const HEADWEAR = ['crop', 'cap', 'sunhat', 'bun', 'short', 'long', 'kerchief', 'pigtails', 'beanie'];
+const TROUSERS = [0x4A4A57, 0x5B4636, 0x3F5466, 0x6B5A48, 0x50604A];
+const pickFrom = (list) => list[(Math.random() * list.length) | 0];
 
 const LEG_TOP = 0.20, TORSO_TOP = 0.40, HEAD_TOP = 0.55;
 
@@ -7811,183 +7834,142 @@ function blushOf(hex) {
 function makeVillager(shirtHex, skinHex, opts) {
   opts = opts || {};
   const g = new THREE.Group();
-  const mat = (hex) => new THREE.MeshStandardMaterial({
-    color: lin(hex), roughness: 0.9, flatShading: true });
-
-  const skin = mat(skinHex === undefined ? 0xE0AC69 : skinHex);
+  /* Soft toys, not mannequins. Smooth shading and round shapes: a big round
+     head, a bell-shaped body, stubby limbs with mitten hands, and a face made
+     of two shiny eyes, rosy cheeks and a small smile. Everything stays under
+     the smallest doorway (0.66): the crown of the head is at 0.57, hair at
+     0.585 and the tallest hat at 0.63. */
+  const mat = (hex, rough) => new THREE.MeshStandardMaterial({ color: lin(hex), roughness: rough === undefined ? 0.85 : rough });
+  const skinHexV = skinHex === undefined ? 0xE0AC69 : skinHex;
+  const skin = mat(skinHexV, 0.7);
   const shirt = mat(shirtHex);
-  const trouser = mat(opts.trouser === undefined ? 0x4A4A57 : opts.trouser);
-  const hairHex = opts.hairColour === undefined
-    ? HAIRS[(Math.random() * HAIRS.length) | 0] : opts.hairColour;
-  const hair = mat(hairHex);
-  const shoe = mat(0x3A2E28);
+  const trouser = mat(opts.trouser === undefined ? TROUSERS[(Math.random() * TROUSERS.length) | 0] : opts.trouser);
+  const hairHex = opts.hairColour === undefined ? HAIRS[(Math.random() * HAIRS.length) | 0] : opts.hairColour;
+  const hair = mat(hairHex, 0.75);
+  const shoe = mat(0x4A3A30);
+  const mesh = (geo, m, x, y, z, parent) => { const o = new THREE.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); (parent || g).add(o); return o; };
 
-  /* The old figure was three stacked boxes. This one has a waist, shoulders and
-     a neck, which is most of what makes a small character read as a person.
-     Heights are unchanged: the head still tops out at 0.55 and hats at 0.64, so
-     everyone still fits through every door. */
-
-  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.09, 0.115), trouser);
-  hips.position.y = 0.245;
-  g.add(hips);
-
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.14, 0.125), shirt);
-  chest.position.y = 0.36;
-  g.add(chest);
-
-  // Shoulder caps, so the arms don't hang off a flat side.
-  for (const x of [-0.105, 0.105]) {
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, 0.115), shirt);
-    cap.position.set(x, 0.395, 0);
-    g.add(cap);
+  // The body: trousers below, a bell of a shirt above, a soft collar.
+  mesh(new THREE.CylinderGeometry(0.088, 0.094, 0.06, 14), trouser, 0, 0.155, 0);
+  const torso = mesh(new THREE.CylinderGeometry(0.066, 0.096, 0.17, 14), shirt, 0, 0.27, 0);
+  torso.scale.z = 0.86;
+  mesh(new THREE.SphereGeometry(0.066, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), shirt, 0, 0.355, 0).scale.set(1, 0.45, 0.86);
+  // Something to tell people apart from behind and across the island.
+  const accent = opts.accent || pickFrom(['apron', 'scarf', 'buttons', 'satchel', 'none']);
+  if (accent === 'apron') {
+    // Wrapped round the front of the body, with a pocket.
+    const am = mat(pickFrom([0xF2E6CF, 0xE9C9A8, 0xD9E3D0]));
+    am.side = THREE.DoubleSide;
+    const apron = mesh(new THREE.CylinderGeometry(0.071, 0.1, 0.15, 12, 1, true, -0.75, 1.5), am, 0, 0.245, 0);
+    apron.scale.set(1.04, 1, 0.9);
+    mesh(new THREE.BoxGeometry(0.04, 0.026, 0.006), am, 0, 0.215, 0.092);
+  } else if (accent === 'scarf') {
+    mesh(new THREE.TorusGeometry(0.058, 0.02, 6, 14), mat(pickFrom([0xC9553F, 0xE8B54A, 0x5F8A6E, 0x6E8CA8])), 0, 0.355, 0).rotation.x = Math.PI / 2;
+  } else if (accent === 'buttons') {
+    const bm = mat(0xF4EBDD, 0.5);
+    for (const y of [0.25, 0.3]) mesh(new THREE.SphereGeometry(0.009, 6, 4), bm, 0, y, 0.083 - (y - 0.25) * 0.28);
+  } else if (accent === 'satchel') {
+    const strap = mesh(new THREE.TorusGeometry(0.1, 0.008, 4, 16), mat(0x6B4327), 0, 0.27, 0);
+    strap.rotation.set(0, Math.PI / 2, 0.75);
+    mesh(new THREE.BoxGeometry(0.055, 0.05, 0.03), mat(0x8C5A2B), 0.085, 0.2, 0.02);
   }
 
-  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.115), shirt);
-  collar.position.y = 0.437;
-  g.add(collar);
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, 0.06), skin);
-  neck.position.y = 0.462;
-  g.add(neck);
-
-  /* The head, and a face.
-
-     These figures had no eyes at all — a plain skin-coloured box with hair on
-     top and a nose the same colour as the face, which is to say invisible. A
-     character reads as alive from its eyes before anything else, and without
-     them no amount of work on the body helps.
-
-     The head is also bigger than it was. Small heads read as realistic and
-     slightly grim; oversized ones read as friendly, which is the whole point
-     of these people. It grows downward from the same crown height, so hats
-     sit where they always did and everyone still fits through every door. */
-  const HEAD_TOP = 0.6075;
-  const headH = 0.148, headW = 0.158, headD = 0.15;
-  const headY = HEAD_TOP - headH / 2;
-
-  const head = new THREE.Mesh(new THREE.BoxGeometry(headW, headH, headD), skin);
-  head.position.y = headY;
+  // The head is its own group so the face turns and nods with it.
+  const head = new THREE.Group();
+  head.position.y = 0.455;
   g.add(head);
-
-  /* A small taper under the head rather than a slab across it: the wider
-     version read as a jutting chin shelf from every angle. */
-  const jaw = new THREE.Mesh(new THREE.BoxGeometry(headW * 0.7, 0.026, headD * 0.68), skin);
-  jaw.position.y = headY - headH / 2 - 0.009;
-  g.add(jaw);
-
-  const faceZ = headD / 2;
-
-  // Eyes. Two dark pips, set wide, which is what makes a face look young.
-  const eyeGeo = new THREE.BoxGeometry(0.026, 0.032, 0.012);
-  const eyeMat = mat(0x2A2420);
-  for (const ex of [-0.037, 0.037]) {
-    const eye = new THREE.Mesh(eyeGeo, eyeMat);
-    eye.position.set(ex, headY - 0.004, faceZ - 0.003);
-    g.add(eye);
+  const R = 0.115;
+  mesh(new THREE.SphereGeometry(R, 18, 14), skin, 0, 0, 0, head).scale.set(1.04, 0.98, 1);
+  // Eyes: dark, glossy and a little tall, set wide and low, which is most of cute.
+  const eyeM = new THREE.MeshStandardMaterial({ color: lin(0x231C18), roughness: 0.25 });
+  const shine = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+  for (const sx of [-1, 1]) {
+    const eye = mesh(new THREE.SphereGeometry(0.019, 10, 8), eyeM, sx * 0.042, -0.012, R * 0.93, head);
+    eye.scale.set(0.85, 1.15, 0.5);
+    mesh(new THREE.SphereGeometry(0.0062, 6, 4), shine, sx * 0.042 + 0.006, -0.002, R * 0.93 + 0.01, head);
   }
-  // A catchlight in each, which is the difference between looking and staring.
-  const gleamGeo = new THREE.BoxGeometry(0.008, 0.009, 0.006);
-  const gleamMat = mat(0xFFFFFF);
-  for (const ex of [-0.032, 0.042]) {
-    const gleam = new THREE.Mesh(gleamGeo, gleamMat);
-    gleam.position.set(ex, headY + 0.005, faceZ + 0.002);
-    g.add(gleam);
+  // Rosy cheeks, and a small smile.
+  const blush = new THREE.MeshStandardMaterial({ color: lin(blushOf(skinHexV)), roughness: 0.9, transparent: true, opacity: 0.75 });
+  for (const sx of [-1, 1]) {
+    const c = mesh(new THREE.SphereGeometry(0.019, 8, 6), blush, sx * 0.07, -0.036, R * 0.82, head);
+    c.scale.set(1.3, 0.7, 0.4);
   }
+  const smile = mesh(new THREE.TorusGeometry(0.014, 0.0035, 4, 10, Math.PI), eyeM, 0, -0.04, R * 0.97, head);
+  smile.rotation.z = Math.PI;
+  // Ears.
+  for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(0.022, 8, 6), skin, sx * R * 1.02, -0.01, 0, head).scale.set(0.5, 1, 0.8);
 
-  // A brow line above each eye, a shade darker than the hair.
-  const browMat = mat(shadeOf(hairHex, 0.78));
-  for (const ex of [-0.037, 0.037]) {
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.008, 0.01), browMat);
-    brow.position.set(ex, headY + 0.026, faceZ - 0.002);
-    g.add(brow);
-  }
-
-  // Cheeks, barely there, for warmth.
-  const cheekMat = mat(blushOf(skinHex === undefined ? 0xE0AC69 : skinHex));
-  for (const ex of [-0.059, 0.059]) {
-    const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.016, 0.01), cheekMat);
-    cheek.position.set(ex, headY - 0.03, faceZ - 0.004);
-    g.add(cheek);
-  }
-
-  // The nose sits proud and a touch warmer, so it catches the light.
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, 0.026),
-                              mat(shadeOf(skinHex === undefined ? 0xE0AC69 : skinHex, 0.93)));
-  nose.position.set(0, headY - 0.022, faceZ + 0.008);
-  g.add(nose);
-
+  // Legs: stubby, with round shoes, pivoting at the hip.
   const limbs = [];
-  // Legs hang from the hip, each with a shoe, and pivot at the top.
-  for (const x of [-0.045, 0.045]) {
+  for (const sx of [-1, 1]) {
     const leg = new THREE.Group();
-    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.185, 0.068), trouser);
-    thigh.position.y = -0.093;
-    leg.add(thigh);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.035, 0.1), shoe);
-    foot.position.set(0, -0.192, 0.018);
-    leg.add(foot);
-    leg.position.set(x, 0.21, 0);
+    leg.position.set(sx * 0.042, 0.15, 0);
+    mesh(new THREE.CylinderGeometry(0.03, 0.028, 0.11, 10), trouser, 0, -0.055, 0, leg);
+    mesh(new THREE.SphereGeometry(0.036, 10, 8), shoe, 0, -0.125, 0.014, leg).scale.set(0.95, 0.6, 1.3);
     g.add(leg);
     limbs.push(leg);
   }
-  // Arms: sleeve above, bare forearm below.
-  for (const x of [-0.128, 0.128]) {
+  // Arms: a sleeve and a mitten, pivoting at the shoulder.
+  for (const sx of [-1, 1]) {
     const arm = new THREE.Group();
-    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.055), shirt);
-    upper.position.y = -0.05;
-    arm.add(upper);
-    const fore = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.085, 0.05), skin);
-    fore.position.y = -0.14;
-    arm.add(fore);
-    arm.position.set(x, 0.4, 0);
+    arm.position.set(sx * 0.084, 0.33, 0);
+    arm.rotation.z = sx * 0.12;
+    mesh(new THREE.CylinderGeometry(0.024, 0.022, 0.1, 10), shirt, 0, -0.045, 0, arm);
+    mesh(new THREE.SphereGeometry(0.027, 10, 8), skin, 0, -0.105, 0, arm);
     g.add(arm);
     limbs.push(arm);
   }
 
+  // Hair and hats, all sitting on the head group.
   const style = opts.head || HEADWEAR[(Math.random() * HEADWEAR.length) | 0];
-  const add = (geo, m, x, y, z) => {
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.position.set(x, y, z);
-    g.add(mesh);
-    return mesh;
-  };
-
+  const capGeo = (r, open) => new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, open);
+  const hairCap = (open) => { const c = mesh(capGeo(R * 1.07, open), hair, 0, 0.004, -0.006, head); c.rotation.x = -0.32; return c; };
   if (style === 'crop') {
-    add(new THREE.BoxGeometry(0.162, 0.024, 0.156), hair, 0, 0.598, 0);
-    add(new THREE.BoxGeometry(0.156, 0.034, 0.02), hair, 0, 0.58, -0.07);
-  } else if (style === 'cap') {
-    add(new THREE.BoxGeometry(0.168, 0.05, 0.162), mat(shirtHex), 0, 0.618, 0);
-    add(new THREE.BoxGeometry(0.162, 0.022, 0.07), mat(shirtHex), 0, 0.611, 0.105);
-  } else if (style === 'sunhat') {
-    // Kept under the smallest doorway (0.66 tall, 0.36 wide) so a hat never
-    // clips the frame on the way in.
-    add(new THREE.CylinderGeometry(0.162, 0.162, 0.015, 8), mat(0xD8C08A), 0, 0.603, 0);
-    add(new THREE.ConeGeometry(0.085, 0.05, 8), mat(0xD8C08A), 0, 0.622, 0);
-  } else if (style === 'bun') {
-    add(new THREE.BoxGeometry(0.164, 0.03, 0.158), hair, 0, 0.6, 0);
-    add(new THREE.BoxGeometry(0.158, 0.03, 0.022), hair, 0, 0.578, -0.072);
-    add(new THREE.SphereGeometry(0.042, 6, 5), hair, 0, 0.59, -0.09);
+    hairCap(Math.PI * 0.42);
   } else if (style === 'short') {
-    add(new THREE.BoxGeometry(0.164, 0.032, 0.158), hair, 0, 0.601, 0);
-    add(new THREE.BoxGeometry(0.158, 0.05, 0.026), hair, 0, 0.572, -0.07);
-    add(new THREE.BoxGeometry(0.026, 0.038, 0.14), hair, -0.07, 0.578, -0.01);
-    add(new THREE.BoxGeometry(0.026, 0.038, 0.14), hair, 0.07, 0.578, -0.01);
+    hairCap(Math.PI * 0.5);
+    const fringe = mesh(new THREE.SphereGeometry(0.05, 10, 6), hair, 0.03, 0.075, 0.07, head); fringe.scale.set(1.4, 0.55, 0.8);
+  } else if (style === 'bun') {
+    hairCap(Math.PI * 0.5);
+    mesh(new THREE.SphereGeometry(0.045, 12, 8), hair, 0, 0.1, -0.06, head);
   } else if (style === 'long') {
-    add(new THREE.BoxGeometry(0.164, 0.032, 0.158), hair, 0, 0.601, 0);
-    add(new THREE.BoxGeometry(0.152, 0.19, 0.04), hair, 0, 0.468, -0.088);
-    add(new THREE.BoxGeometry(0.026, 0.1, 0.13), hair, -0.07, 0.548, -0.012);
-    add(new THREE.BoxGeometry(0.026, 0.1, 0.13), hair, 0.07, 0.548, -0.012);
+    hairCap(Math.PI * 0.55);
+    const back = mesh(new THREE.CylinderGeometry(R * 0.95, R * 1.05, 0.16, 16, 1, true, Math.PI * 0.55, Math.PI * 0.9), hair, 0, -0.06, -0.006, head);
+    back.material = hair.clone(); back.material.side = THREE.DoubleSide;
+  } else if (style === 'pigtails') {
+    hairCap(Math.PI * 0.5);
+    for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(0.04, 10, 8), hair, sx * 0.12, -0.03, -0.03, head).scale.set(0.8, 1.2, 0.8);
+  } else if (style === 'cap') {
+    const cm = mat(shirtHex);
+    hairCap(Math.PI * 0.36);
+    mesh(capGeo(R * 1.1, Math.PI * 0.42), cm, 0, 0.012, 0, head);
+    const brim = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.01, 14, 1, false, -Math.PI * 0.5, Math.PI), cm, 0, 0.05, 0.075, head);
+    brim.rotation.x = 0.15;
+  } else if (style === 'sunhat') {
+    hairCap(Math.PI * 0.5);
+    const straw = mat(0xE2C98F);
+    mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 20), straw, 0, 0.07, 0, head).rotation.x = -0.08;
+    mesh(capGeo(R * 0.85, Math.PI * 0.5), straw, 0, 0.07, 0, head).scale.y = 0.75;
+    mesh(new THREE.CylinderGeometry(R * 0.86, R * 0.86, 0.018, 18), mat(0xC9553F), 0, 0.082, 0, head);
+  } else if (style === 'beanie') {
+    const bm = mat(pickFrom([0xC9553F, 0x5F8A6E, 0xE8B54A, 0x7C6E9C]));
+    hairCap(Math.PI * 0.34);
+    mesh(capGeo(R * 1.1, Math.PI * 0.4), bm, 0, 0.012, 0, head);
+    mesh(new THREE.SphereGeometry(0.026, 8, 6), mat(0xF4EBDD), 0, 0.13, 0, head);
   } else if (style === 'kerchief') {
-    add(new THREE.BoxGeometry(0.17, 0.057, 0.163), mat(0xC9553F), 0, 0.615, 0);
-    add(new THREE.BoxGeometry(0.047, 0.066, 0.047), mat(0xC9553F), 0, 0.592, -0.095);
+    const km = mat(0xC9553F);
+    hairCap(Math.PI * 0.32);
+    mesh(capGeo(R * 1.1, Math.PI * 0.38), km, 0, 0.01, -0.01, head).rotation.x = -0.35;
+    mesh(new THREE.SphereGeometry(0.022, 8, 6), km, 0, 0.035, -0.115, head);
   }
 
   if (opts.book) {
     const book = new THREE.Group();
-    const covers = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.12), mat(0x8C4A3C));
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.016, 0.11), mat(0xF2E8D2));
-    pages.position.y = 0.013;
+    const covers = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.016, 0.09), mat(0x8C4A3C));
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.082), mat(0xF2E8D2));
+    pages.position.y = 0.01;
     book.add(covers, pages);
-    book.position.set(0, 0.3, 0.13);
+    book.position.set(0, 0.24, 0.12);
     book.rotation.x = -0.55;
     book.visible = false;
     g.add(book);
@@ -7996,6 +7978,7 @@ function makeVillager(shirtHex, skinHex, opts) {
 
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   g.userData.limbs = limbs;
+  g.userData.head = head;
   g.userData.style = style;
   return g;
 }
@@ -8390,7 +8373,7 @@ function easeApart(dt) {
   // Someone seated is where they mean to be. Nudging them for elbow room slid
   // the reader off her bench a little at a time until she was sitting in the
   // grass beside it.
-  const fixed = (v) => v.inside || v.seated || v.seatingFor;
+  const fixed = (v) => v.inside || v.seated || v.seatingFor || v.seatedOn;
   for (let i = 0; i < villagers.length; i++) {
     const a = villagers[i];
     if (fixed(a)) continue;
@@ -8405,8 +8388,8 @@ function easeApart(dt) {
       dx /= d; dz /= d;
       const ax = a.x - dx * push, az = a.z - dz * push;
       const bx = b.x + dx * push, bz = b.z + dz * push;
-      if (walkable(ax, az)) { a.x = ax; a.z = az; }
-      if (walkable(bx, bz)) { b.x = bx; b.z = bz; }
+      if (navOK(ax, az)) { a.x = ax; a.z = az; }
+      if (navOK(bx, bz)) { b.x = bx; b.z = bz; }
     }
   }
 }
@@ -8905,7 +8888,8 @@ function updateLibrarian(dt) {
       // No library left: she rejoins everyone else rather than vanishing.
       if (librarian.obj.userData.book) librarian.obj.userData.book.visible = false;
       librarian.role = null;
-      librarian.dest = pickDestination();
+      librarian.intent = null;
+      librarian.goalAt = null;
       librarian.pause = 0;
       librarian = null;
     }
@@ -8961,7 +8945,8 @@ function updateLibrarian(dt) {
   const dx = v.target.x - v.x, dz = v.target.z - v.z;
   const d = Math.hypot(dx, dz);
 
-  if (d < 0.55) {
+  if (d < 0.55 || v.reached) {
+    v.reached = false;
     if (v.task === 'collect' && v.target.uid) {
       // Straighten it where it lies. Nothing is removed — books you placed are
       // part of the island you built, and having them disappear was worse than
@@ -8984,26 +8969,11 @@ function updateLibrarian(dt) {
     return;
   }
 
-  const step = v.speed * dt;
-  const moved = steer(v, v.target.x, v.target.z, step, null);
-  if (!moved) {
-    v.stuck = (v.stuck || 0) + 1;
-    if (v.stuck > 10) { unstick(v); v.stuck = 0; }
-    v.target = null;
-    return;
-  }
-  v.stuck = 0;
-  v.x = moved.x; v.z = moved.z;
-  v.phase += dt * v.speed * 7;
-  const swing = Math.sin(v.phase) * 0.45;
-  const limbs = v.obj.userData.limbs;
-  limbs[0].rotation.x = swing; limbs[1].rotation.x = -swing;
+  const r = walkToward(v, v.target.x, v.target.z, dt);
+  if (r === 'lost') { v.target = null; v.goalAt = null; v.pause = 1; return; }
+  if (r === 'arrived') { v.goalAt = null; v.reached = true; return; }   // as close as the ground allows
   // Arms held a little forward while she is on her way to tidy something.
-  const armBase = v.task === 'collect' ? -0.5 : 0;
-  limbs[2].rotation.x = armBase - swing * 0.5;
-  limbs[3].rotation.x = armBase + swing * 0.5;
-  v.obj.position.set(v.x, terrainHeight(v.x, v.z) + Math.abs(Math.sin(v.phase)) * 0.02, v.z);
-  v.obj.rotation.y = moved.heading;
+  if (v.task === 'collect') { const L = v.obj.userData.limbs; L[2].rotation.x = -0.5 + L[2].rotation.x * 0.4; L[3].rotation.x = -0.5 + L[3].rotation.x * 0.4; }
 }
 
 /* --- the reading spot ---------------------------------------------------
@@ -9049,9 +9019,8 @@ function seatReader(v, spot) {
   limbs[0].rotation.x = -1.25; limbs[1].rotation.x = -1.25;   // thighs forward
   limbs[2].rotation.x = -0.75; limbs[3].rotation.x = -0.75;   // arms holding a book
   if (v.obj.userData.book) v.obj.userData.book.visible = true;
-  // Bench seat sits at 0.40; her hips are 0.20 up the model, so the origin
-  // goes 0.20 above the ground for her to rest on it rather than in it.
-  v.obj.position.set(seat.x, terrainHeight(seat.x, seat.z) + 0.20, seat.z);
+  // Lifted by the same amount as anyone else sitting on a bench.
+  v.obj.position.set(seat.x, terrainHeight(seat.x, seat.z) + SIT_LIFT, seat.z);
   v.obj.rotation.y = Math.atan2(fire.x - seat.x, fire.z - seat.z);
 }
 
@@ -9070,8 +9039,8 @@ function updateReader(dt) {
       // The bench or the fire went away; she wanders off. Give her somewhere
       // to go first: the wandering loop reads dest straight away.
       standReader(reader);
-      reader.dest = pickDestination();
-      reader.route = null;
+      reader.intent = null;
+      reader.goalAt = null;
       reader.pause = 0;
       reader.role = null;
       reader = null;
@@ -9095,7 +9064,7 @@ function updateReader(dt) {
     // put her back once seated.
     reader.x = spot.seat.x;
     reader.z = spot.seat.z;
-    reader.obj.position.set(reader.x, terrainHeight(reader.x, reader.z) + 0.20, reader.z);
+    reader.obj.position.set(reader.x, terrainHeight(reader.x, reader.z) + SIT_LIFT, reader.z);
     return;
   }
 
@@ -9122,33 +9091,902 @@ function updateReader(dt) {
   reader.obj.rotation.y = Math.atan2(dx, dz);
 }
 
-function syncVillagers() {
-  // One villager per two buildings, within reason.
-  // One from the very first building, so the island isn't empty while you're
-   // still placing your first few things.
-  /* People come from homes, not from things.
+/* === Villagers, v3: where they go and why ======================================
 
-     Counting every building meant planting four trees produced a villager, and
-     a well-decorated island filled up with strangers who had nowhere to live.
-     One or two per dwelling, capped at eight, so the population is something
-     you decide rather than something that accumulates. */
-  const homes = state.buildings.filter(b => isHome(b.typeId)).length;
-  const want = homes === 0 ? 0 : Math.min(8, 1 + Math.floor(homes * 0.7));
-  while (villagers.length > want) {
-    const idx = villagers.findIndex(v => v.role !== 'reader' && v.role !== 'librarian');
-    if (idx < 0) break;                   // only the reader left; keep her
-    villagerRoot.remove(villagers[idx].obj);
-    villagers.splice(idx, 1);
+   WHY THEY GOT STUCK. Measured over five minutes on a test island
+   (tools/tests/walkers.js), villagers spent about a third of their walking time
+   standing still against something. Four causes, in order:
+
+     1. Doorsteps (about half). Walkers had no route, only a local steer: aim
+        at the target, and fan out sideways when blocked. That cannot get round
+        a building whose door faces away, or out of a nook between houses, and
+        it never noticed it wasn't getting anywhere.
+     2. Road waypoints inside buildings (over a quarter). A road was followed
+        cell by cell, and a house placed over the road left a waypoint inside
+        the house that could never be reached.
+     3. Destinations that could not be stood on (one in eight): inside a
+        building, or on ground too steep to walk.
+     4. Each other: walkers treated one another as walls, so two meeting head
+        on could hold each other up.
+
+   WHAT THEY DO NOW. Three layers, each simple enough to read on its own.
+
+     WHERE CAN I WALK.  The island is a grid of half-unit cells (NAV). A cell is
+        walkable if it is dry, not too steep and not inside anything solid.
+        Painted paths are cheap to walk, grass costs twice as much, and the cells
+        hugging a wall a little more, so people keep to roads and don't scrape
+        along buildings. The grid is rebuilt only when the ground or the
+        buildings change.
+
+     HOW DO I GET THERE.  A* over that grid finds the cheapest route, which is
+        then straightened wherever a straight line stays walkable (and on the
+        road, where the road allows), so people walk in natural lines instead of
+        staircases. Every target is moved to the nearest cell someone can
+        actually stand on before the route is asked for, so nobody is sent into
+        a wall.
+
+     WHY AM I GOING.  Every villager has a name, a home, a job taken from what
+        you have built (farmer, fisher, shopkeeper, gardener, or wanderer) and a
+        day: out to work in the morning, to the well or the market around noon,
+        a bench or a view in the afternoon, home at dusk, and indoors at night.
+        A small thought bubble shows what they have just decided, and hovering
+        anyone says who they are and what they are doing.
+
+   AND IF IT GOES WRONG.  A watchdog compares how far a walker still has to go
+        with where it was two and a half seconds ago. No progress: it asks for a
+        fresh route. Twice in a row: it shrugs (a "?" bubble), gives up on that
+        errand and picks another. A building dropped on top of someone moves
+        them to the nearest clear cell. Other walkers are never walls: people
+        drift apart gently and keep to the right when they meet head on.
+   ============================================================================ */
+
+const NAV = { cell: 0.5, half: 0, n: 0, walk: null, cost: null, g: null, from: null, stamp: null,
+              heap: null, run: 0, sig: '', version: 0, groundVer: -1 };
+
+function navSetup() {
+  NAV.half = Math.ceil((MESH_RADIUS + 1) / NAV.cell);
+  NAV.n = NAV.half * 2;
+  const N = NAV.n * NAV.n;
+  NAV.walk = new Uint8Array(N);
+  NAV.ground = new Uint8Array(N);       // terrain alone: dry and gentle enough
+  NAV.cost = new Float32Array(N);
+  NAV.g = new Float32Array(N);
+  NAV.from = new Int32Array(N);
+  NAV.stamp = new Uint32Array(N);
+  NAV.closed = new Uint32Array(N);
+  NAV.heap = new Int32Array(N);
+  NAV.f = new Float32Array(N);
+}
+
+const navIndex = (x, z) => {
+  const i = Math.floor(x / NAV.cell) + NAV.half, j = Math.floor(z / NAV.cell) + NAV.half;
+  return (i < 0 || j < 0 || i >= NAV.n || j >= NAV.n) ? -1 : j * NAV.n + i;
+};
+const navX = (k) => ((k % NAV.n) - NAV.half + 0.5) * NAV.cell;
+const navZ = (k) => (Math.floor(k / NAV.n) - NAV.half + 0.5) * NAV.cell;
+const onPathAt = (x, z) => paths[key2(Math.floor(x / MESH_STEP), Math.floor(z / MESH_STEP))] === 1;
+const onFieldAt = (x, z) => fields[key2(Math.floor(x / MESH_STEP), Math.floor(z / MESH_STEP))] === 1;
+
+/* How much of a piece is solid to someone walking, measured from the model
+   itself: the parts of it below head height (walls, trunks, rims, posts),
+   not leaves or eaves overhead. Tiny things (flowers, lanterns on the ground)
+   are stepped round by nobody and block nothing. Worked out once per kind. */
+const NAV_FOOT = {};
+function navFootprint(typeId) {
+  if (NAV_FOOT[typeId] !== undefined) return NAV_FOOT[typeId];
+  let foot = null;
+  const proto = PROTOTYPES[typeId], def = BY_ID[typeId];
+  if (proto && def && !SEABED.has(typeId) && !FLOATING.has(typeId)) {
+    proto.updateMatrixWorld(true);
+    const boxes = [], bb = new THREE.Box3();
+    let base = Infinity;
+    proto.traverse(o => {
+      if (!o.isMesh || !o.visible) return;
+      bb.setFromObject(o);
+      if (!isFinite(bb.min.y)) return;
+      boxes.push(bb.clone());
+      base = Math.min(base, bb.min.y);
+    });
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const b of boxes) {
+      if (b.min.y - base > 0.45 || b.max.y - base < 0.04) continue;   // overhead, or flat on the ground
+      x0 = Math.min(x0, b.min.x); x1 = Math.max(x1, b.max.x);
+      z0 = Math.min(z0, b.min.z); z1 = Math.max(z1, b.max.z);
+    }
+    if (isFinite(x0) && (x1 - x0 > 0.22 || z1 - z0 > 0.22)) {
+      foot = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 };
+    }
   }
-  while (villagers.length < want) {
-    const obj = makeVillager(SHIRTS[(Math.random() * SHIRTS.length) | 0],
-                             SKINS[(Math.random() * SKINS.length) | 0]);
-    let start = pickDestination(), tries = 0;
-    while (!walkable(start.x, start.z) && tries++ < 20) start = pickDestination();
-    obj.position.set(start.x, terrainHeight(start.x, start.z), start.z);
+  NAV_FOOT[typeId] = foot;
+  return foot;
+}
+
+function navSignature() {
+  let h = state.buildings.length;
+  for (const b of state.buildings) h = (h * 31 + Math.round(b.x * 50) * 7 + Math.round(b.z * 50) * 13 + Math.round((b.rot || 0) * 20)) | 0;
+  return h + '|' + NAV_TERRAIN_VER;
+}
+
+function navRebuild() {
+  if (!NAV.walk) navSetup();
+  const n = NAV.n, N = n * n;
+  if (NAV.groundVer !== NAV_TERRAIN_VER) {
+    NAV.groundVer = NAV_TERRAIN_VER;
+    for (let k = 0; k < N; k++) {
+      const x = navX(k), z = navZ(k);
+      let ok = Math.hypot(x, z) < MESH_RADIUS - 1;
+      if (ok) ok = terrainHeight(x, z) > MIN_BUILD_Y + 0.3 && slopeAt(x, z) < 1.1;
+      NAV.ground[k] = ok ? 1 : 0;
+    }
+  }
+  for (let k = 0; k < N; k++) {
+    NAV.walk[k] = NAV.ground[k];
+    if (!NAV.ground[k]) continue;
+    const x = navX(k), z = navZ(k);
+    NAV.cost[k] = onPathAt(x, z) ? 1 : onFieldAt(x, z) ? 2.6 : 2.0;
+  }
+  // Stamp every footprint, a hand's width larger than the thing itself. A
+  // building with a hand-measured box (the library's whole pad, say) uses it.
+  const pad = 0.1;
+  for (const b of state.buildings) {
+    const box = SOLID_BOX[b.typeId];
+    const f = box ? { cx: 0, cz: 0, hx: box[0], hz: box[1] } : navFootprint(b.typeId);
+    if (!f) continue;
+    const hx = f.hx + pad, hz = f.hz + pad;
+    const c = Math.cos(b.rot || 0), sn = Math.sin(b.rot || 0);
+    // The footprint's centre in the world (models can sit off their origin).
+    const wx = b.x + f.cx * c + f.cz * sn, wz = b.z - f.cx * sn + f.cz * c;
+    const r = Math.hypot(hx, hz);
+    const i0 = Math.max(0, Math.floor((wx - r) / NAV.cell) + NAV.half), i1 = Math.min(n - 1, Math.floor((wx + r) / NAV.cell) + NAV.half);
+    const j0 = Math.max(0, Math.floor((wz - r) / NAV.cell) + NAV.half), j1 = Math.min(n - 1, Math.floor((wz + r) / NAV.cell) + NAV.half);
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const k = j * n + i, dx = navX(k) - wx, dz = navZ(k) - wz;
+        // Into the model's own axes (the inverse of its turn).
+        const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+        if (Math.abs(lx) < hx && Math.abs(lz) < hz) NAV.walk[k] = 0;
+      }
+    }
+  }
+  // Keep a little off the walls: cells touching something solid cost more.
+  for (let k = 0; k < N; k++) {
+    if (!NAV.walk[k]) continue;
+    const i = k % n;
+    if ((i > 0 && !NAV.walk[k - 1]) || (i < n - 1 && !NAV.walk[k + 1]) ||
+        (k >= n && !NAV.walk[k - n]) || (k < N - n && !NAV.walk[k + n])) NAV.cost[k] += 0.8;
+  }
+  NAV.version++;
+}
+
+/* Rebuilt lazily: the signature is cheap to work out every frame, the grid
+   only when it changes. */
+function navEnsure() {
+  if (!NAV.walk) navSetup();
+  const sig = navSignature();
+  if (sig === NAV.sig && NAV.version) return;
+  NAV.sig = sig;
+  navRebuild();
+}
+
+const navOK = (x, z) => { const k = navIndex(x, z); return k >= 0 && NAV.walk[k] === 1; };
+
+/* The nearest cell anyone can stand on, searching outward in rings. */
+function navNearest(x, z, maxR) {
+  const k0 = navIndex(x, z);
+  if (k0 >= 0 && NAV.walk[k0]) return k0;
+  const ci = Math.floor(x / NAV.cell) + NAV.half, cj = Math.floor(z / NAV.cell) + NAV.half;
+  const R = Math.ceil((maxR || 4) / NAV.cell);
+  let best = -1, bd = 1e9;
+  for (let r = 1; r <= R; r++) {
+    for (let j = cj - r; j <= cj + r; j++) {
+      for (let i = ci - r; i <= ci + r; i++) {
+        if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue;
+        if (i < 0 || j < 0 || i >= NAV.n || j >= NAV.n) continue;
+        const k = j * NAV.n + i;
+        if (!NAV.walk[k]) continue;
+        const d = Math.hypot(navX(k) - x, navZ(k) - z);
+        if (d < bd) { bd = d; best = k; }
+      }
+    }
+    if (best >= 0) return best;
+  }
+  return -1;
+}
+
+/* Can someone walk straight from a to b? Visits every cell the line passes
+   through, in order (and both side cells where it crosses exactly at a
+   corner), so a straight walk can never clip the corner of a wall. When both
+   ends are on a road, the line must stay on the road too, so straightening
+   never cuts a corner off a path you laid. */
+function navLine(ax, az, bx, bz, keepRoad) {
+  const C = NAV.cell, H = NAV.half, n = NAV.n;
+  const at = (i, j) => i >= 0 && j >= 0 && i < n && j < n && NAV.walk[j * n + i] === 1;
+  let i = Math.floor(ax / C) + H, j = Math.floor(az / C) + H;
+  const ti = Math.floor(bx / C) + H, tj = Math.floor(bz / C) + H;
+  const dx = bx - ax, dz = bz - az;
+  const si = Math.sign(dx), sj = Math.sign(dz);
+  const tdx = si ? C / Math.abs(dx) : Infinity, tdz = sj ? C / Math.abs(dz) : Infinity;
+  let tmx = si ? (si > 0 ? (i - H + 1) * C - ax : ax - (i - H) * C) / Math.abs(dx) : Infinity;
+  let tmz = sj ? (sj > 0 ? (j - H + 1) * C - az : az - (j - H) * C) / Math.abs(dz) : Infinity;
+  for (let guard = 0; guard < 2000; guard++) {
+    if (!at(i, j)) return false;
+    if (i === ti && j === tj) break;
+    if (Math.abs(tmx - tmz) < 1e-9) {
+      if (!at(i + si, j) || !at(i, j + sj)) return false;
+      i += si; j += sj; tmx += tdx; tmz += tdz;
+    } else if (tmx < tmz) { i += si; tmx += tdx; }
+    else { j += sj; tmz += tdz; }
+  }
+  if (keepRoad) {
+    const d = Math.hypot(dx, dz), steps = Math.max(1, Math.ceil(d / 0.12));
+    for (let s = 1; s < steps; s++) if (!onPathAt(ax + dx * s / steps, az + dz * s / steps)) return false;
+  }
+  return true;
+}
+
+function heapPush(item, size) {
+  const H = NAV.heap, F = NAV.f;
+  let i = size;
+  H[i] = item;
+  while (i > 0) {
+    const p = (i - 1) >> 1;
+    if (F[H[p]] <= F[H[i]]) break;
+    const t = H[p]; H[p] = H[i]; H[i] = t; i = p;
+  }
+}
+function heapPop(size) {
+  const H = NAV.heap, F = NAV.f, top = H[0];
+  H[0] = H[size - 1];
+  let i = 0;
+  const n = size - 1;
+  for (;;) {
+    const l = i * 2 + 1, r = l + 1;
+    let m = i;
+    if (l < n && F[H[l]] < F[H[m]]) m = l;
+    if (r < n && F[H[r]] < F[H[m]]) m = r;
+    if (m === i) break;
+    const t = H[m]; H[m] = H[i]; H[i] = t; i = m;
+  }
+  return top;
+}
+
+const NAV_STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+
+/* A route from (sx, sz) to (tx, tz), as a list of points to walk to, or null
+   when there is no way there. */
+function navRoute(sx, sz, tx, tz) {
+  navEnsure();
+  const s = navNearest(sx, sz, 3), t = navNearest(tx, tz, 3);
+  if (s < 0 || t < 0) return null;
+  const end = navOK(tx, tz) ? { x: tx, z: tz } : { x: navX(t), z: navZ(t) };
+  if (s === t) return [end];
+  const n = NAV.n, run = ++NAV.run;
+  const G = NAV.g, F = NAV.f, FROM = NAV.from, ST = NAV.stamp, CL = NAV.closed;
+  const ti = t % n, tj = Math.floor(t / n);
+  const h = (k) => { const dx = Math.abs(k % n - ti), dz = Math.abs(Math.floor(k / n) - tj); return (dx + dz + (Math.SQRT2 - 2) * Math.min(dx, dz)) * NAV.cell; };
+  G[s] = 0; F[s] = h(s); FROM[s] = -1; ST[s] = run;
+  let size = 0; heapPush(s, size); size++;
+  let found = false, guard = 0;
+  while (size > 0 && guard++ < 20000) {
+    const a = heapPop(size); size--;
+    if (CL[a] === run) continue;
+    CL[a] = run;
+    if (a === t) { found = true; break; }
+    const ai = a % n, aj = Math.floor(a / n);
+    for (const [di, dj, len] of NAV_STEPS) {
+      const bi = ai + di, bj = aj + dj;
+      if (bi < 0 || bj < 0 || bi >= n || bj >= n) continue;
+      const b = bj * n + bi;
+      if (!NAV.walk[b] || CL[b] === run) continue;
+      // No squeezing diagonally between two solid corners.
+      if (di && dj && (!NAV.walk[aj * n + bi] || !NAV.walk[bj * n + ai])) continue;
+      const g = G[a] + len * NAV.cell * (NAV.cost[a] + NAV.cost[b]) * 0.5;
+      if (ST[b] === run && g >= G[b]) continue;
+      ST[b] = run; G[b] = g; F[b] = g + h(b); FROM[b] = a;
+      heapPush(b, size); size++;
+    }
+  }
+  if (!found) return null;
+  const cells = [];
+  for (let k = t; k >= 0; k = FROM[k]) cells.push(k);
+  cells.reverse();
+  // Straighten: from each corner, jump as far ahead as a straight walk allows.
+  // The first leg starts from where the walker actually stands, which may be
+  // a corner of its cell; if even the next cell can't be reached in a straight
+  // line from there, step to the middle of its own cell first.
+  const pts = [{ x: sx, z: sz }];
+  let i = 0, fromStart = true;
+  while (i < cells.length - 1) {
+    const ax = fromStart ? sx : navX(cells[i]), az = fromStart ? sz : navZ(cells[i]);
+    let j = Math.min(cells.length - 1, i + 16);
+    for (; j > i; j--) {
+      const bx = navX(cells[j]), bz = navZ(cells[j]);
+      const road = onPathAt(ax, az) && onPathAt(bx, bz);
+      if (navLine(ax, az, bx, bz, road)) break;
+    }
+    if (j === i) {
+      if (fromStart) { pts.push({ x: navX(cells[0]), z: navZ(cells[0]) }); fromStart = false; continue; }
+      j = i + 1;                     // neighbouring cells are always walkable to each other
+    }
+    fromStart = false;
+    pts.push({ x: navX(cells[j]), z: navZ(cells[j]) });
+    i = j;
+  }
+  pts.shift();
+  pts[pts.length - 1] = end;
+  return pts;
+}
+
+/* --- who they are ------------------------------------------------------------ */
+const VILLAGER_NAMES = ['Mae', 'Otto', 'Juniper', 'Bram', 'Hazel', 'Pip', 'Wren', 'Tobias', 'Clover', 'Ines',
+                        'Rowan', 'Mabel', 'Felix', 'Ada', 'Bo', 'Nell', 'Ivo', 'Lark', 'Moss', 'Tilly', 'Sol', 'Fern'];
+
+const WORKPLACES = {
+  farmer:     ['farm', 'barn', 'haystack', 'windmill', 'orchard', 'corn_stalks', 'scarecrow', 'pumpkin', 'hay_maze'],
+  fisher:     ['raft', 'fish_rack', 'lighthouse', 'shelter', 'wreck_bow', 'driftwood'],
+  shopkeeper: ['stall', 'market_hall', 'cocoa_stand', 'ice_cream_cart', 'tea_house'],
+  gardener:   ['flowers', 'garden', 'sakura', 'maple', 'bonsai', 'fruit_bush', 'great_sakura', 'zen_garden', 'koi_pond', 'bush'],
+};
+const JOB_WORDS = {
+  farmer: 'farmer', fisher: 'fisher', shopkeeper: 'shopkeeper', gardener: 'gardener', wanderer: 'wanderer',
+};
+
+/* What a villager has decided to do. `icon` is the thought bubble; `doing`
+   finishes "Mae is ..." when you hover her. */
+const INTENTS = {
+  movein: { icon: '\u{1F9F3}', doing: 'moving in' },
+  home:   { icon: '\u{1F3E0}', doing: 'heading home' },
+  sleep:  { icon: '\u{1F4A4}', doing: 'asleep at home' },
+  work:   { icon: '\u{1F528}', doing: 'off to work' },
+  gather: { icon: '\u{1F4AC}', doing: 'meeting neighbours' },
+  sit:    { icon: '\u{1FA91}', doing: 'going to sit for a while' },
+  view:   { icon: '\u{1F30A}', doing: 'going to look at the sea' },
+  visit:  { icon: '\u{1F44B}', doing: 'visiting a neighbour' },
+  stroll: { icon: '\u{1F463}', doing: 'out for a stroll' },
+  fire:   { icon: '\u{1F525}', doing: 'off to sit by the fire' },
+};
+const WORK_ICON = { farmer: '\u{1F33E}', fisher: '\u{1F41F}', shopkeeper: '\u{1F6D2}', gardener: '\u{1F337}' };
+const WORK_DOING = { farmer: 'tending the crops', fisher: 'fishing off the shore', shopkeeper: 'minding the stall', gardener: 'tending the garden' };
+
+/* The time of day, in the four parts a villager cares about. */
+function dayPart() {
+  const p = ((dayPhase % 1) + 1) % 1;
+  if (p >= 0.02 && p < 0.2) return 'morning';
+  if (p >= 0.2 && p < 0.42) return 'afternoon';
+  if (p >= 0.42 && p < 0.56) return 'evening';
+  return 'night';
+}
+
+const DAY_PLAN = {
+  morning:   { work: 5, gather: 1.5, stroll: 1.5, visit: 1, view: 1 },
+  afternoon: { gather: 3, sit: 2, view: 1.5, work: 1.5, visit: 1, stroll: 1 },
+  evening:   { home: 5, fire: 2, sit: 1.5, gather: 1, stroll: 1 },
+  night:     { home: 9, fire: 1 },
+};
+
+const homesStanding = () => state.buildings.filter(b => isHome(b.typeId));
+
+function workplaceFor(job) {
+  if (job === 'farmer' && fieldCount() && Math.random() < 0.6) {
+    const f = randomFieldSpot();
+    if (f) return { x: f.x, z: f.z, face: null };
+  }
+  const kinds = WORKPLACES[job];
+  const spots = kinds ? state.buildings.filter(b => kinds.includes(b.typeId)) : [];
+  return spots.length ? pickFrom(spots) : null;
+}
+
+/* Best job for a newcomer: whatever has work and the fewest hands. */
+function chooseJob() {
+  const have = {};
+  for (const v of villagers) if (v.job) have[v.job] = (have[v.job] || 0) + 1;
+  let best = 'wanderer', bestScore = -1;
+  for (const job in WORKPLACES) {
+    const places = state.buildings.filter(b => WORKPLACES[job].includes(b.typeId)).length + (job === 'farmer' ? Math.min(4, fieldCount() / 6) : 0);
+    if (!places) continue;
+    const score = places / (1 + (have[job] || 0) * 2) + Math.random() * 0.3;
+    if (score > bestScore) { bestScore = score; best = job; }
+  }
+  return best;
+}
+
+/* A ring of standing places around something, so a crowd at the well stands
+   round it rather than in a heap. Slot 0 faces the front. */
+function ringSpot(b, slot, extra) {
+  const box = SOLID_BOX[b.typeId], f = navFootprint(b.typeId);
+  const clear = (box ? Math.max(box[0], box[1]) : f ? Math.max(f.hx, f.hz) : 0.15) + 0.4 + (extra || 0);
+  const a = (b.rot || 0) + slot * 2.39996;
+  return { x: b.x + Math.sin(a) * clear, z: b.z + Math.cos(a) * clear };
+}
+
+/* A spot on the beach looking out to sea, near where this villager is. */
+function viewSpot(v) {
+  for (let t = 0; t < 24; t++) {
+    const a = Math.atan2(v.z, v.x) + (Math.random() - 0.5) * 2.4;
+    for (let r = 3; r < MESH_RADIUS - 2; r += 0.5) {
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const h = terrainHeight(x, z);
+      if (h < MIN_BUILD_Y + 0.45) {
+        const bx = Math.cos(a) * (r - 1.2), bz = Math.sin(a) * (r - 1.2);
+        if (navOK(bx, bz)) return { x: bx, z: bz, face: { x: x * 2, z: z * 2 } };
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+/* Decide what to do next. Returns an errand: where to go, what for, what to
+   do on arrival and for how long. */
+function chooseIntent(v) {
+  const part = dayPart();
+  const plan = Object.assign({}, DAY_PLAN[part]);
+  if (v.intent && plan[v.intent.kind] && v.intent.kind !== 'home') plan[v.intent.kind] *= 0.25;   // not the same twice
+  if (v.job === 'wanderer') { plan.stroll = (plan.stroll || 0) + (plan.work || 0) * 0.5; plan.view = (plan.view || 0) + (plan.work || 0) * 0.5; delete plan.work; }
+  const tries = [];
+  let total = 0;
+  for (const k in plan) total += plan[k];
+  for (let n = 0; n < 6; n++) {
+    let r = Math.random() * total, kind = 'stroll';
+    for (const k in plan) { r -= plan[k]; if (r <= 0) { kind = k; break; } }
+    const it = makeIntent(v, kind, part);
+    if (it) return it;
+    tries.push(kind);
+  }
+  return makeIntent(v, 'stroll', part) || { kind: 'stroll', x: v.x, z: v.z, act: 'idle', dwell: 3 };
+}
+
+function makeIntent(v, kind, part) {
+  const home = state.buildings.find(b => b.uid === v.home);
+  if (kind === 'home') {
+    if (!home) return null;
+    const door = doorOf(home) || ringSpot(home, 0, 0.2);
+    return { kind: part === 'night' ? 'sleep' : 'home', x: door.x, z: door.z, enter: home.uid,
+             dwell: part === 'night' ? 40 + Math.random() * 40 : 8 + Math.random() * 12 };
+  }
+  if (kind === 'work') {
+    const w = workplaceFor(v.job);
+    if (!w) return null;
+    const spot = w.uid ? ringSpot(w, (Math.random() * 6) | 0, 0.1) : w;
+    return { kind: 'work', x: spot.x, z: spot.z, face: w.uid ? { x: w.x, z: w.z } : null,
+             act: v.job === 'fisher' ? 'fish' : v.job === 'shopkeeper' ? 'shop' : v.job === 'gardener' ? 'tend' : 'hoe',
+             dwell: 12 + Math.random() * 14, icon: WORK_ICON[v.job], doing: WORK_DOING[v.job] };
+  }
+  if (kind === 'gather') {
+    const meets = state.buildings.filter(b => GATHERING.includes(b.typeId));
+    if (!meets.length) return null;
+    const m = pickFrom(meets);
+    // The next free place in the ring, so friends stand side by side.
+    const taken = villagers.filter(o => o !== v && o.intent && o.intent.at === m.uid).length;
+    const spot = ringSpot(m, taken, Math.random() * 0.4);
+    return { kind: 'gather', at: m.uid, x: spot.x, z: spot.z, face: { x: m.x, z: m.z }, act: 'chat', dwell: 10 + Math.random() * 12 };
+  }
+  if (kind === 'fire') {
+    const fires = state.buildings.filter(b => b.typeId === 'campfire' || b.typeId === 'signal_fire');
+    if (!fires.length) return null;
+    const f = pickFrom(fires);
+    const taken = villagers.filter(o => o !== v && o.intent && o.intent.at === f.uid).length;
+    const spot = ringSpot(f, taken, 0.25);
+    return { kind: 'fire', at: f.uid, x: spot.x, z: spot.z, face: { x: f.x, z: f.z }, act: 'chat', dwell: 14 + Math.random() * 12 };
+  }
+  if (kind === 'sit') {
+    const benches = state.buildings.filter(b => (b.typeId === 'bench' || b.typeId === 'cloud_bench')
+      && !villagers.some(o => o !== v && o.intent && o.intent.at === b.uid) && !(reader && reader.seated && firesideSpot() && firesideSpot().seat === b));
+    if (!benches.length) return null;
+    const bench = pickFrom(benches);
+    // Walk to just in front of it, then sit back onto it.
+    const fx = Math.sin(bench.rot || 0), fz = Math.cos(bench.rot || 0);
+    return { kind: 'sit', at: bench.uid, x: bench.x + fx * 0.4, z: bench.z + fz * 0.4,
+             seat: { x: bench.x, z: bench.z, rot: bench.rot || 0 }, act: 'sit', dwell: 14 + Math.random() * 14 };
+  }
+  if (kind === 'view') {
+    const s = viewSpot(v);
+    return s ? { kind: 'view', x: s.x, z: s.z, face: s.face, act: 'look', dwell: 7 + Math.random() * 8 } : null;
+  }
+  if (kind === 'visit') {
+    const others = homesStanding().filter(b => b.uid !== v.home && doorOf(b));
+    if (!others.length) return null;
+    const h = pickFrom(others), d = doorOf(h);
+    return { kind: 'visit', x: d.x, z: d.z, face: { x: h.x, z: h.z }, act: 'wave', dwell: 3 + Math.random() * 2 };
+  }
+  // A stroll: somewhere along a road if there are roads, otherwise near home.
+  const cells = Object.keys(paths);
+  if (cells.length && Math.random() < 0.7) {
+    const [i, j] = pickFrom(cells).split('|').map(Number);
+    return { kind: 'stroll', x: (i + 0.5) * MESH_STEP, z: (j + 0.5) * MESH_STEP, act: 'idle', dwell: 1.5 + Math.random() * 3 };
+  }
+  const base = home || { x: 0, z: 0 };
+  const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 6;
+  return { kind: 'stroll', x: base.x + Math.cos(a) * r, z: base.z + Math.sin(a) * r, act: 'idle', dwell: 1.5 + Math.random() * 3 };
+}
+
+/* --- thought bubbles ------------------------------------------------------------ */
+let thoughtLayer = null;
+function say(v, icon, secs) {
+  if (!icon) return;
+  if (!thoughtLayer) {
+    thoughtLayer = document.createElement('div');
+    thoughtLayer.className = 'thoughts';
+    document.body.appendChild(thoughtLayer);
+  }
+  if (!v.bubble) {
+    v.bubble = document.createElement('div');
+    v.bubble.className = 'thought';
+    thoughtLayer.appendChild(v.bubble);
+  }
+  v.bubble.textContent = icon;
+  v.bubble.classList.remove('is-on'); void v.bubble.offsetWidth; v.bubble.classList.add('is-on');
+  v.bubbleT = secs || 2.6;
+}
+
+const bubbleV = new THREE.Vector3();
+function placeBubbles(dt) {
+  for (const v of villagers) {
+    if (!v.bubble) continue;
+    v.bubbleT = (v.bubbleT || 0) - dt;
+    const show = v.bubbleT > 0 && v.obj.visible && state.screen === 'playing' && !document.body.classList.contains('is-photo');
+    if (!show) { v.bubble.classList.remove('is-on'); continue; }
+    bubbleV.set(v.obj.position.x, v.obj.position.y + 0.8, v.obj.position.z).project(camera);
+    if (bubbleV.z > 1) { v.bubble.classList.remove('is-on'); continue; }
+    v.bubble.style.transform = 'translate(-50%,-100%) translate(' + ((bubbleV.x * 0.5 + 0.5) * innerWidth) + 'px,' + ((-bubbleV.y * 0.5 + 0.5) * innerHeight) + 'px)';
+  }
+}
+
+/* One line about a villager, for the hover card. */
+function describeVillager(v) {
+  if (v.role === 'reader') return { name: 'The reader', line: 'reading by the fire' };
+  if (v.role === 'librarian') return { name: 'The librarian', line: 'tidying the books' };
+  const it = v.intent;
+  let doing = it ? (it.doing || (INTENTS[it.kind] && INTENTS[it.kind].doing) || 'pottering about') : 'pottering about';
+  if (it && v.arrived) {
+    doing = { sleep: 'asleep at home', home: 'at home', gather: 'chatting with neighbours', fire: 'warming up by the fire',
+              sit: 'sitting on the bench', view: 'looking out to sea', visit: 'saying hello at a neighbour\u2019s door',
+              stroll: 'enjoying the walk', work: it.doing || 'working' }[it.kind] || doing;
+  }
+  const home = state.buildings.find(b => b.uid === v.home);
+  return { name: v.name || 'A villager',
+           line: (v.job && v.job !== 'wanderer' ? 'the ' + JOB_WORDS[v.job] + ', ' : '') + doing,
+           home: home && BY_ID[home.typeId] ? 'lives in the ' + BY_ID[home.typeId].name.toLowerCase() : '' };
+}
+
+/* --- routes you can see ------------------------------------------------------------
+   Settings > Show villager routes draws where everyone is heading, so the
+   reasoning is on the island rather than only in their heads. */
+const routeLines = new THREE.Group();
+scene.add(routeLines);
+const routeMat = new THREE.LineDashedMaterial({ color: 0xFFF1D6, dashSize: 0.25, gapSize: 0.18, transparent: true, opacity: 0.85, depthTest: false });
+function drawRoute(v) {
+  if (v.routeLine) { routeLines.remove(v.routeLine); v.routeLine.geometry.dispose(); v.routeLine = null; }
+  if (!state.settings.routes || !v.path || !v.path.length) return;
+  const pts = [new THREE.Vector3(v.x, terrainHeight(v.x, v.z) + 0.06, v.z)];
+  for (const p of v.path) pts.push(new THREE.Vector3(p.x, terrainHeight(p.x, p.z) + 0.06, p.z));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), routeMat);
+  line.computeLineDistances();
+  line.renderOrder = 5;
+  routeLines.add(line);
+  v.routeLine = line;
+}
+
+/* --- the walk itself --------------------------------------------------------------
+   walkToward() is the one way anybody gets anywhere: the villagers on errands,
+   the reader on her way to the fire, the librarian on her rounds. It keeps a
+   route, walks it, keeps right when meeting someone, and watches its own
+   progress. Returns 'walking', 'arrived', or 'lost' (no way there, or no
+   progress twice in a row: the caller decides what to do instead). */
+const SIT_LIFT = 0.09;          // origin above the ground when seated on a bench
+
+function pathLeft(v) {
+  if (!v.path || !v.path.length) return 0;
+  let d = Math.hypot(v.path[0].x - v.x, v.path[0].z - v.z);
+  for (let i = 1; i < v.path.length; i++) d += Math.hypot(v.path[i].x - v.path[i - 1].x, v.path[i].z - v.path[i - 1].z);
+  return d;
+}
+
+function planRoute(v, tx, tz) {
+  v.path = navRoute(v.x, v.z, tx, tz);
+  v.goalAt = { x: tx, z: tz };
+  v.navVer = NAV.version;
+  v.blockedT = 0;
+  v.watch = { t: 0, left: pathLeft(v) };
+  drawRoute(v);
+  return !!v.path;
+}
+
+function walkToward(v, tx, tz, dt) {
+  // A new goal, or the island changed under the route (something built on
+  // it, or the ground reshaped): plan again.
+  if (!v.goalAt || Math.abs(v.goalAt.x - tx) > 0.05 || Math.abs(v.goalAt.z - tz) > 0.05 || v.navVer !== NAV.version) {
+    v.fails = 0;
+    if (!planRoute(v, tx, tz)) return 'lost';
+  }
+  if (!v.path) return 'lost';
+  if (!v.path.length) return 'arrived';
+  const o = v.obj;
+  const aim = v.path[0];
+  const dx = aim.x - v.x, dz = aim.z - v.z, d = Math.hypot(dx, dz);
+  const last = v.path.length === 1;
+  if (d < (last ? 0.1 : 0.28)) {
+    v.path.shift();
+    if (!v.path.length) { v.vel = 0; drawRoute(v); return 'arrived'; }
+    return 'walking';
+  }
+
+  // Ease in from a standstill and slow for the last step.
+  v.vel = Math.min(v.speed, (v.vel || 0) + dt * 1.6);
+  let speed = v.vel;
+  const left = pathLeft(v);
+  if (left < 0.6) speed *= 0.45 + left;
+
+  // Meeting someone head on: both keep to their right. Nobody is a wall.
+  // (Right of a heading (x, z) is (z, -x) in this world.)
+  let rx = 0, rz = 0;
+  for (const w of villagers) {
+    if (w === v || w.inside || !w.obj.visible) continue;
+    const ox = w.x - v.x, oz = w.z - v.z, od = Math.hypot(ox, oz);
+    if (od > 0.7 || od < 1e-4) continue;
+    if ((ox * dx + oz * dz) / (od * d) > 0.6) { const k = 1 - od / 0.7; rx += (dz / d) * k; rz += (-dx / d) * k; }
+  }
+  let hx = dx / d + rx * 0.7, hz = dz / d + rz * 0.7;
+  const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;
+  const step = speed * dt;
+  let nx = v.x + hx * step, nz = v.z + hz * step;
+  if (!navOK(nx, nz)) { nx = v.x + (dx / d) * step; nz = v.z + (dz / d) * step; }   // sidestep only onto clear ground
+  if (navOK(nx, nz) || !navOK(v.x, v.z)) { v.x = nx; v.z = nz; v.blockedT = 0; }
+  else if ((v.blockedT = (v.blockedT || 0) + dt) > 0.4) {
+    // Shouldn't happen on a fresh route; if it keeps happening, give up on it.
+    v.fails = (v.fails || 0) + 1;
+    if (v.fails >= 3 || !planRoute(v, tx, tz)) { v.goalAt = null; return 'lost'; }
+  }
+  faceToward(v, v.x + hx, v.z + hz, dt * 1.6);
+  const bob = walkPose(v, dt, speed);
+  o.position.set(v.x, terrainHeight(v.x, v.z) + bob, v.z);
+
+  // The watchdog: how much nearer than two and a half seconds ago?
+  v.watch.t += dt;
+  if (v.watch.t > 2.5) {
+    if (v.watch.left - pathLeft(v) < 0.3) {
+      v.fails = (v.fails || 0) + 1;
+      if (v.fails >= 2 || !planRoute(v, tx, tz)) { v.goalAt = null; return 'lost'; }
+    } else v.fails = 0;
+    v.watch = { t: 0, left: pathLeft(v) };
+  }
+  return 'walking';
+}
+
+function ensureMind(v) {
+  if (v.mind) return;
+  v.mind = true;
+  if (!v.name) {
+    const used = new Set(villagers.map(o => o.name));
+    v.name = VILLAGER_NAMES.find(n => !used.has(n)) || pickFrom(VILLAGER_NAMES);
+  }
+  if (!v.job) v.job = chooseJob();
+  v.intent = null; v.path = null; v.goalAt = null; v.arrived = false;
+}
+
+function setIntent(v, it) {
+  v.intent = it;
+  v.arrived = false;
+  v.dwell = 0;
+  v.goalAt = null;
+  if (!planRoute(v, it.x, it.z)) { v.intent = null; return; }   // nowhere reachable: the caller thinks again
+  say(v, it.icon || (INTENTS[it.kind] && INTENTS[it.kind].icon));
+}
+
+function walkPose(v, dt, speed) {
+  v.phase += dt * speed * 10;
+  const s = Math.sin(v.phase);
+  const L = v.obj.userData.limbs;
+  L[0].rotation.x = s * 0.6; L[1].rotation.x = -s * 0.6;
+  L[2].rotation.x = -s * 0.55; L[3].rotation.x = s * 0.55;
+  L[2].rotation.z = 0.12; L[3].rotation.z = -0.12;
+  v.obj.rotation.x = 0;
+  v.obj.rotation.z = Math.sin(v.phase) * 0.05;          // a little waddle
+  const head = v.obj.userData.head;
+  if (head) { head.rotation.x *= 0.9; head.rotation.y *= 0.9; }
+  return Math.abs(Math.cos(v.phase)) * 0.03 * Math.min(1, speed / 0.6);   // the bob
+}
+
+function actPose(v, dt) {
+  const L = v.obj.userData.limbs, head = v.obj.userData.head;
+  const t = (v.actT = (v.actT || 0) + dt);
+  const act = v.intent ? v.intent.act : 'idle';
+  let lift = 0;
+  for (const l of L) { l.rotation.x *= 0.8; l.rotation.z *= 0.8; }
+  v.obj.rotation.x *= 0.85; v.obj.rotation.z *= 0.85;
+  if (act === 'hoe') {
+    const k = Math.max(0, Math.sin(t * 3.2));
+    L[2].rotation.x = -0.6 - k * 1.1; L[3].rotation.x = -0.6 - k * 1.1;
+    v.obj.rotation.x = 0.1 + k * 0.12;
+  } else if (act === 'tend') {
+    L[0].rotation.x = -0.6; L[1].rotation.x = -0.6; lift = -0.035;
+    L[2].rotation.x = -1.1 + Math.sin(t * 4) * 0.25; L[3].rotation.x = -1.1 - Math.sin(t * 4) * 0.25;
+    v.obj.rotation.x = 0.3;
+  } else if (act === 'fish') {
+    L[2].rotation.x = -1.15 + (Math.sin(t * 0.7) > 0.95 ? -0.4 : 0); L[3].rotation.x = -1.15;
+  } else if (act === 'shop') {
+    L[2].rotation.x = -0.9 + Math.sin(t * 1.3) * 0.15; L[3].rotation.x = -0.9 - Math.sin(t * 1.1) * 0.15;
+  } else if (act === 'chat') {
+    // A hand moving now and then, the odd nod.
+    L[2].rotation.x = Math.sin(t * 2.1 + v.phase) > 0.6 ? -0.9 + Math.sin(t * 7) * 0.2 : 0;
+    if (head) head.rotation.x = Math.sin(t * 1.7 + v.phase) > 0.8 ? 0.2 : 0.02;
+  } else if (act === 'wave') {
+    L[3].rotation.x = -2.6; L[3].rotation.z = -0.3 + Math.sin(t * 9) * 0.35;
+  } else if (act === 'look') {
+    L[2].rotation.z = 0.5; L[3].rotation.z = -0.5;            // hands behind, taking it in
+    if (head) { head.rotation.y = Math.sin(t * 0.4) * 0.5; head.rotation.x = -0.12; }
+  } else if (act === 'sit') {
+    L[0].rotation.x = -1.45; L[1].rotation.x = -1.45;
+    L[2].rotation.x = -0.4; L[3].rotation.x = -0.4;
+    if (head) head.rotation.y = Math.sin(t * 0.3) * 0.35;
+  } else {
+    if (head) head.rotation.y = Math.sin(t * 0.6 + v.phase) * 0.3;
+  }
+  return lift;
+}
+
+function faceToward(v, x, z, dt) {
+  const want = Math.atan2(x - v.x, z - v.z);
+  let d = want - v.obj.rotation.y;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  v.obj.rotation.y += d * Math.min(1, dt * 6);
+}
+
+function updateVillager(v, dt) {
+  ensureMind(v);
+  const o = v.obj;
+
+  // A building dropped on top of someone: step out to the nearest clear spot.
+  if (!v.inside && !v.seatedOn && !navOK(v.x, v.z)) {
+    const k = navNearest(v.x, v.z, 6);
+    if (k >= 0) { v.x = navX(k); v.z = navZ(k); }
+    v.goalAt = null;
+  }
+
+  if (v.cheer > 0) {
+    v.cheer -= dt;
+    const L = o.userData.limbs, bounce = Math.abs(Math.sin((v.cheer + v.cheerPhase) * 9));
+    if (!v.seatedOn) { L[0].rotation.x = 0; L[1].rotation.x = 0; }
+    L[2].rotation.x = -2.6 - bounce * 0.3; L[3].rotation.x = -2.6 - bounce * 0.3;
+    if (!v.seatedOn && !v.inside) o.position.y = terrainHeight(v.x, v.z) + bounce * 0.1;
+    return;
+  }
+  if (v.pause > 0) {
+    v.pause -= dt;
+    for (const l of o.userData.limbs) l.rotation.x *= 0.85;
+    if (!v.inside) o.position.y = terrainHeight(v.x, v.z);
+    return;
+  }
+
+  // Indoors: stay until the errand's time is up (or morning, if asleep).
+  if (v.inside) {
+    const home = state.buildings.find(b => b.uid === v.inside);
+    v.dwell -= dt;
+    const asleep = v.intent && v.intent.kind === 'sleep';
+    if (home && (v.dwell > 0 || asleep && dayPart() === 'night')) return;
+    const door = home ? doorOf(home) : null;
+    if (door) { const k = navNearest(door.x, door.z, 2); if (k >= 0) { v.x = navX(k); v.z = navZ(k); } }
+    v.inside = null;
+    o.visible = true;
+    o.position.set(v.x, terrainHeight(v.x, v.z), v.z);
+    if (home) o.rotation.y = home.rot || 0;    // stepping out of the door
+    v.intent = null;
+    v.pause = 0.5;
+    return;
+  }
+
+  // Nothing to do: decide.
+  if (!v.intent) {
+    // A few ideas, in case the first can't be reached from here.
+    for (let n = 0; n < 4 && !v.intent; n++) setIntent(v, chooseIntent(v));
+    if (!v.intent) v.pause = 1.5;
+    return;
+  }
+  const it = v.intent;
+
+  // Something the errand needed has gone (the bench, the well, the house).
+  if ((it.at && !state.buildings.some(b => b.uid === it.at)) || (it.enter && !state.buildings.some(b => b.uid === it.enter))) {
+    standUp(v); v.intent = null; return;
+  }
+
+  if (v.arrived) {
+    v.dwell -= dt;
+    const lift = actPose(v, dt);
+    if (it.seat) {
+      // Settle back onto the seat over a moment rather than popping onto it.
+      v.sitT = Math.min(1, (v.sitT || 0) + dt * 2.5);
+      const k = v.sitT * v.sitT * (3 - 2 * v.sitT);
+      const x = v.x + (it.seat.x - v.x) * k, z = v.z + (it.seat.z - v.z) * k;
+      o.position.set(x, terrainHeight(x, z) + SIT_LIFT * k, z);
+      let d = it.seat.rot - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      o.rotation.y += d * Math.min(1, dt * 8);
+    } else {
+      if (it.face) faceToward(v, it.face.x, it.face.z, dt);
+      o.position.set(v.x, terrainHeight(v.x, v.z) + lift, v.z);
+    }
+    if (v.dwell <= 0) { standUp(v); v.intent = null; v.pause = 0.3 + Math.random() * 0.8; }
+    return;
+  }
+
+  const r = walkToward(v, it.x, it.z, dt);
+  if (r === 'arrived') arrive(v);
+  else if (r === 'lost') { say(v, '\u2753', 2); v.intent = null; v.pause = 0.8; }
+}
+
+function arrive(v) {
+  const it = v.intent;
+  v.arrived = true;
+  v.vel = 0;
+  v.actT = 0;
+  v.sitT = 0;
+  v.dwell = it.dwell || 3;
+  v.path = null;
+  v.goalAt = null;
+  drawRoute(v);
+  for (const l of v.obj.userData.limbs) { l.rotation.x = 0; l.rotation.z = 0; }
+  v.obj.rotation.z = 0;
+  if (it.enter) {
+    const b = state.buildings.find(q => q.uid === it.enter);
+    if (b) { v.inside = b.uid; v.obj.visible = false; return; }
+  }
+  if (it.seat) v.seatedOn = it.at;
+  if (it.kind === 'movein') { v.intent = null; v.pause = 0.6; cheerNear(v.x, v.z); }
+}
+
+function standUp(v) {
+  v.seatedOn = null;
+  v.sitT = 0;
+  v.obj.rotation.x = 0; v.obj.rotation.z = 0;
+  for (const l of v.obj.userData.limbs) { l.rotation.x = 0; l.rotation.z = 0; }
+}
+
+/* Who lives where. One or two per home, capped at eight. A newcomer arrives
+   from the shore and walks to their new front door. */
+function syncVillagers() {
+  const homes = homesStanding();
+  const want = homes.length === 0 ? 0 : Math.min(8, 1 + Math.floor(homes.length * 0.7));
+  const ordinary = () => villagers.filter(v => v.role !== 'reader' && v.role !== 'librarian');
+  while (ordinary().length > want) {
+    const v = ordinary().pop();
+    villagerRoot.remove(v.obj);
+    if (v.bubble) v.bubble.remove();
+    if (v.routeLine) { routeLines.remove(v.routeLine); v.routeLine.geometry.dispose(); }
+    villagers.splice(villagers.indexOf(v), 1);
+  }
+  // Anyone whose home has gone moves into another.
+  const occupancy = (uid) => villagers.filter(v => v.home === uid).length;
+  const emptiest = () => homes.slice().sort((a, b) => occupancy(a.uid) - occupancy(b.uid))[0];
+  for (const v of ordinary()) {
+    if (v.home && homes.some(h => h.uid === v.home)) continue;
+    const h = emptiest();
+    v.home = h ? h.uid : null;
+  }
+  if (!homes.length) return;
+  navEnsure();
+  const arriving = want - ordinary().length;
+  while (ordinary().length < want) {
+    const home = emptiest();
+    const obj = makeVillager(SHIRTS[(Math.random() * SHIRTS.length) | 0], SKINS[(Math.random() * SKINS.length) | 0]);
+    const v = { obj, x: 0, z: 0, home: home.uid, cheer: 0, cheerPhase: 0, pause: 0, inside: null,
+                speed: 0.62 + Math.random() * 0.22, phase: Math.random() * 6.28 };
+    villagers.push(v);
+    ensureMind(v);
+    const door = doorOf(home) || ringSpot(home, 0, 0.2);
+    // A single newcomer, while you watch, arrives from the shore nearest their
+    // new home and walks up to the door. Loading an island just puts everyone
+    // at home.
+    const shore = arriving === 1 && state.screen === 'playing' && !(typeof net !== 'undefined' && net.applying) ? viewSpot({ x: home.x, z: home.z }) : null;
+    if (shore) {
+      v.x = shore.x; v.z = shore.z;
+      setIntent(v, { kind: 'movein', x: door.x, z: door.z, act: 'wave', dwell: 2 });
+      if (v.intent) toast(v.name + ' is moving into the ' + BY_ID[home.typeId].name.toLowerCase());
+    }
+    if (!v.intent) {
+      const k = navNearest(door.x, door.z, 4);
+      v.x = k >= 0 ? navX(k) : door.x; v.z = k >= 0 ? navZ(k) : door.z;
+    }
+    obj.position.set(v.x, terrainHeight(v.x, v.z), v.z);
     villagerRoot.add(obj);
-    villagers.push({ obj, x: start.x, z: start.z, dest: pickDestination(), route: null, inside: null, stuck: 0, cheer: 0, cheerPhase: 0,
-                     speed: 0.9 + Math.random() * 0.5, phase: Math.random() * 6.28, pause: 0 });
   }
 }
 
@@ -9157,6 +9995,7 @@ function syncVillagers() {
 const CHEER_RADIUS = 9.0;
 function cheerNear(x, z) {
   for (const v of villagers) {
+    if (v.inside) continue;
     if (Math.hypot(v.x - x, v.z - z) <= CHEER_RADIUS) {
       v.cheer = 1.1 + Math.random() * 0.5;
       v.cheerPhase = Math.random() * 6.28;
@@ -9165,106 +10004,12 @@ function cheerNear(x, z) {
 }
 
 function updateVillagers(dt) {
+  navEnsure();
   for (const v of villagers) {
-    if (v.role === 'reader' || v.role === 'librarian') continue;   // own routines
-    if (v.cheer > 0) {
-      v.cheer -= dt;
-      const limbs = v.obj.userData.limbs;
-      const bounce = Math.abs(Math.sin((v.cheer + v.cheerPhase) * 9));
-      limbs[0].rotation.x = 0; limbs[1].rotation.x = 0;
-      limbs[2].rotation.x = -2.5 - bounce * 0.3;    // arms up
-      limbs[3].rotation.x = -2.5 - bounce * 0.3;
-      v.obj.position.y = terrainHeight(v.x, v.z) + bounce * 0.16;
-      v.obj.rotation.y += dt * 2.2;                 // spin on the spot
-      continue;
-    }
-    if (v.pause > 0) {
-      v.pause -= dt;
-      if (!v.inside) {
-        v.obj.userData.limbs.forEach(l => { l.rotation.x *= 0.85; });
-        v.obj.position.y = terrainHeight(v.x, v.z);   // ground may have moved
-      }
-      continue;
-    }
-    if (v.inside) {
-      // Coming back out. Stand at the door, or wherever the house used to be.
-      const home = state.buildings.find(b => b.uid === v.inside);
-      const spot = home ? doorOf(home) : null;
-      if (spot) { v.x = spot.x; v.z = spot.z; }
-      v.inside = null;
-      v.obj.visible = true;
-      v.obj.position.set(v.x, terrainHeight(v.x, v.z), v.z);
-      v.dest = pickDestination();
-      v.route = null;
-      v.avoidSide = 0;
-      v.avoidHold = 0;
-      continue;
-    }
-    // Follow the road while there is one, then peel off to the real target.
-    if (!v.dest) { v.dest = pickDestination(); v.route = null; }
-    const aim = (v.route && v.route.length) ? v.route[0] : v.dest;
-    if (v.route && v.route.length && Math.hypot(aim.x - v.x, aim.z - v.z) < 0.5) {
-      v.route.shift();
-      continue;
-    }
-    const dx = aim.x - v.x, dz = aim.z - v.z;
-    const d = Math.hypot(dx, dz);
-    // Somewhere already taken? Stand nearby instead of on top of whoever is
-    // there. Without this everyone converging on a market ends in one pile.
-    if (d < 1.1 && crowdedAt(v.dest.x, v.dest.z, v) && !(v.dest && v.dest.enter)) {
-      const a = Math.random() * Math.PI * 2;
-      const off = 0.5 + Math.random() * 0.9;
-      const nx = v.dest.x + Math.cos(a) * off, nz = v.dest.z + Math.sin(a) * off;
-      if (walkable(nx, nz) && !crowdedAt(nx, nz, v)) { v.dest = { x: nx, z: nz }; }
-    }
-
-    if (d < 0.45 && !(v.route && v.route.length)) {
-      // Arriving at a door: step inside and be gone for a while.
-      if (v.dest && v.dest.enter) {
-        const home = state.buildings.find(b => b.uid === v.dest.enter);
-        if (home) {
-          v.inside = v.dest.enter;
-          v.obj.visible = false;
-          v.pause = 4 + Math.random() * 10;
-          v.dest = null;
-          v.route = null;
-          continue;
-        }
-      }
-      v.pause = 1 + Math.random() * 3;
-      let next = pickDestination(), tries = 0;
-      while (!walkable(next.x, next.z) && tries++ < 20) next = pickDestination();
-      v.dest = next;
-      v.route = routeAlongPaths({ x: v.x, z: v.z }, next);
-      continue;
-    }
-    const step = v.speed * dt;
-    // Nobody gets a collision exemption. Every doorstep sits outside its own
-    // building, so a walker can reach it the ordinary way — going round.
-    const moved = steer(v, aim.x, aim.z, step, null);
-    if (moved) {
-      v.x = moved.x; v.z = moved.z;
-      v.obj.rotation.y = moved.heading;
-      v.stuck = 0;
-    } else {
-      // Nowhere to step. Try a different destination first, and only shove the
-      // villager clear if it keeps failing — which means it is inside something
-      // rather than merely facing a wall.
-      v.stuck = (v.stuck || 0) + 1;
-      if (v.stuck > 12) { unstick(v); v.stuck = 0; }
-      v.dest = pickDestination();
-      v.route = null;
-      continue;
-    }
-
-    v.phase += dt * v.speed * 7;
-    const swing = Math.sin(v.phase) * 0.5;
-    const limbs = v.obj.userData.limbs;
-    limbs[0].rotation.x = swing;  limbs[1].rotation.x = -swing;
-    limbs[2].rotation.x = -swing * 0.7; limbs[3].rotation.x = swing * 0.7;
-
-    v.obj.position.set(v.x, terrainHeight(v.x, v.z) + Math.abs(Math.sin(v.phase)) * 0.02, v.z);
+    if (v.role === 'reader' || v.role === 'librarian') continue;   // their own routines
+    updateVillager(v, dt);
   }
+  placeBubbles(dt);
 }
 
 /* --- cats, gulls and fish -------------------------------------------------
@@ -10685,6 +11430,25 @@ function inspectHover(e) {
   pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointerNDC, camera);
+  // Villagers first: who they are and what they're up to.
+  const vh = raycaster.intersectObjects(villagerRoot.children, true);
+  if (vh.length) {
+    let o = vh[0].object;
+    while (o.parent && o.parent !== villagerRoot) o = o.parent;
+    const who = villagers.find(v => v.obj === o);
+    if (who) {
+      const d = describeVillager(who);
+      el.innerHTML = '';
+      const nm = document.createElement('b'); nm.textContent = d.name;
+      const ln = document.createElement('div'); ln.textContent = d.line.charAt(0).toUpperCase() + d.line.slice(1);
+      el.append(nm, ln);
+      if (d.home) { const h = document.createElement('i'); h.textContent = d.home.charAt(0).toUpperCase() + d.home.slice(1); el.append(h); }
+      el.style.left = e.clientX + 'px';
+      el.style.top = e.clientY + 'px';
+      el.classList.add('is-on');
+      return;
+    }
+  }
   const hits = raycaster.intersectObjects(placedRoot.children, true);
   const uid = hits.length && hits[0].object.userData.uid;
   const b = uid && state.buildings.find(x => x.uid === uid);
@@ -10722,6 +11486,7 @@ function syncSettings() {
   $('opt-exp').value = s.exposure;  $('val-exp').textContent = Number(s.exposure).toFixed(2);
   setSwitch($('opt-shadows'), s.shadows);
   setSwitch($('opt-refl'), s.reflections !== false);
+  setSwitch($('opt-routes'), !!s.routes);
   $('field-refl').hidden = IS_TOUCH || !renderer.capabilities.isWebGL2;
   setSwitch($('opt-flies'), s.fireflies);
   setSwitch($('opt-fps'), s.showFps);
@@ -10842,6 +11607,12 @@ $('opt-shadows').addEventListener('click', () => {
 $('opt-refl').addEventListener('click', () => {
   state.settings.reflections = state.settings.reflections === false;
   setSwitch($('opt-refl'), state.settings.reflections);
+  saveGame();
+});
+$('opt-routes').addEventListener('click', () => {
+  state.settings.routes = !state.settings.routes;
+  setSwitch($('opt-routes'), state.settings.routes);
+  for (const v of villagers) drawRoute(v);
   saveGame();
 });
 $('opt-flies').addEventListener('click', () => {
