@@ -7111,10 +7111,35 @@ function siteHash(x, z) {
   return ((h ^ (h >> 16)) >>> 0) / 4294967296;
 }
 
+/* Seats are the exception to "face away from the neighbours": a bench is
+   for looking at something. It turns towards the nearest fire, fountain, pond
+   or other thing worth sitting by; failing that, towards the nearest building
+   (a bench outside a house faces the house), and only with nothing near does
+   it settle like anything else. Left alone, a bench by a campfire used to turn
+   its back on the fire. */
+const SIT_BY = new Set(['campfire', 'signal_fire', 'fountain', 'well', 'koi_pond', 'gazebo', 'shrine', 'zen_garden',
+  'stall', 'market_hall', 'cocoa_stand', 'tea_house', 'great_sakura', 'sakura', 'telescope', 'lighthouse', 'star_arch']);
+function seatYaw(x, z) {
+  let best = null, bd = 1e9, near = null, nd = 1e9;
+  for (const b of state.buildings) {
+    if (SEAT_KINDS.includes(b.typeId)) continue;
+    const d = Math.hypot(b.x - x, b.z - z);
+    if (d < 0.2) continue;
+    if (SIT_BY.has(b.typeId) && d < 5 && d < bd) { bd = d; best = b; }
+    if (d < 3 && d < nd && BY_ID[b.typeId] && BY_ID[b.typeId].radius >= 0.3) { nd = d; near = b; }
+  }
+  const t = best || near;
+  return t ? Math.atan2(t.x - x, t.z - z) : null;
+}
+
 function settleYaw(typeId, x, z) {
   if (FIXED_YAW.has(typeId)) return 0;
   const r = siteHash(x, z);
   if (FREE_YAW.has(typeId)) return r * Math.PI * 2;
+  if (typeof SEAT_KINDS !== 'undefined' && SEAT_KINDS.includes(typeId)) {
+    const a = seatYaw(x, z);
+    if (a !== null) return a;
+  }
 
   const ci = Math.round(x / MESH_STEP), cj = Math.round(z / MESH_STEP);
   let best = -1, bx = 0, bz = 0;
@@ -8985,13 +9010,51 @@ const FIRESIDE_RADIUS = 4.5;
 let reader = null;
 
 /* Returns a bench to sit on, and the fire to face, when the pair exists. */
+/* Benches have two seats, side by side. The models face +Z (the back rail
+   is on -Z), so a seat is a little forward of the middle, facing the way the
+   bench faces. Anyone heading for a seat books it first, so two people never
+   end up sitting in each other's laps. */
+const SEAT_KINDS = ['bench', 'cloud_bench'];
+function benchSeat(b, slot) {
+  const f = navFootprint(b.typeId);
+  const off = (f ? f.hx : 0.3) * 0.48 * (slot ? 1 : -1);
+  const fwd = (f ? f.cz : 0) + 0.035;
+  const c = Math.cos(b.rot || 0), sn = Math.sin(b.rot || 0);
+  return { x: b.x + off * c + fwd * sn, z: b.z - off * sn + fwd * c, rot: b.rot || 0, uid: b.uid, slot };
+}
+/* Where to walk to before sitting down: just in front of the seat. */
+function seatApproach(seat) {
+  return { x: seat.x + Math.sin(seat.rot) * 0.34, z: seat.z + Math.cos(seat.rot) * 0.34 };
+}
+function seatTaken(uid, slot, except) {
+  for (const o of villagers) {
+    if (o === except) continue;
+    const c = o.seatClaim || (o.intent && o.intent.seat);
+    if (c && c.uid === uid && c.slot === slot) return true;
+  }
+  return false;
+}
+/* How squarely a bench faces something: 1 straight at it, -1 its back to it. */
+function benchFacing(b, x, z) {
+  const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) || 1;
+  return (Math.sin(b.rot || 0) * dx + Math.cos(b.rot || 0) * dz) / d;
+}
+
 function firesideSpot() {
   const fires = state.buildings.filter(b => b.typeId === 'campfire');
   const benches = state.buildings.filter(b => b.typeId === 'bench');
   for (const fire of fires) {
-    const near = benches.filter(b =>
-      Math.hypot(b.x - fire.x, b.z - fire.z) <= FIRESIDE_RADIUS);
-    if (near.length >= 2) return { seat: near[0], fire };
+    const near = benches.filter(b => Math.hypot(b.x - fire.x, b.z - fire.z) <= FIRESIDE_RADIUS);
+    if (near.length < 2) continue;
+    // Keep her seat once she has one; otherwise the bench that best faces the
+    // fire, and a seat nobody else has booked.
+    const mine = reader && reader.seatClaim && near.find(b => b.uid === reader.seatClaim.uid);
+    if (mine) return { seat: benchSeat(mine, reader.seatClaim.slot), bench: mine, fire };
+    near.sort((a, b) => benchFacing(b, fire.x, fire.z) - benchFacing(a, fire.x, fire.z));
+    for (const b of near) for (const slot of [0, 1]) {
+      if (!seatTaken(b.uid, slot, reader)) return { seat: benchSeat(b, slot), bench: b, fire };
+    }
+    return { seat: benchSeat(near[0], 0), bench: near[0], fire };
   }
   return null;
 }
@@ -9019,13 +9082,15 @@ function seatReader(v, spot) {
   limbs[0].rotation.x = -1.25; limbs[1].rotation.x = -1.25;   // thighs forward
   limbs[2].rotation.x = -0.75; limbs[3].rotation.x = -0.75;   // arms holding a book
   if (v.obj.userData.book) v.obj.userData.book.visible = true;
-  // Lifted by the same amount as anyone else sitting on a bench.
+  // Lifted by the same amount as anyone else sitting on a bench, and facing
+  // the way the bench faces: sitting sideways or backwards on it looked wrong.
   v.obj.position.set(seat.x, terrainHeight(seat.x, seat.z) + SIT_LIFT, seat.z);
-  v.obj.rotation.y = Math.atan2(fire.x - seat.x, fire.z - seat.z);
+  v.obj.rotation.y = seat.rot;
 }
 
 function standReader(v) {
   v.seated = false;
+  v.seatClaim = null;
   v.seatingFor = null;
   if (v.obj.userData.book) v.obj.userData.book.visible = false;
   for (const l of v.obj.userData.limbs) l.rotation.x = 0;
@@ -9075,20 +9140,15 @@ function updateReader(dt) {
      — she oscillated a few inches short of her own seat and never sat down.
      Marking her as on her way tells that sweep to leave her be. */
   reader.seatingFor = spot.seat.uid;
+  reader.seatClaim = { uid: spot.seat.uid, slot: spot.seat.slot };
 
-  const dx = spot.seat.x - reader.x, dz = spot.seat.z - reader.z;
-  const d = Math.hypot(dx, dz);
-  if (d < 0.55) { seatReader(reader, spot); return; }
-  const step = reader.speed * dt;
-  reader.x += (dx / d) * step;
-  reader.z += (dz / d) * step;
-  reader.phase += dt * reader.speed * 7;
-  const swing = Math.sin(reader.phase) * 0.5;
-  const limbs = reader.obj.userData.limbs;
-  limbs[0].rotation.x = swing; limbs[1].rotation.x = -swing;
-  limbs[2].rotation.x = -swing * 0.7; limbs[3].rotation.x = swing * 0.7;
-  reader.obj.position.set(reader.x, terrainHeight(reader.x, reader.z), reader.z);
-  reader.obj.rotation.y = Math.atan2(dx, dz);
+  // Round by the same routes as everyone else, to just in front of her seat.
+  if (reader.pause > 0) { reader.pause -= dt; return; }
+  const front = seatApproach(spot.seat);
+  if (Math.hypot(front.x - reader.x, front.z - reader.z) < 0.15) { seatReader(reader, spot); return; }
+  const r = walkToward(reader, front.x, front.z, dt);
+  if (r === 'arrived') seatReader(reader, spot);
+  else if (r === 'lost') { reader.pause = 2; reader.goalAt = null; }
 }
 
 /* === Villagers, v3: where they go and why ======================================
@@ -9565,19 +9625,32 @@ function makeIntent(v, kind, part) {
     const fires = state.buildings.filter(b => b.typeId === 'campfire' || b.typeId === 'signal_fire');
     if (!fires.length) return null;
     const f = pickFrom(fires);
+    // A seat on a bench that faces the fire if there's one free...
+    for (const b of state.buildings) {
+      if (!SEAT_KINDS.includes(b.typeId) || Math.hypot(b.x - f.x, b.z - f.z) > FIRESIDE_RADIUS || benchFacing(b, f.x, f.z) < 0.3) continue;
+      for (const slot of [0, 1]) {
+        if (seatTaken(b.uid, slot, v)) continue;
+        const seat = benchSeat(b, slot), front = seatApproach(seat);
+        return { kind: 'fire', at: b.uid, x: front.x, z: front.z, seat, act: 'sit', dwell: 18 + Math.random() * 14 };
+      }
+    }
+    // ...otherwise standing round it with everyone else.
     const taken = villagers.filter(o => o !== v && o.intent && o.intent.at === f.uid).length;
     const spot = ringSpot(f, taken, 0.25);
     return { kind: 'fire', at: f.uid, x: spot.x, z: spot.z, face: { x: f.x, z: f.z }, act: 'chat', dwell: 14 + Math.random() * 12 };
   }
   if (kind === 'sit') {
-    const benches = state.buildings.filter(b => (b.typeId === 'bench' || b.typeId === 'cloud_bench')
-      && !villagers.some(o => o !== v && o.intent && o.intent.at === b.uid) && !(reader && reader.seated && firesideSpot() && firesideSpot().seat === b));
-    if (!benches.length) return null;
-    const bench = pickFrom(benches);
-    // Walk to just in front of it, then sit back onto it.
-    const fx = Math.sin(bench.rot || 0), fz = Math.cos(bench.rot || 0);
-    return { kind: 'sit', at: bench.uid, x: bench.x + fx * 0.4, z: bench.z + fz * 0.4,
-             seat: { x: bench.x, z: bench.z, rot: bench.rot || 0 }, act: 'sit', dwell: 14 + Math.random() * 14 };
+    // A free seat on any bench, nearer ones likelier.
+    const free = [];
+    for (const b of state.buildings) {
+      if (!SEAT_KINDS.includes(b.typeId)) continue;
+      for (const slot of [0, 1]) if (!seatTaken(b.uid, slot, v)) free.push(benchSeat(b, slot));
+    }
+    if (!free.length) return null;
+    free.sort((a, b) => Math.hypot(a.x - v.x, a.z - v.z) - Math.hypot(b.x - v.x, b.z - v.z));
+    const seat = free[Math.min(free.length - 1, (Math.random() * Math.random() * free.length) | 0)];
+    const front = seatApproach(seat);
+    return { kind: 'sit', at: seat.uid, x: front.x, z: front.z, seat, act: 'sit', dwell: 14 + Math.random() * 14 };
   }
   if (kind === 'view') {
     const s = viewSpot(v);
@@ -9891,6 +9964,8 @@ function updateVillager(v, dt) {
 
   if (v.arrived) {
     v.dwell -= dt;
+    // The reader has her heart set on this seat: get up for her.
+    if (it.seat && reader && reader !== v && reader.seatClaim && reader.seatClaim.uid === it.seat.uid && reader.seatClaim.slot === it.seat.slot) v.dwell = 0;
     const lift = actPose(v, dt);
     if (it.seat) {
       // Settle back onto the seat over a moment rather than popping onto it.
