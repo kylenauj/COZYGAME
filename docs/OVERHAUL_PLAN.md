@@ -237,7 +237,7 @@ accent. This sits in shared storage (`SHARED_KEY`), like discoveries do now.
 6. **Extended ranks and archipelago rank.** Slot unlocks.
 7. **Collection Book** with golden variants.
 8. **Guests**, friendship and multiple requests.
-9. **Theme packs 2 to 6** (Harvest, Winter, Sugar, Reef, Starfall). ✅ *Done:* 41 placeables and 11
+9. **Theme packs 2 to 6** (Harvest, Winter, Sugar, Reef, Starfall). *Winter and Sugar were later removed, and that effort went into the models instead: see [MODELS.md](MODELS.md).* ✅ *Done:* 41 placeables and 11
    merges, see §5.4. The packs reuse the five existing palettes rather than adding new ones.
 10. **Daily gift, real-date seasons, "while you were away"**, and save export/import.
 
