@@ -68,11 +68,16 @@ const check = (label, ok, detail) => { if (!ok) failed++; console.log((ok ? 'PAS
   const i2 = await inst();
   check('same kind shares groups', i2.groups === i1.groups && i2.copies === i1.copies * 2, i2);
 
-  // Merge: three rocks become a boulder
+  // Three rocks close together stay three rocks (nothing fuses any more),
+  // and a boulder can be placed directly.
   const rocks = await findSpot('rock', 3, 0.95);
   for (const [x, z] of rocks) await place('rock', x, z);
   await p.waitForTimeout(900); await frame();
-  check('rocks merged into a boulder', await p.evaluate(() => state.buildings.some(b => b.typeId === 'boulder') && !state.buildings.some(b => b.typeId === 'rock')));
+  check('three rocks stay rocks', await p.evaluate(() => state.buildings.filter(b => b.typeId === 'rock').length === 3 && !state.buildings.some(b => b.typeId === 'boulder')));
+  const bspot = await findSpot('boulder', 1, 0);
+  await place('boulder', bspot[0][0], bspot[0][1]);
+  await p.waitForTimeout(700); await frame();
+  check('grand form placed directly', await p.evaluate(() => state.buildings.some(b => b.typeId === 'boulder') && isUnlocked('castle')));
   const i3 = await inst();
   check('copies follow the pieces', i3.copies === await p.evaluate(() => { let n = 0; placedRoot.children.forEach(o => o.traverseVisible(m => { if (m.isMesh) n++; })); return n; }), i3);
 

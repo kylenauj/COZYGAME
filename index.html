@@ -668,6 +668,11 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
   animation:popIn 380ms cubic-bezier(.3,1.6,.5,1) backwards}
 .scorepop--big{font-size:1.45rem;color:#FFE08F}
 @keyframes popIn{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.scorepop--heart{color:#FFB3B8;letter-spacing:.04em}
+.scorepop--heart.scorepop--big{color:#FFD0A0}
+.hud-hearts{color:#FFB3B8;letter-spacing:.08em;font-size:.95rem}
+.hud-hearts .off{opacity:.3}
+.hud-rank.is-stage .hud-rank-track,.hud-rank.is-stage .hud-rank-next{display:none}
 
 .inspect{border-color:var(--glass-edge);box-shadow:var(--glass-hi),var(--lift);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:12px;padding:7px 11px}
@@ -1023,16 +1028,16 @@ const key2 = (i, j) => i + '|' + j;
    terrace  - flattens a pad under itself when placed.
    mergeInto- three of these within mergeRadius fuse into that.               */
 const CATALOGUE = [
-  {id:'cottage',      name:'Cottage',   hint:'Three close together become a manor. Hold Alt to keep them apart.',    radius:1.10, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'manor',      mergeRadius:4.4},
-  {id:'cottage_tall', name:'Townhouse', hint:'Three close together become a tower. Hold Alt to keep them apart.',    radius:1.00, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'tower',      mergeRadius:4.2},
-  {id:'farm',         name:'Farm plot', hint:'Three together raise a barn.',             radius:0.82, maxSlope:1.15, tilt:0,    terrace:true,  mergeInto:'barn',        mergeRadius:3.4},
-  {id:'well',         name:'Well',      hint:'Three close together become a fountain. Hold Alt to keep them apart.', radius:0.80, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'fountain',   mergeRadius:3.6},
-  {id:'pine',         name:'Pine',      hint:'Three close together grow into one. Hold Alt to keep them apart.',     radius:0.45, maxSlope:1.60, tilt:0.35, terrace:false, mergeInto:'pine_great', mergeRadius:3.0},
-  {id:'tree_round',   name:'Oak',       hint:'Three close together grow into one. Hold Alt to keep them apart.',     radius:0.50, maxSlope:1.60, tilt:0.30, terrace:false, mergeInto:'oak_great',  mergeRadius:3.1},
-  {id:'rock',         name:'Rock',      hint:'Three close together become a boulder. Hold Alt to keep them apart.',  radius:0.40, maxSlope:2.00, tilt:0.75, terrace:false, mergeInto:'boulder',    mergeRadius:2.6},
+  {id:'cottage',      name:'Cottage',   hint:'A snug home. Someone will move in.',    radius:1.10, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'manor',      mergeRadius:4.4},
+  {id:'cottage_tall', name:'Townhouse', hint:'A tall, narrow home for a growing family.',    radius:1.00, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'tower',      mergeRadius:4.2},
+  {id:'farm',         name:'Farm plot', hint:'A tidy plot of crops. Farmers tend it by day.',             radius:0.82, maxSlope:1.15, tilt:0,    terrace:true,  mergeInto:'barn',        mergeRadius:3.4},
+  {id:'well',         name:'Well',      hint:'Neighbours stop here to chat.', radius:0.80, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'fountain',   mergeRadius:3.6},
+  {id:'pine',         name:'Pine',      hint:'An evergreen. Plant a few for a little wood.',     radius:0.45, maxSlope:1.60, tilt:0.35, terrace:false, mergeInto:'pine_great', mergeRadius:3.0},
+  {id:'tree_round',   name:'Oak',       hint:'A round, leafy oak. Birds perch in it.',     radius:0.50, maxSlope:1.60, tilt:0.30, terrace:false, mergeInto:'oak_great',  mergeRadius:3.1},
+  {id:'rock',         name:'Rock',      hint:'A mossy stone to sit beside paths and trees.',  radius:0.40, maxSlope:2.00, tilt:0.75, terrace:false, mergeInto:'boulder',    mergeRadius:2.6},
   {id:'bungalow',     name:'Bungalow',  hint:'Low and wide, with a veranda.',             radius:1.45, maxSlope:1.30, tilt:0,    terrace:true},
   {id:'radio',        name:'Radio',     hint:'Hums to itself. Stand near it.',            radius:0.34, maxSlope:1.10, tilt:0,    terrace:false},
-  {id:'lantern',      name:'Lantern',   hint:'Glows at dusk. Three make a gazebo.',       radius:0.30, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'gazebo',      mergeRadius:3.4},
+  {id:'lantern',      name:'Lantern',   hint:'Glows at dusk.',       radius:0.30, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'gazebo',      mergeRadius:3.4},
   {id:'palm',         name:'Palm',      hint:'Leans over the shore. Stays green all year.',  radius:0.90, maxSlope:1.60, tilt:0.25, terrace:false},
   {id:'reeds',        name:'Reeds',     hint:'Tall grass for the water\u2019s edge.',           radius:0.35, maxSlope:1.60, tilt:0.40, terrace:false},
   {id:'driftwood',    name:'Driftwood', hint:'Bleached and washed up.',                       radius:0.70, maxSlope:1.30, tilt:0.60, terrace:false},
@@ -1041,21 +1046,21 @@ const CATALOGUE = [
   {id:'raft',         name:'Raft',      hint:'Beached, sail still up.',                       radius:1.25, maxSlope:0.95, tilt:0.15, terrace:true},
   {id:'crate',        name:'Crate',     hint:'Supplies, prised open.',                        radius:0.42, maxSlope:1.10, tilt:0.35, terrace:false},
   {id:'barrel',       name:'Barrel',    hint:'Rolled up the beach.',                          radius:0.40, maxSlope:1.10, tilt:0.30, terrace:false},
-  {id:'torch',        name:'Torch',     hint:'Burns after dark. Three make a signal fire.',   radius:0.28, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'signal_fire', mergeRadius:3.2},
+  {id:'torch',        name:'Torch',     hint:'Burns after dark.',   radius:0.28, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'signal_fire', mergeRadius:3.2},
   {id:'fish_rack',    name:'Drying rack',hint:'The day\u2019s catch, hung out.',                radius:0.85, maxSlope:1.00, tilt:0,    terrace:true},
   {id:'library',      name:'Library',    hint:'Books spill out of it. Someone tidies them.', radius:2.30, maxSlope:1.10, tilt:0,    terrace:true},
   {id:'great_tome',   name:'Great tome', hint:'A book on a lectern, big enough to read across the island.', radius:1.05, maxSlope:0.95, tilt:0,    terrace:true},
   {id:'book_pile',    name:'Book stack', hint:'A pile waiting to be shelved.',                radius:0.35, maxSlope:1.00, tilt:0.30, terrace:false},
   {id:'book_scatter', name:'Loose books',hint:'Dropped open on the grass.',                   radius:0.40, maxSlope:1.00, tilt:0.35, terrace:false},
   {id:'fern',         name:'Fern',       hint:'Low fronds from a single crown.',            radius:0.42, maxSlope:1.50, tilt:0.35, terrace:false},
-  {id:'bamboo',       name:'Bamboo',     hint:'Jointed stems. Three make a stand.',        radius:0.48, maxSlope:1.40, tilt:0.15, terrace:false, mergeInto:'bamboo_grove', mergeRadius:3.2},
+  {id:'bamboo',       name:'Bamboo',     hint:'Jointed stems.',        radius:0.48, maxSlope:1.40, tilt:0.15, terrace:false, mergeInto:'bamboo_grove', mergeRadius:3.2},
   {id:'jungle_tree',  name:'Jungle tree',hint:'Buttressed roots and a spreading crown.',   radius:0.95, maxSlope:1.50, tilt:0.12, terrace:false},
   {id:'jungle_flower',name:'Jungle bloom',hint:'A big waxy flower on a thick stem.',       radius:0.32, maxSlope:1.30, tilt:0.30, terrace:false},
-  {id:'fruit_bush',   name:'Fruit bush', hint:'Heavy with fruit. Three make an orchard.',  radius:0.52, maxSlope:1.30, tilt:0.25, terrace:false, mergeInto:'orchard',      mergeRadius:4.0},
-  {id:'totem',        name:'Totem',      hint:'A carved post. Three make a shrine.',       radius:0.42, maxSlope:1.10, tilt:0,    terrace:true,  mergeInto:'shrine',       mergeRadius:4.4},
+  {id:'fruit_bush',   name:'Fruit bush', hint:'Heavy with fruit.',  radius:0.52, maxSlope:1.30, tilt:0.25, terrace:false, mergeInto:'orchard',      mergeRadius:4.0},
+  {id:'totem',        name:'Totem',      hint:'A carved post.',       radius:0.42, maxSlope:1.10, tilt:0,    terrace:true,  mergeInto:'shrine',       mergeRadius:4.4},
   {id:'bush',         name:'Bush',      hint:'Soft filler along a path edge.',          radius:0.40, maxSlope:1.60, tilt:0.30, terrace:false},
-  {id:'flowers',      name:'Flowers',   hint:'Three together make a garden bed.',        radius:0.30, maxSlope:1.20, tilt:0.40, terrace:false, mergeInto:'garden',      mergeRadius:2.6},
-  {id:'stall',        name:'Market',    hint:'Three together make a market hall.',       radius:1.05, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'market_hall', mergeRadius:4.4},
+  {id:'flowers',      name:'Flowers',   hint:'A clump of wildflowers.',        radius:0.30, maxSlope:1.20, tilt:0.40, terrace:false, mergeInto:'garden',      mergeRadius:2.6},
+  {id:'stall',        name:'Market',    hint:'A market stall. Villagers come to browse.',       radius:1.05, maxSlope:1.30, tilt:0,    terrace:true,  mergeInto:'market_hall', mergeRadius:4.4},
   {id:'windmill',     name:'Windmill',  hint:'A landmark for the high ground.',         radius:1.45, maxSlope:1.20, tilt:0,    terrace:true},
   {id:'observatory',  name:'Observatory',hint:'For an island that has seen everything.',   radius:1.15, maxSlope:0.95, tilt:0,    terrace:true},
   {id:'lighthouse',   name:'Lighthouse',hint:'Best on a headland near the water.',      radius:1.30, maxSlope:1.20, tilt:0,    terrace:true},
@@ -1066,15 +1071,15 @@ const CATALOGUE = [
   {id:'lamp',         name:'Lamp',      hint:'Lights up once the sun drops.',           radius:0.25, maxSlope:1.30, tilt:0,    terrace:false},
 
   // The Zen garden. Built by the model kit rather than baked.
-  {id:'sakura',         name:'Cherry tree',  hint:'Blossom on bare wood. Three together grow into an old one.', radius:0.55, maxSlope:1.60, tilt:0.30, terrace:false, mergeInto:'great_sakura', mergeRadius:3.2},
+  {id:'sakura',         name:'Cherry tree',  hint:'Blossom on bare wood.', radius:0.55, maxSlope:1.60, tilt:0.30, terrace:false, mergeInto:'great_sakura', mergeRadius:3.2},
   {id:'maple',          name:'Maple',        hint:'Small and red-leaved. Lovely beside water.',         radius:0.50, maxSlope:1.60, tilt:0.30, terrace:false},
   {id:'bonsai',         name:'Bonsai',       hint:'A whole tree, kept small on purpose.',               radius:0.34, maxSlope:1.10, tilt:0.20, terrace:false},
-  {id:'stone_lantern',  name:'Stone lantern',hint:'Lit at dusk. Three raise a pagoda.',                 radius:0.32, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'pagoda',       mergeRadius:3.6},
+  {id:'stone_lantern',  name:'Stone lantern',hint:'Lit at dusk.',                 radius:0.32, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'pagoda',       mergeRadius:3.6},
   {id:'torii',          name:'Gate',         hint:'Two posts and a beam. Marks the way in.',            radius:0.55, maxSlope:1.00, tilt:0,    terrace:true},
   {id:'koi_pond',       name:'Koi pond',     hint:'Still water and two slow fish.',                      radius:1.00, maxSlope:0.95, tilt:0,    terrace:true},
   {id:'arch_bridge',    name:'Red bridge',   hint:'Arched and lacquered. Best across a path.',           radius:0.90, maxSlope:1.00, tilt:0,    terrace:true},
   {id:'raked_sand',     name:'Raked sand',   hint:'Raked into lines. Someone does it again each morning.', radius:0.90, maxSlope:0.95, tilt:0,  terrace:true},
-  {id:'stepping_stones',name:'Stepping stones',hint:'For a slow walk. Three make a garden.',              radius:0.45, maxSlope:1.20, tilt:0.35, terrace:false, mergeInto:'zen_garden', mergeRadius:3.4},
+  {id:'stepping_stones',name:'Stepping stones',hint:'For a slow walk.',              radius:0.45, maxSlope:1.20, tilt:0.35, terrace:false, mergeInto:'zen_garden', mergeRadius:3.4},
   {id:'moss_boulder',   name:'Mossy stone',  hint:'An old stone wearing a coat of moss.',                 radius:0.50, maxSlope:2.00, tilt:0.60, terrace:false},
   {id:'water_basin',    name:'Bamboo spout', hint:'A bamboo pipe filling a stone basin.',                 radius:0.42, maxSlope:1.10, tilt:0,    terrace:false},
   {id:'tea_house',      name:'Tea house',    hint:'Paper walls and a low roof. Glows from inside at night.', radius:1.10, maxSlope:1.20, tilt:0, terrace:true},
@@ -1082,7 +1087,7 @@ const CATALOGUE = [
   // Harvest Hollow.
   {id:'pumpkin',        name:'Pumpkins',     hint:'A patch of them. Three patches grow a pumpkin cottage.', radius:0.45, maxSlope:1.30, tilt:0.30, terrace:false, mergeInto:'pumpkin_cottage', mergeRadius:3.4},
   {id:'jack_lantern',   name:'Jack-o\u2019-lantern', hint:'Carved, and lit once the sun goes.', radius:0.34, maxSlope:1.10, tilt:0.15, terrace:false},
-  {id:'haystack',       name:'Haystack',     hint:'Three together make a hay maze.',                radius:0.55, maxSlope:1.20, tilt:0.25, terrace:false, mergeInto:'hay_maze', mergeRadius:3.4},
+  {id:'haystack',       name:'Haystack',     hint:'Gathered hay, golden in the evening sun.',                radius:0.55, maxSlope:1.20, tilt:0.25, terrace:false, mergeInto:'hay_maze', mergeRadius:3.4},
   {id:'scarecrow',      name:'Scarecrow',    hint:'Keeps the crows company, mostly.',              radius:0.40, maxSlope:1.20, tilt:0,    terrace:false},
   {id:'corn_stalks',    name:'Corn',         hint:'Tall stalks for the edge of a field.',          radius:0.36, maxSlope:1.40, tilt:0.30, terrace:false},
   {id:'crooked_tree',   name:'Crooked tree', hint:'Old, bent, and hung with a lantern.',           radius:0.55, maxSlope:1.60, tilt:0.25, terrace:false},
@@ -1091,8 +1096,8 @@ const CATALOGUE = [
   {id:'ghost',          name:'Friendly ghost',hint:'Keeps an old stone. Glows a little after dark.', radius:0.36, maxSlope:1.20, tilt:0,  terrace:false},
 
   // Winter Village.
-  {id:'snowman',        name:'Snowman',      hint:'Three together make a snow family.',           radius:0.38, maxSlope:1.20, tilt:0,    terrace:false, mergeInto:'snow_family', mergeRadius:3.2},
-  {id:'igloo',          name:'Igloo',        hint:'Warmer inside than you\u2019d think. Three raise an ice palace.', radius:1.00, maxSlope:1.10, tilt:0, terrace:true, mergeInto:'ice_palace', mergeRadius:4.4},
+  {id:'snowman',        name:'Snowman',      hint:'Built by somebody small, with a carrot nose.',           radius:0.38, maxSlope:1.20, tilt:0,    terrace:false, mergeInto:'snow_family', mergeRadius:3.2},
+  {id:'igloo',          name:'Igloo',        hint:'Warmer inside than you\u2019d think.', radius:1.00, maxSlope:1.10, tilt:0, terrace:true, mergeInto:'ice_palace', mergeRadius:4.4},
   {id:'festive_pine',   name:'Festive pine', hint:'Baubles and a star. Three grow into the town tree.', radius:0.50, maxSlope:1.50, tilt:0.20, terrace:false, mergeInto:'town_tree', mergeRadius:3.4},
   {id:'presents',       name:'Presents',     hint:'A small pile, ribboned.',                       radius:0.34, maxSlope:1.10, tilt:0.25, terrace:false},
   {id:'sled',           name:'Sled',         hint:'Loaded and ready for a hill.',                  radius:0.50, maxSlope:1.20, tilt:0.30, terrace:false},
@@ -1102,7 +1107,7 @@ const CATALOGUE = [
 
   // Sugar Cove.
   {id:'lollipop_tree',  name:'Lollipop tree',hint:'Swirled, on a sugar stick.',                    radius:0.45, maxSlope:1.50, tilt:0.20, terrace:false},
-  {id:'gumdrop_bush',   name:'Gumdrops',     hint:'Three together grow a candy grove.',            radius:0.40, maxSlope:1.40, tilt:0.30, terrace:false, mergeInto:'candy_grove', mergeRadius:3.2},
+  {id:'gumdrop_bush',   name:'Gumdrops',     hint:'A bush of sugared gumdrops.',            radius:0.40, maxSlope:1.40, tilt:0.30, terrace:false, mergeInto:'candy_grove', mergeRadius:3.2},
   {id:'candy_cane_lamp',name:'Candy cane lamp',hint:'Striped, with a lantern on the hook.',        radius:0.30, maxSlope:1.30, tilt:0,    terrace:false},
   {id:'cupcake_house',  name:'Cupcake house',hint:'Frosted roof, cherry on top. Three bake a cake castle.', radius:0.95, maxSlope:1.20, tilt:0, terrace:true, mergeInto:'cake_castle', mergeRadius:4.6},
   {id:'gingerbread_house',name:'Gingerbread house',hint:'Iced eaves and gumdrops on the ridge.',   radius:1.00, maxSlope:1.20, tilt:0,    terrace:true},
@@ -1111,9 +1116,9 @@ const CATALOGUE = [
   {id:'macaron_stack',  name:'Macarons',     hint:'A wobbly stack on a plate.',                    radius:0.32, maxSlope:1.10, tilt:0.20, terrace:false},
 
   // Coral Reef. For the beach, where the tide went out and left it.
-  {id:'coral_branch',   name:'Branch coral', hint:'Three together raise a reef arch.',             radius:0.38, maxSlope:1.60, tilt:0.40, terrace:false, mergeInto:'reef_arch', mergeRadius:3.2},
+  {id:'coral_branch',   name:'Branch coral', hint:'Goes on the seabed in the shallows.',             radius:0.38, maxSlope:1.60, tilt:0.40, terrace:false, mergeInto:'reef_arch', mergeRadius:3.2},
   {id:'coral_fan',      name:'Sea fan',      hint:'Fans and sponges on a stone.',                  radius:0.38, maxSlope:1.60, tilt:0.40, terrace:false},
-  {id:'giant_clam',     name:'Giant clam',   hint:'Holds a pearl that glows. Three open a grotto.', radius:0.48, maxSlope:1.20, tilt:0.30, terrace:false, mergeInto:'pearl_grotto', mergeRadius:3.4},
+  {id:'giant_clam',     name:'Giant clam',   hint:'Holds a pearl that glows.', radius:0.48, maxSlope:1.20, tilt:0.30, terrace:false, mergeInto:'pearl_grotto', mergeRadius:3.4},
   {id:'treasure_chest', name:'Treasure chest',hint:'Washed up, lid open, still full.',               radius:0.42, maxSlope:1.10, tilt:0.30, terrace:false},
   {id:'anchor',         name:'Anchor',       hint:'Half sunk in the sand, rope still on.',         radius:0.40, maxSlope:1.40, tilt:0.40, terrace:false},
   {id:'wreck_bow',      name:'Shipwreck',    hint:'Ribs and a broken mast. Best on the beach.',     radius:1.15, maxSlope:1.10, tilt:0.20, terrace:false},
@@ -1123,7 +1128,7 @@ const CATALOGUE = [
   // Starfall.
   {id:'crystal',        name:'Crystals',     hint:'They glow at night. Three grow a crystal spire.', radius:0.38, maxSlope:1.60, tilt:0.40, terrace:false, mergeInto:'crystal_spire', mergeRadius:3.2},
   {id:'moon_lamp',      name:'Moon lamp',    hint:'A crescent on a hook.',                          radius:0.30, maxSlope:1.30, tilt:0,    terrace:false},
-  {id:'star_lantern',   name:'Star lantern', hint:'Three together hang a starry arch.',            radius:0.30, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'star_arch', mergeRadius:3.4},
+  {id:'star_lantern',   name:'Star lantern', hint:'A little lantern with a star inside.',            radius:0.30, maxSlope:1.30, tilt:0,    terrace:false, mergeInto:'star_arch', mergeRadius:3.4},
   {id:'telescope',      name:'Telescope',    hint:'Pointed up, with a star chart beside it.',       radius:0.50, maxSlope:1.00, tilt:0,    terrace:false},
   {id:'glow_shrooms',   name:'Glow mushrooms',hint:'A mossy patch that lights itself.',             radius:0.32, maxSlope:1.50, tilt:0.40, terrace:false},
   {id:'cloud_bench',    name:'Cloud bench',  hint:'Softer than it looks.',                         radius:0.55, maxSlope:1.00, tilt:0.20, terrace:false},
@@ -1176,6 +1181,33 @@ const LAND_TOOLS = [
 ];
 
 const BY_ID = Object.fromEntries(CATALOGUE.concat(MERGED).map(b => [b.id, b]));
+// Say where the sea pieces go, since they can't go just anywhere.
+for (const [id, where] of [['coral_branch', 'Goes on the seabed in the shallows.'], ['coral_fan', 'Goes on the seabed in the shallows.'],
+                           ['giant_clam', 'Goes on the seabed in the shallows.'], ['kelp', 'Sways on the seabed in the shallows.'],
+                           ['treasure_chest', 'On the beach or in the shallows.'], ['anchor', 'On the beach or in the shallows.'],
+                           ['wreck_bow', 'On the beach or in the shallows.'], ['buoy', 'Floats on the water.']]) {
+  if (BY_ID[id]) BY_ID[id].hint = where + ' ' + BY_ID[id].hint.replace(' Best on the beach.', '').replace(', and a little out of its depth', '');
+}
+/* The grand forms were only ever reached by fusing, so they had no words of
+   their own. Now they are placed directly, they need them. */
+const GRAND_HINTS = {
+  manor: 'A big family home with a garden wall.', tower: 'A tall stone tower with a lookout.',
+  fountain: 'The heart of a square. People linger here.', pine_great: 'An old, towering pine.',
+  oak_great: 'A spreading old oak to sit beneath.', boulder: 'A great mossy boulder.',
+  castle: 'Turrets and banners for the top of the hill.', garden: 'A tended flower bed.',
+  market_hall: 'A covered market. Busy in the afternoon.', barn: 'A red barn for the farm.',
+  gazebo: 'A shady gazebo for summer evenings.', signal_fire: 'A beacon that burns all night.',
+  bamboo_grove: 'A rustling stand of bamboo.', orchard: 'Fruit trees and a basket of windfalls.',
+  shrine: 'A quiet shrine among the trees.', pagoda: 'Five tiers, a bell at the top.',
+  great_sakura: 'An old cherry in full blossom.', zen_garden: 'Raked gravel and mossy stones.',
+  pumpkin_cottage: 'A home in a giant pumpkin.', hay_maze: 'A little hay-bale maze.',
+  snow_family: 'A whole snow family, carrots and all.', ice_palace: 'Spires of glittering ice.',
+  town_tree: 'The village Christmas tree.', cake_castle: 'Layers of cake with candle turrets.',
+  candy_grove: 'A grove of lollipops.', reef_arch: 'A coral arch on the seabed.',
+  pearl_grotto: 'A sea cave with a pearl inside.', crystal_spire: 'A tall crystal that hums at night.',
+  star_arch: 'An arch strung with little stars.',
+};
+for (const m of MERGED) if (!m.hint) m.hint = GRAND_HINTS[m.id] || '';
 const TOOLS = CATALOGUE.concat(MERGED).concat(LAND_TOOLS)
   .concat([{id:'eraser', name:'Remove', hint:'Click a building to take it away.'}]);
 
@@ -1435,6 +1467,15 @@ let activeGroup = 0;
 
 /* The reading collection. Not in any group and not hinted at anywhere: press M
    while playing and the shelf slides in. */
+/* Grand forms (manor, castle, great pine...) used to be found only by letting
+   three pieces fuse. They are ordinary pieces now, placed straight from the
+   group their smaller form lives in. */
+for (const m of MERGED) {
+  if (m.id === 'great_tome') continue;           // belongs to the reading corner
+  const from = CATALOGUE.concat(MERGED).find(d => d.mergeInto === m.id);
+  const home = from && GROUPS.find(g => g.ids.includes(from.id));
+  if (home && !home.ids.includes(m.id)) home.ids.push(m.id);
+}
 const HIDDEN_GROUP = { name: 'Reading', ids: ['library', 'great_tome', 'book_pile', 'book_scatter'] };
 let hiddenOpen = false;
 
@@ -1475,7 +1516,9 @@ function buildHiddenBar() {
 const DISCOVERED_GROUP = { name: 'Discovered', ids: [] };
 
 function refreshDiscovered() {
-  DISCOVERED_GROUP.ids = MERGED.map(m => m.id).filter(id => state.unlocked[id]);
+  // Grand forms now sit in their own theme's group from the start, so this
+  // group stays empty and out of the way.
+  DISCOVERED_GROUP.ids = [];
   const has = GROUPS.indexOf(DISCOVERED_GROUP) >= 0;
   if (DISCOVERED_GROUP.ids.length && !has) GROUPS.push(DISCOVERED_GROUP);
   if (!DISCOVERED_GROUP.ids.length && has) {
@@ -1597,6 +1640,64 @@ function measureReach(group) {
 
 const PROTOTYPES = {};
 const MODEL_KEYS = Object.keys(MODELS);
+
+/* --- tidying the kit ------------------------------------------------------
+
+   An audit of all 124 models on one contact sheet (docs/MODELS.md) turned up
+   two things that made pieces look wrong on the island.
+
+   PLATFORMS. Many models carried a slab under them: a 'footing' disc on most
+   buildings, a yellow octagon under the shells, a green mound under the
+   flowers. On flat grass they read as a plate the piece had been served on.
+   The 'footing' slab is kept, but out of sight: it is only the core that gets
+   stretched down when a building stands on a slope (FOOTING_CORE). The others
+   are simply dropped.
+
+   SCALE. A villager is 0.56 tall and fits a 0.66 door. Against that the bench
+   was 0.75 tall, the fence 0.68, flowers came up to a villager's shoulder and
+   the scarecrow, snowman and radio towered over everyone. These are scaled
+   to a person here, once, so the model, its footprint and its light all agree. */
+const DROP_SLOTS = {
+  coral: ['hay'],              // the octagon of sand the shells sat on
+  flowers: ['leaf_soft'],      // the raised green mound
+};
+const PROTO_SCALE = {
+  bench: 0.55, fence: 0.6, flowers: 0.7, jungle_flower: 0.72, scarecrow: 0.62,
+  snowman: 0.62, snow_family: 0.72, radio: 0.45, barrel: 0.72, crate: 0.78,
+  cauldron: 0.72, telescope: 0.72, ghost: 0.75, book_pile: 0.6, book_scatter: 0.65,
+  signpost: 0.75, totem: 0.8, lamp: 0.85, lantern: 0.85, torch: 0.85, light_post: 0.85,
+  candy_cane_lamp: 0.85, moon_lamp: 0.85, star_lantern: 0.85, presents: 0.8, sled: 0.8,
+  macaron_stack: 0.8, ice_cream_cart: 0.82, donut_swing: 0.82,
+};
+const FOOTING_CORE = {};
+
+function tidyPrototype(k, group) {
+  const meshes = [];
+  group.traverse(o => { if (o.isMesh && o.material) meshes.push(o); });
+  const core = [];
+  for (const m of meshes) {
+    const slot = m.material.name;
+    if (slot === 'footing') { m.parent.remove(m); core.push(m); }
+    else if (DROP_SLOTS[k] && DROP_SLOTS[k].includes(slot)) m.parent.remove(m);
+  }
+  if (core.length) FOOTING_CORE[k] = core;
+
+  const sc = PROTO_SCALE[k];
+  if (!sc || group.userData.scaled) return;
+  group.userData.scaled = true;
+  for (const m of meshes) {
+    m.geometry.scale(sc, sc, sc);
+    m.position.multiplyScalar(sc);
+    if (m.userData.groundHeight) m.userData.groundHeight *= sc;
+    m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
+  }
+  const def = BY_ID[k];
+  if (def && !def.scaled) { def.radius *= sc; def.scaled = true; }
+  const box = typeof SOLID_BOX !== 'undefined' && SOLID_BOX[k];
+  if (box) { box[0] *= sc; box[1] *= sc; }
+  const glow = typeof GLOW_SOURCES !== 'undefined' && GLOW_SOURCES[k];
+  if (glow && glow.height) glow.height *= sc;
+}
 
 /* --- thumbnails -----------------------------------------------------------
 
@@ -2726,8 +2827,7 @@ Object.assign(KIT_MODELS, {
   }),
 
   jack_lantern: () => kitModel((add, s) => {
-    add(s.box(0.52, 0.26, 0.34), 'hay', { jitter: 0.02, seed: 201 });
-    const g = kitSub(add, [0, 0.26, 0], [0, 0, 0]);
+    const g = kitSub(add, [0, 0, 0], [0, 0, 0]);
     kitPumpkin(g, s, 0.27, 1.05);
     for (const sx of [-1, 1]) g(s.cone(0.055, 0.04, 3), 'flame', { at: [sx * 0.09, 0.18, 0.22], rot: [Math.PI / 2, 0, 0] });
     g(s.cone(0.04, 0.04, 3), 'flame', { at: [0, 0.13, 0.235], rot: [Math.PI / 2, 0, Math.PI] });
@@ -3284,15 +3384,13 @@ Object.assign(KIT_MODELS, {
   }),
 
   giant_clam: () => kitModel((add, s) => {
-    add(s.dome(0.55, 10), 'raked', { scale: [1, 0.16, 0.9] });
     kitClam(add, s, [0, 0, 0], 1, 330);
     add(s.star(0.08, 0.035, 0.025), 'coral', { at: [0.48, 0.02, 0.22], rot: [-Math.PI / 2, 0, 0.4] });
     add(s.cone(0.07, 0.12, 6), 'pearl', { at: [-0.45, 0.01, 0.3], rot: [0, 0, 1.2], scale: [1, 1, 0.6] });
   }),
 
   treasure_chest: () => kitModel((add, s) => {
-    add(s.dome(0.48, 10), 'raked', { scale: [1, 0.2, 0.85] });
-    const g = kitSub(add, [0, 0.04, 0], [0, 0.3, 0]);
+    const g = kitSub(add, [0, 0.0, 0], [0, 0.3, 0]);
     g(s.box(0.5, 0.3, 0.34), 'wood_dark');
     for (const y of [0, 0.27]) g(s.box(0.52, 0.04, 0.36), 'gold', { at: [0, y, 0] });
     for (const x of [-0.18, 0.18]) g(s.box(0.04, 0.3, 0.36), 'gold', { at: [x, 0, 0] });
@@ -3310,7 +3408,6 @@ Object.assign(KIT_MODELS, {
   }),
 
   anchor: () => kitModel((add, s) => {
-    add(s.dome(0.45, 10), 'raked', { scale: [1, 0.15, 0.9] });
     const g = kitSub(add, [0, 0.0, 0], [0.22, 0.5, 0.32]);
     g(s.box(0.07, 0.95, 0.07), 'iron', { at: [0, -0.05, 0] });
     g(s.box(0.42, 0.06, 0.06), 'iron', { at: [0, 0.72, 0] });
@@ -3323,7 +3420,6 @@ Object.assign(KIT_MODELS, {
   }),
 
   wreck_bow: () => kitModel((add, s) => {
-    add(s.dome(1.1, 10), 'raked', { scale: [1, 0.16, 0.8] });
     const g = kitSub(add, [0, 0.02, 0], [0, 0.5, 0.18]);
     g(s.box(0.1, 0.1, 2.0), 'wood_dark', { at: [0, 0, -0.1] });
     for (let i = 0; i < 5; i++) {
@@ -3341,7 +3437,6 @@ Object.assign(KIT_MODELS, {
   }),
 
   buoy: () => kitModel((add, s) => {
-    add(s.dome(0.38, 10), 'raked', { scale: [1, 0.2, 1] });
     const g = kitSub(add, [0, 0, 0], [0.14, 0, 0.1]);
     g(s.cyl(0.24, 0.28, 0.3, 10), 'cloth_red', { at: [0, 0.02, 0] });
     g(s.cyl(0.245, 0.245, 0.08, 10), 'frosting', { at: [0, 0.32, 0] });
@@ -3444,7 +3539,6 @@ Object.assign(KIT_MODELS, {
   }),
 
   glow_shrooms: () => kitModel((add, s) => {
-    add(s.ball(0.3, 1), 'moss', { scale: [1.2, 0.18, 1], jitter: 0.02, seed: 390 });
     for (const [x, z, r, h, l] of [[0, 0, 0.13, 0.26, 0.05], [0.17, 0.08, 0.09, 0.18, -0.2], [-0.14, 0.1, 0.08, 0.15, 0.25],
                                    [0.06, -0.16, 0.07, 0.13, 0.1], [-0.2, -0.1, 0.05, 0.1, -0.3], [0.25, -0.12, 0.04, 0.08, 0.3]]) {
       kitShroom(kitSub(add, [x, 0.02, z], [l, x * 5, -l]), s, r, h, 'glow_shroom');
@@ -3495,6 +3589,43 @@ Object.assign(KIT_MODELS, {
       const a = i / 6 * Math.PI * 2 + 0.3;
       add(s.rock(0.09), 'stone', { at: [Math.sin(a) * 0.95, 0.08, Math.cos(a) * 0.95] });
     }
+  }),
+
+  /* Reeds and the orchard were baked models standing on a mound and in a
+     stone planter. These replace them with the plants alone. */
+  reeds: () => kitModel((add, s) => {
+    const rnd = kitRand(520);
+    for (let i = 0; i < 14; i++) {
+      const a = i * 2.39996, r = 0.05 + Math.sqrt(i / 14) * 0.26;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.55 + rnd() * 0.55;
+      const lean = [(rnd() - 0.5) * 0.35, 0, (rnd() - 0.5) * 0.35];
+      add(s.cone(0.035, h, 3), i % 3 ? 'leaf_dark' : 'leaf_soft', { at: [x, 0, z], rot: lean });
+      if (i % 3 === 0) {
+        // A cattail head partway up a straight stem.
+        add(s.cyl(0.012, 0.012, h + 0.18, 4), 'leaf_dark', { at: [x * 0.8, 0, z * 0.8] });
+        add(s.cyl(0.035, 0.035, 0.16, 6), 'wood_dark', { at: [x * 0.8, h - 0.02, z * 0.8] });
+      }
+    }
+  }),
+
+  orchard: () => kitModel((add, s) => {
+    const trees = [[-0.55, -0.35, 1.0], [0.6, -0.25, 0.9], [0.0, 0.55, 1.05]];
+    trees.forEach(([x, z, k], t) => {
+      add(s.cyl(0.05 * k, 0.09 * k, 0.55 * k, 6), 'wood_dark', { at: [x, 0, z], rot: [0.04 * t, 0, -0.05] });
+      const blobs = [[0, 0.78, 0, 0.36], [0.22, 0.66, 0.08, 0.26], [-0.21, 0.68, -0.06, 0.26], [0.03, 0.66, 0.22, 0.24], [0.02, 0.98, 0.0, 0.22]];
+      blobs.forEach(([bx, by, bz, br], i) => add(s.ball(br * k, 1), i === 4 ? 'leaf_bright' : 'leaf_jungle',
+        { at: [x + bx * k, by * k, z + bz * k], scale: [1, 0.85, 1], jitter: 0.045, seed: 530 + t * 9 + i }));
+      const rnd = kitRand(540 + t);
+      for (let i = 0; i < 9; i++) {
+        const [bx, by, bz, br] = blobs[i % 4];
+        const a = rnd() * Math.PI * 2, e = -0.2 + rnd() * 0.8;
+        add(s.ball(0.05, 0), 'fruit', { at: [x + (bx + Math.cos(a) * Math.cos(e) * br) * k, (by + Math.sin(e) * br * 0.85) * k, z + (bz + Math.sin(a) * Math.cos(e) * br) * k] });
+      }
+    });
+    // A basket of picked fruit and a few windfalls in the grass.
+    add(s.cyl(0.16, 0.12, 0.14, 8), 'hay', { at: [0.15, 0, -0.05] });
+    for (const [x, z] of [[0.1, -0.02], [0.2, -0.08], [0.14, -0.12], [0.2, 0.02]]) add(s.ball(0.05, 0), 'fruit', { at: [x, 0.15, z] });
+    for (const [x, z] of [[-0.3, 0.1], [0.45, 0.3], [-0.7, 0.2], [0.75, -0.6]]) add(s.ball(0.045, 0), 'fruit', { at: [x, 0.03, z] });
   }),
 
   star_arch: () => kitModel((add, s) => {
@@ -4342,31 +4473,61 @@ function sculpt(x, z, mode, targetY) {
    sitting over a 2.5-unit drop. The allowance scales with how far the thing
    reaches, and the foundation covers whatever is left. */
 const terraceMax = (radius) => 0.5 + radius * 0.55;
-function terraceUnder(x, z, radius) {
-  if (slopeAt(x, z) < 0.14) return;      // already flat enough, leave it alone
 
-  const cap = terraceMax(radius);
-  const target = terrainHeight(x, z);
-  // Flat zone must at least cover the model's own footprint, or the building
-  // still sits on a tilt. Past that, a short skirt back into the hillside.
-  const flat = radius * 0.95;
-  const outer = flat + 1.1;
+/* Level the ground under a building.
+
+   A building wants flat ground under its whole footprint. This used to flatten
+   only 95% of the footprint, to the height at the very centre, and gave up if
+   the centre happened to be flat. The building is seated by sampling its full
+   footprint, so the rim samples landed on the untouched slope, the building was
+   lifted above its own pad, and its walls were stretched down to the grass:
+   the floating plates and stilted platforms on any hillside.
+
+   Now the pad covers the footprint with a margin, sits at the average height
+   of the ground it replaces (cut and fill balance, so it neither towers over
+   the slope nor sinks into it), and blends back into the hill over a distance
+   that grows with the drop, so it reads as a little earthen terrace. Ground
+   already levelled for a neighbour is left alone, so building next door can't
+   tip an existing house off its pad. */
+function terraceUnder(x, z, radius, ignoreUid) {
+  const flat = radius * 1.08 + 0.15;
+  let sum = terrainHeight(x, z), count = 1, lo = sum, hi = sum;
+  for (const ring of [radius, radius * 0.62]) {
+    for (const d of FOOT_DIRS) {
+      const h = terrainHeight(x + d[0] * ring, z + d[1] * ring);
+      sum += h; count++;
+      if (h < lo) lo = h;
+      if (h > hi) hi = h;
+    }
+  }
+  if (hi - lo < 0.04) return;                     // already level
+  const target = sum / count;
+  const drop = Math.max(hi - target, target - lo);
+  const outer = flat + Math.min(3.2, 0.9 + drop * 1.8);
+
+  // Pads that belong to buildings already standing.
+  const keep = [];
+  for (const b of state.buildings) {
+    if (b.uid === ignoreUid || !BY_ID[b.typeId] || !BY_ID[b.typeId].terrace) continue;
+    const r = standRadius(b.typeId) * 1.08 + 0.15;
+    if (Math.hypot(b.x - x, b.z - z) < r + outer) keep.push([b.x, b.z, r]);
+  }
+
   const n = Math.ceil(outer / MESH_STEP) + 1;
   const ci = Math.round(x / MESH_STEP), cj = Math.round(z / MESH_STEP);
-
   for (let i = ci - n; i <= ci + n; i++) {
     for (let j = cj - n; j <= cj + n; j++) {
       const nx = i * MESH_STEP, nz = j * MESH_STEP;
       const d = Math.hypot(nx - x, nz - z);
       if (d > outer) continue;
+      let mine = true;
+      for (const [kx, kz, kr] of keep) if (Math.hypot(nx - kx, nz - kz) < kr && d > flat * 0.8) { mine = false; break; }
+      if (!mine) continue;
       const t = d <= flat ? 1 : 1 - smoothstep((d - flat) / (outer - flat));
       const k = key2(i, j);
       const cur = edits[k] || 0;
       const want = target - baseNode(i, j);
-      let delta = (want - cur) * t;
-      if (delta > cap) delta = cap;
-      if (delta < -cap) delta = -cap;
-      edits[k] = cur + delta;
+      edits[k] = cur + (want - cur) * t;
       if (Math.abs(edits[k]) < 1e-4) delete edits[k]; else noteEdit(edits[k]);
     }
   }
@@ -6241,8 +6402,18 @@ const blobGeo = new THREE.PlaneGeometry(1, 1);
    Instead the meshes that touch the ground are cloned and stretched downward, so
    a cottage's walls simply continue into the slope and a round tower's wall
    continues as a round wall. Same geometry, same material, no extra model. */
-function buildFooting(source) {
+function buildFooting(source, typeId) {
   const footing = new THREE.Group();
+  const core = typeId && FOOTING_CORE[typeId];
+  if (core) {
+    for (const o of core) {
+      const piece = new THREE.Mesh(o.geometry, o.material);
+      piece.userData.baseHeight = o.userData.groundHeight || 0.1;
+      piece.castShadow = true; piece.receiveShadow = true;
+      footing.add(piece);
+    }
+    return footing;
+  }
 
   /* If a model names a piece 'plinth', that piece alone carries the footing.
      Otherwise fall back to every mesh that meets the ground.
@@ -6304,6 +6475,13 @@ function standRadius(typeId) {
   // Trees and props lean and overhang by design; only things that sit flat
   // need their full reach supported.
   return def && def.tilt > 0 ? Math.max(def.radius, reach * 0.6) : Math.max(def.radius, reach);
+}
+
+function footprintMean(typeId, x, z) {
+  const r = standRadius(typeId);
+  let sum = terrainHeight(x, z), n = 1;
+  for (const ring of [r, r * 0.62]) for (const d of FOOT_DIRS) { sum += terrainHeight(x + d[0] * ring, z + d[1] * ring); n++; }
+  return sum / n;
 }
 
 function footprintExtremes(typeId, x, z) {
@@ -6821,9 +6999,30 @@ function overlaps(typeId, x, z, ignore) {
 /* Returns null when the spot is fine, otherwise a short reason to show the
    player. Silent red was the worst part of the old behaviour: you could not
    tell whether the ground, the water or a neighbour was the problem. */
+/* Where a piece belongs. Reef life used to stand on dry grass on a disc of
+   sand, which made no sense; it now goes on the seabed in the shallows, where
+   the water is clear enough to see it (with the caustics playing over it).
+   Wreckage and treasure belong to the tideline: the beach or the shallows. The
+   buoy floats. */
+const SEABED = new Set(['coral_branch', 'coral_fan', 'giant_clam', 'kelp', 'reef_arch', 'pearl_grotto']);
+const TIDELINE = new Set(['treasure_chest', 'anchor', 'wreck_bow']);
+const FLOATING = new Set(['buoy']);
+const SEABED_DEEPEST = SEA_LEVEL - 3.4;   // past this the water hides it
+const SAND_TOP = 0.65;                     // where the beach gives way to grass
+
 function placeReason(typeId, x, z, ignoreUid) {
   const def = BY_ID[typeId];
-  if (terrainHeight(x, z) < MIN_BUILD_Y) return 'in the water';
+  const h0 = terrainHeight(x, z);
+  if (SEABED.has(typeId) || TIDELINE.has(typeId) || FLOATING.has(typeId)) {
+    const wet = h0 < SEA_LEVEL - 0.15;
+    if (h0 < SEABED_DEEPEST) return 'too deep to see';
+    if (SEABED.has(typeId) && !wet) return 'lives under the water \u2014 try the shallows';
+    if (FLOATING.has(typeId) && !wet) return 'floats \u2014 put it on the water';
+    if (TIDELINE.has(typeId) && h0 > SAND_TOP) return 'belongs on the beach or in the shallows';
+    if (overlaps(typeId, x, z, ignoreUid ? new Set([ignoreUid]) : undefined)) return 'not enough room';
+    return null;
+  }
+  if (h0 < MIN_BUILD_Y) return 'in the water';
 
   if (def.tilt === 0 && def.radius > 0.3) {
     const [lo, hi] = footprintExtremes(typeId, x, z);
@@ -6935,18 +7134,22 @@ function applyTransform(obj, typeId, x, z, rot) {
     // Upright things sit on the high point of their footprint, so none of the
     // model is ever swallowed by the hill. The plinth covers the drop.
     const [lo, hi] = footprintExtremes(typeId, x, z);
-    y = hi;
+    // Terraced buildings stand on their pad, allowed to settle a few
+    // centimetres into any lip left at the edge rather than perch on it.
+    // Anything else still sits on the high point so none of it is buried.
+    y = def.terrace ? Math.max(footprintMean(typeId, x, z), hi - 0.12) : hi;
     const footing = obj.userData && obj.userData.skirt;
     if (footing) {
       // Enough to close the gap under the far edge, with a little to spare so
       // no daylight shows between the plinth and the grass. On genuinely level
       // ground there is nothing to close, and the unconditional padding used to
       // leave a visible lip under every building.
-      const drop = hi - lo;
-      setFooting(footing, drop < 0.10 ? 0 : Math.min(maxFoundation(def) + 0.6, drop + 0.22));
+      const drop = y - lo;
+      setFooting(footing, drop < 0.12 ? 0 : Math.min(maxFoundation(def) + 0.6, drop + 0.22));
     }
   }
 
+  if (FLOATING.has(typeId)) y = SEA_LEVEL - 0.2;   // riding the surface, whatever is below
   obj.position.set(x, y - def.radius * def.tilt * 0.45, z);
   if (def.tilt > 0) {
     normalAt(x, z, scratchNormal);
@@ -7013,7 +7216,7 @@ function refreshGhost() {
     ghostRoot.add(ghostModel);
   }
   const ok = !hover.reason;
-  const plan = ok ? mergePartners(id, hover.x, hover.z, null) : null;
+  const plan = null;     // nothing fuses any more, so nothing to preview
 
   const r = BY_ID[id].radius;
   ghostPad.scale.set(r, r, 1);
@@ -7221,7 +7424,7 @@ function spawn(b) {
 
   const def0 = BY_ID[b.typeId];
   if (def0.tilt === 0 && def0.radius > 0.3) {
-    const footing = buildFooting(pivot);
+    const footing = buildFooting(pivot, b.typeId);
     if (footing) {
       footing.visible = false;
       pivot.add(footing);
@@ -7392,7 +7595,7 @@ function moveBuilding(uid, x, z, rot) {
   const why = placeReason(b.typeId, x, z, b.uid);
   if (why) return why;
   b.x = x; b.z = z; b.rot = rot;
-  if (BY_ID[b.typeId].terrace) terraceUnder(b.x, b.z, standRadius(b.typeId));
+  if (BY_ID[b.typeId].terrace) terraceUnder(b.x, b.z, standRadius(b.typeId), b.uid);
   rebuildWorld();
   reseatAll();
   syncVillagers();
@@ -7533,11 +7736,10 @@ function placeAtHover(e) {
   // tree and setting it back would pay out 'Forest!' again every time.
   placed.pts = award.points;
   addCharm(award.points);
-  popScore(award.points, award.label, placed.x, terrainHeight(placed.x, placed.z) + 1.1, placed.z);
+  popScore(award.points, award.label, placed.x, terrainHeight(placed.x, placed.z) + 1.1, placed.z, cozyLevel(award.harmony));
 
-  // Hold Alt to drop something next to its own kind without fusing, so a dense
-  // wood stays a dense wood.
-  if (!(e && e.altKey)) tryMerge(placed);
+  // Pieces no longer fuse when three stand together: a wood of pines stays a
+  // wood of pines. The grand forms are in the toolbar to place directly.
 
   // Population first, so anyone who has just arrived joins in the cheering.
   syncVillagers();
@@ -9929,7 +10131,7 @@ function checkNudges(placedType, x, z) {
       if (b.typeId !== placedType) continue;
       if (Math.hypot(b.x - x, b.z - z) <= def.mergeRadius) near++;
     }
-    if (near >= 3) showNudge('merge', 'Things that gather sometimes change.');
+    if (near >= 3) showNudge('merge', 'Pieces of a kind feel cozier together. Hover anything to see how it sits.');
   }
   if (state.placed >= 30) showNudge('shelf', 'Press M.');
 }
@@ -10154,11 +10356,9 @@ const RANK_FOR = {};
 RANKS.forEach((r, i) => { for (const id of r.opens) RANK_FOR[id] = i; });
 
 function unlockedAt(id) { return RANK_FOR[id] === undefined ? 0 : RANK_FOR[id]; }
-function isUnlocked(id) {
-  // Merged forms follow their own discovery, not the rank ladder.
-  if (MERGED.some(m => m.id === id)) return !!state.unlocked[id];
-  return rankIndex(rankCharm()) >= unlockedAt(id);
-}
+/* Nothing is locked. The whole kit is open from the first minute: the island
+   is about arranging things you like, not earning the right to. */
+function isUnlocked() { return true; }
 
 /* How far to the next rank, as a share. */
 function rankProgress() {
@@ -10168,40 +10368,97 @@ function rankProgress() {
   return clamp01((rankCharm() - from) / (to - from));
 }
 
-/* Watch for the moment it ticks over. */
-let lastRank = -1;
-function checkRank(announce) {
-  const i = rankIndex(rankCharm());
-  if (i === lastRank) return;
-  const first = lastRank < 0;
-  const gained = RANKS[i];
-  lastRank = i;
-  renderRank();
-  /* Rebuild the row, not just the tabs. Rebuilding only the tabs left newly
-     opened things greyed out until you happened to click a tab, so the
-     reward arrived silently and looked like a bug. */
-  if (document.getElementById('buildbar')) { buildGroups(); buildToolbar(); }
-  if (!first && announce !== false) {
-    sound('discover');
-    const opened = gained.opens.filter(x => BY_ID[x]).length;
-    toast(gained.name + (opened ? ' \u2014 ' + opened + ' new things to build' : ' \u2014 the island is complete'));
+/* --- milestones -------------------------------------------------------------
+
+   The island used to climb a ladder of ranks bought with points, and each rung
+   handed out more of the catalogue. That made every placement a payment toward
+   the next unlock, which is the wrong feeling for a game about arranging a
+   little world. Now the whole kit is open, and the island simply notices what
+   you have made of it: the first neighbour, a little wood, lights along the
+   path home. Each is said once, gently, and never asks for anything.
+
+   What the island is called (Homestead, Hamlet, Village, Town) follows the
+   number of homes, because that is what a place is to the people in it. */
+const STAGES = [[10, 'Town'], [6, 'Village'], [3, 'Hamlet'], [1, 'Homestead'], [0, 'Wild isle']];
+const LIGHTS = new Set(['lamp', 'lantern', 'torch', 'light_post', 'candy_cane_lamp', 'moon_lamp', 'star_lantern', 'stone_lantern', 'jack_lantern']);
+
+function islandCensus() {
+  const c = { pieces: state.buildings.length, homes: 0, trees: 0, lights: 0, gather: 0, shore: 0, sea: 0, grand: 0, themes: new Set() };
+  for (const b of state.buildings) {
+    const t = b.typeId;
+    if (isHome(t)) c.homes++;
+    if (TREE_KINDS.includes(t)) c.trees++;
+    if (LIGHTS.has(t)) c.lights++;
+    if (GATHERING.includes(t)) c.gather++;
+    if (themeOf(t) === 'shore') c.shore++;
+    if (SEABED.has(t)) c.sea++;
+    if (MERGED.some(m => m.id === t)) c.grand++;
+    if (isThemed(themeOf(t))) c.themes.add(themeOf(t));
   }
+  c.paths = Object.keys(paths).length;
+  return c;
 }
 
-function renderRank() {
-  const el = document.getElementById('hud-rank');
-  if (!el) return;
-  const r = rankOf();
-  const i = rankIndex(rankCharm());
-  el.textContent = r.name;
-  const bar = document.getElementById('hud-rank-bar');
-  if (bar) bar.style.width = Math.round(rankProgress() * 100) + '%';
-  const next = document.getElementById('hud-rank-next');
-  if (next) {
-    next.textContent = i >= RANKS.length - 1
-      ? ''
-      : (RANKS[i + 1].at - rankCharm()).toLocaleString() + ' to ' + RANKS[i + 1].name;
+const MILESTONES = [
+  { id: 'first',   test: c => c.pieces >= 1,  line: 'The first piece is down. Your island begins.' },
+  { id: 'home',    test: c => c.homes >= 1,   line: 'Someone has moved in. Say hello.' },
+  { id: 'wood',    test: c => c.trees >= 6,   line: 'A little wood has grown. Birds will find it.' },
+  { id: 'gather',  test: c => c.gather >= 1,  line: 'Somewhere to meet. Neighbours will gather here.' },
+  { id: 'hamlet',  test: c => c.homes >= 3,   line: 'Three homes make a hamlet.' },
+  { id: 'paths',   test: c => c.paths >= 30,  line: 'Paths join things up. Villagers will follow them.' },
+  { id: 'lights',  test: c => c.lights >= 3,  line: 'Lights for the walk home after dark.' },
+  { id: 'shore',   test: c => c.shore >= 4,   line: 'Life on the shore: nets drying, boats pulled up.' },
+  { id: 'sea',     test: c => c.sea >= 2,     line: 'Something lives in the shallows now.' },
+  { id: 'grand',   test: c => c.grand >= 1,   line: 'Something grand stands on the island.' },
+  { id: 'village', test: c => c.homes >= 6,   line: 'It\u2019s a proper village now.' },
+  { id: 'corners', test: c => c.themes.size >= 5, line: 'An island of many corners.' },
+  { id: 'town',    test: c => c.homes >= 10,  line: 'A busy little town. Listen to it.' },
+];
+
+function islandStage(c) { return STAGES.find(([n]) => c.homes >= n)[1]; }
+
+/* How cozy the island feels, 0 to 1: the share of its pieces standing among
+   others of their kind (the same harmony a placement is judged by). */
+function islandCoziness() {
+  let sum = 0, n = 0;
+  for (const b of state.buildings) {
+    const theme = themeOf(b.typeId);
+    if (!isThemed(theme)) continue;
+    const near = countNear(b.x, b.z, HARMONY_RADIUS, o => themeOf(o.typeId) === theme, b.uid);
+    sum += near >= 7 ? 1 : near >= 4 ? 0.75 : near >= 2 ? 0.45 : near >= 1 ? 0.2 : 0;
+    n++;
   }
+  return n ? sum / n : 0;
+}
+
+let milestonesSeen = false;
+function checkRank(announce) {
+  const c = islandCensus();
+  renderRank(c);
+  // The first look after loading notes what is already true without saying it.
+  const quiet = !milestonesSeen || announce === false || net.applying;
+  milestonesSeen = true;
+  state.done = state.done || {};
+  // Several can come true on one click (the first piece is also the first
+  // home); say only the newest, so one line is read rather than two flashed.
+  let say = null;
+  for (const m of MILESTONES) {
+    const key = 'm:' + m.id;
+    if (state.done[key] || !m.test(c)) continue;
+    state.done[key] = 1;
+    say = m;
+  }
+  if (say && !quiet) { sound('discover'); toast(say.line); }
+}
+
+function renderRank(c) {
+  c = c || islandCensus();
+  const el = document.getElementById('hud-rank');
+  if (el) el.textContent = islandStage(c);
+  const wrap = document.getElementById('hud-rank-wrap');
+  if (wrap) wrap.classList.add('is-stage');
+  const next = document.getElementById('hud-rank-next');
+  if (next) next.textContent = '';
 }
 
 function buildGroups() {
@@ -10311,18 +10568,15 @@ function renderHint() {
   }
   if (tool.id === 'eraser') { el.textContent = tool.hint + '  \u00b7  Esc to cancel'; return; }
   if (hover && hover.reason) { el.textContent = 'Can\u2019t go there \u2014 ' + hover.reason; return; }
-  if (mergePreview) {
-    el.textContent = 'Place here and these three become a ' + mergePreview.toLowerCase();
-    return;
-  }
   const deg = Math.round(state.rotation * 180 / Math.PI) % 360;
   // What it would earn just here, and why, so harmony is something you can
   // see while choosing a spot rather than a number that appears afterwards.
   let worth = '';
   if (hover && !hover.reason && BY_ID[tool.id]) {
     const s = scoreFor(tool.id, hover.x, hover.z, null);
-    const why = scoreWords(s);
-    worth = '+' + s.points + ' here' + (why ? ' (' + why + ')' : '') + (s.label ? ' \u2014 ' + s.label : '') + '  \u00b7  ';
+    const lv = cozyLevel(s.harmony);
+    if (s.label) worth = '\u2665 This makes a ' + s.label.replace('!', '').toLowerCase() + '  \u00b7  ';
+    else if (lv > 0 && THEMES[s.theme]) worth = '\u2665'.repeat(lv) + ' ' + COZY_WORDS[lv] + ' beside ' + s.near + ' ' + THEMES[s.theme].name.toLowerCase() + ' pieces  \u00b7  ';
   }
   el.textContent = IS_TOUCH
     ? worth + tool.hint + '  \u00b7  drag to aim, lift to place'
@@ -10333,16 +10587,25 @@ function renderHint() {
    zoom, no font to load, and it can't be swallowed by a hill. */
 const pops = [];
 
-function popScore(points, label, x, y, z) {
+/* What a placement says back. Numbers made every piece a transaction (and
+   taking one away showed a minus), so there are none: a heart for any piece,
+   more hearts where it sits among friends, and a word when a spot is lovely or
+   a little neighbourhood forms. `points` is still sent by the network and by
+   older callers; it only decides how warm the response is. */
+const COZY_WORDS = ['', 'Cozy', 'Lovely', 'Perfect spot'];
+function cozyLevel(harmony) { return harmony >= 2 ? 3 : harmony >= 1.5 ? 2 : harmony > 1 ? 1 : 0; }
+
+function popScore(points, label, x, y, z, level) {
   if (net.role === 'host') net.pops.push([points, label || '', +x.toFixed(2), +y.toFixed(2), +z.toFixed(2)]);
+  if (points < 0) return;                          // taking away is quiet
   const layer = document.getElementById('scorepops');
   if (!layer) return;
+  const lv = level === undefined ? (label ? 2 : 0) : level;
   const el = document.createElement('div');
-  el.className = 'scorepop' + (label ? ' scorepop--big' : '');
-  // Taking something away shows what it gave back, quietly, in a minus sign.
-  const sign = points < 0 ? '\u2212' + (-points) : '+' + points;
-  if (points < 0) el.classList.add('scorepop--back');
-  el.textContent = label ? sign + ' ' + label : sign;
+  el.className = 'scorepop scorepop--heart' + (label || lv >= 2 ? ' scorepop--big' : '');
+  const hearts = '\u2665'.repeat(1 + Math.min(2, lv));
+  const word = label || COZY_WORDS[lv] || '';
+  el.textContent = word ? hearts + ' ' + word : hearts;
   layer.appendChild(el);
   pops.push({ el, pos: new THREE.Vector3(x, y, z), t: 0 });
 }
@@ -10377,9 +10640,14 @@ function updatePops(dt) {
 function renderCount() {
   checkRank();
   const n = state.buildings.length;
-  $('hud-count').textContent = n + (n === 1 ? ' thing built' : ' things built');
+  const folk = villagers.filter(v => v.role !== 'reader' && v.role !== 'librarian').length;
+  $('hud-count').textContent = n + (n === 1 ? ' piece' : ' pieces') + (folk ? '  \u00b7  ' + folk + (folk === 1 ? ' neighbour' : ' neighbours') : '');
   const charmEl = $('hud-charm');
-  if (charmEl) charmEl.textContent = state.charm.toLocaleString() + ' points';
+  if (charmEl) {
+    const lit = n ? 1 + Math.round(islandCoziness() * 4) : 0;
+    charmEl.innerHTML = '<span class="hud-hearts" title="How cozy the island feels">' + '\u2665'.repeat(lit)
+      + '<span class="off">' + '\u2665'.repeat(5 - lit) + '</span></span>';
+  }
   renderTitle();
 }
 
@@ -10427,8 +10695,11 @@ function inspectHover(e) {
   const name = document.createElement('b');
   name.textContent = BY_ID[b.typeId].name;
   const line = document.createElement('div');
-  line.textContent = (theme ? theme.name + '  \u00b7  ' : '') + 'holds ' + pts + ' points'
-    + (b.tier && THEME_WORDS[themeOf(b.typeId)] ? '  \u00b7  ' + THEME_WORDS[themeOf(b.typeId)].clusters[b.tier - 1] : '');
+  // What it is and how it sits among its neighbours, never what it is worth.
+  const friends = theme ? countNear(b.x, b.z, HARMONY_RADIUS, o => themeOf(o.typeId) === themeOf(b.typeId), b.uid) : 0;
+  const lv = friends >= 7 ? 3 : friends >= 4 ? 2 : friends >= 2 ? 1 : 0;
+  line.textContent = (theme ? theme.name + '  \u00b7  ' : '') + (lv ? '\u2665'.repeat(lv) + ' ' + COZY_WORDS[lv].toLowerCase() : 'on its own')
+    + (b.tier && THEME_WORDS[themeOf(b.typeId)] ? '  \u00b7  part of the ' + THEME_WORDS[themeOf(b.typeId)].clusters[b.tier - 1].toLowerCase() : '');
   const how = document.createElement('i');
   how.textContent = 'Click to build another';
   el.append(name, line, how);
@@ -11357,6 +11628,10 @@ const BOOT = [
     // Then the pieces the kit builds in code, measured the same way.
     for (const k in KIT_MODELS) {
       PROTOTYPES[k] = KIT_MODELS[k]();
+      MODEL_REACH[k] = measureReach(PROTOTYPES[k]).reach;
+    }
+    for (const k in PROTOTYPES) {
+      tidyPrototype(k, PROTOTYPES[k]);
       MODEL_REACH[k] = measureReach(PROTOTYPES[k]).reach;
     }
   }],
