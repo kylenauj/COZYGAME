@@ -11,6 +11,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_|Fetch API/.test(m.text())) errs.push(m.text().slice(0, 400)); });
   await p.addInitScript(() => {
     let s = 20261226;
     Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -72,8 +73,12 @@ fs.mkdirSync(OUT, { recursive: true });
   });
   console.log('placed', placed);
   await p.evaluate(() => document.body.classList.add('is-photo'));
+  // Optional: code to run before shooting, e.g. SHOTS_JS="state.settings.reflections = false"
+  if (process.env.SHOTS_JS) await p.evaluate(process.env.SHOTS_JS);
+  const only = process.env.SHOTS_ONLY ? process.env.SHOTS_ONLY.split(',') : null;
 
   const shot = async (name, phase, cam) => {
+    if (only && !only.includes(name)) return;
     await p.evaluate(([phase, cam]) => {
       dayPhase = window.__phases[phase]; state.settings.timeOfDay = dayPhase;
       rig.want.set(cam.x, 0, cam.z); rig.target.set(cam.x, 0, cam.z);
@@ -81,6 +86,11 @@ fs.mkdirSync(OUT, { recursive: true });
     }, [phase, cam]);
     await p.waitForTimeout(2500);
     await p.screenshot({ path: path.join(OUT, name + '.png') });
+    // Optional: SHOTS_AFTER="<js returning a data URL>" saves <name>-extra.png
+    if (process.env.SHOTS_AFTER) {
+      const url = await p.evaluate(process.env.SHOTS_AFTER);
+      if (url) fs.writeFileSync(path.join(OUT, name + '-extra.png'), Buffer.from(url.split(',')[1], 'base64'));
+    }
   };
   const wide = { x: 0, z: 1, yaw: 0.6, dist: 44 };
   await shot('wide-noon', 'noon', wide);
@@ -89,6 +99,9 @@ fs.mkdirSync(OUT, { recursive: true });
   await shot('close-village', 'noon', { x: 0, z: 0, yaw: 0.9, dist: 16 });
   await shot('close-shore', 'gold', { x: 8, z: 7, yaw: 0.2, dist: 15 });
   await shot('close-night', 'night', { x: -2, z: 4, yaw: 1.4, dist: 17 });
+  // The waterline: caustics in the shallows and the island mirrored in the sea.
+  await shot('close-water', 'noon', { x: -15, z: -4, yaw: 0.6, dist: 18 });
+  await shot('close-water-gold', 'gold', { x: -15, z: -4, yaw: 0.6, dist: 18 });
   console.log('errors', errs);
   await b.close();
 })();

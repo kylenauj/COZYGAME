@@ -251,6 +251,21 @@ Any other place that shows a refusal toast should get the same line.
   - Volumetric fog isn't worth it in WebGL. A low band of height fog at dawn would give the same mood.
 - **Determinism:** the showcase script with seed 424242 and fixed camera shots gives exact before/after pairs. Like the tests, it needs to go into the repo.
 
+**Done (rendering v3):** you asked for the full list, so it went in, tuned so the flat toy look survives. Before and after, from `tools/tests/shots.js`: `docs/render-v3-before-after.jpg`.
+
+| Feature | How | Phones |
+|---|---|---|
+| Procedural noise | World-space value noise breaks up the colour of every model face by about ±6% | Off |
+| Roughness map | The same noise varies roughness by ±22%, so highlights break up | Off |
+| Normal mapping | A procedural bump built from screen-space slopes of two noise octaves: a couple of centimetres on the ground, millimetres on models, fading out with distance | Off (needs WebGL 2) |
+| Ambient occlusion | Models darken toward their base (to 60% at the ground), computed in model space so every instanced copy gets it; added on top of the terrain's baked AO | On |
+| Soft directional shadows | A 12-tap Poisson disc, rotated per pixel, replaces three's fixed 3×3 filter; `sun.shadow.radius` = 4 texels | Built-in filter |
+| Subsurface scattering | Wrap lighting plus sun-behind transmission on leaves, petals, paper, sails, ice, crystal, wax, candy and coral, set per material in `LOOK_THROUGH` | On |
+| Caustics | Two drifting noise layers crossed into bright lines, lit by the sun, on anything up to about 3 m under the sea surface | On |
+| Volumetric fog | Height mist that hugs the water and takes the sun's colour toward the sun; thickest at dawn and dusk and in bad weather (`cozyMist`) | On |
+| Planar reflections | A half-resolution mirrored render of the island (no sky, no shadow pass) sampled by the sea through the waves, weighted by Fresnel. About 780 extra draw calls on a 200-piece island. Settings → Reflections turns it off | Off |
+| Fresnel rim light | Already present (`cozyRim`); unchanged | On |
+
 ## 11. Juice pass (presentation only)
 
 **Already in the game:** pop and bounce on placement, leaf puffs, rising pitch through a run, score pops, a merge puff, villagers cheering at a finished request.

@@ -838,6 +838,13 @@ body.bar-away .buildbar-wrap{transform:translate(-50%,calc(100% + 20px))}
           </button>
           <span class="field-hint">Prettier, but costs frames on older machines</span>
         </div>
+        <div class="field" id="field-refl">
+          <button type="button" class="field-head field-head--button" id="opt-refl" role="switch" aria-checked="true">
+            <span class="field-label">Reflections</span>
+            <span class="switch is-on" aria-hidden="true"><span class="switch-knob"></span></span>
+          </button>
+          <span class="field-hint">The island mirrored in the sea. Draws the scene twice</span>
+        </div>
         <div class="field">
           <button type="button" class="field-head field-head--button" id="opt-flies" role="switch" aria-checked="true">
             <span class="field-label">Fireflies</span>
@@ -4806,8 +4813,46 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;   // this is what makes it golden
 renderer.toneMappingExposure = state.settings.exposure;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
+
+/* Soft shadows. three's own soft filter blurs a fixed 3x3 texels, so a shadow
+   edge is only a few centimetres wide whatever the light. Desktops get a wider
+   filter instead: twelve taps on a Poisson disc, turned by a per-pixel random
+   angle so the taps never line up into bands. The edge softens over about
+   eight texels (a hand's width at island scale), the way low evening sun
+   blurs through a little haze. Phones keep the cheap built-in filter. */
+const SOFT_SHADOWS = !IS_TOUCH;
+if (SOFT_SHADOWS) {
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const chunk = THREE.ShaderChunk.shadowmap_pars_fragment;
+  const a = chunk.indexOf('#if defined( SHADOWMAP_TYPE_PCF )');
+  const b = chunk.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', a);
+  if (a >= 0 && b > a) {
+    THREE.ShaderChunk.shadowmap_pars_fragment = chunk.slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
+      vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+      float ang = fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) * 6.2831853;
+      float ca = cos( ang ), sa = sin( ang );
+      mat2 rot = mat2( ca, sa, -sa, ca );
+      vec2 r = texelSize * shadowRadius;
+      shadow = 0.0;
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2( -0.326, -0.406 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2( -0.840, -0.074 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2( -0.696,  0.457 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2( -0.203,  0.621 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2(  0.962, -0.195 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2(  0.473, -0.480 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2(  0.519,  0.767 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2(  0.185, -0.893 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2(  0.507,  0.064 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2(  0.896,  0.412 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2( -0.322, -0.933 ) * r, shadowCoord.z );
+      shadow += texture2DCompare( shadowMap, shadowCoord.xy + rot * vec2( -0.792, -0.598 ) * r, shadowCoord.z );
+      shadow *= ( 1.0 / 12.0 );
+    ` + chunk.slice(b);
+  }
+} else {
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+}
 
 /* --- v2 shading, shared by every lit material ---------------------------------
 
@@ -4833,12 +4878,18 @@ const COZY_U = {
   cozyTime:    { value: 0 },
   cozyCloud:   { value: 0.3 },
   cozyRim:     { value: new THREE.Color(0, 0, 0) },
+  cozySun:     { value: new THREE.Color(0, 0, 0) },   // sunlight reaching the ground
+  cozySunDir:  { value: new THREE.Vector3(0, 1, 0) }, // towards the sun, world space
+  cozyMist:    { value: 0.1 },                        // how thick the low mist lies
 };
 const COZY_HEAD = `
 uniform mat4 cozyInvView;
 uniform float cozyTime;
 uniform float cozyCloud;
 uniform vec3 cozyRim;
+uniform vec3 cozySun;
+uniform vec3 cozySunDir;
+uniform float cozyMist;
 float cozyHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float cozyNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -4856,24 +4907,150 @@ const COZY_LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(
   'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );',
   'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );\n\t\tdirectLight.color *= cozyShade;');
 
+/* --- v3 surfaces ---------------------------------------------------------------
+
+   Everything here is worked out per pixel from where the surface is in the
+   world, so it needs no textures and no UVs, and instanced copies get it too.
+
+     GRAIN        a little procedural noise in the colour, so a big flat wall
+                  reads as painted wood or plaster rather than plastic
+     ROUGHNESS    the same noise varies how glossy a surface is, so highlights
+                  break up instead of sliding across a face in one sheet
+     BUMP         a fine procedural normal map from the noise's slope; strong on
+                  the ground, faint on models (desktop only: it needs the
+                  derivatives WebGL 2 always has)
+     CONTACT      pieces darken towards their base, where they meet the ground,
+                  measured in the model's own space so every copy gets it
+     THROUGH      leaves, petals, paper, ice, candy and the like let sunlight
+                  through when the sun is behind them (cheap subsurface light)
+     CAUSTICS     dancing light on anything under the shallows
+     MIST         low mist over the water and a glow towards the sun, thicker
+                  at dawn, dusk and night: the volumetric look without marching
+                  rays through a volume
+
+   Phones get contact, through-light, caustics and mist, which cost little; the
+   per-pixel grain, roughness and bump are left to desktops. */
+const LOOK_DETAIL = !IS_TOUCH;
+const LOOK_THROUGH = {
+  leaf_jungle: 0.8, leaf_bright: 0.9, leaf_soft: 0.9, leaf_dark: 0.7, leaf_pine: 0.55,
+  petal: 1.0, petal_pale: 1.0, maple: 1.0, bloom_red: 0.9, bloom_violet: 0.9, crop: 0.6, bamboo: 0.5,
+  moss: 0.4, paper: 0.9, canvas: 0.6, sail: 0.7, cloth_red: 0.5, page: 0.5, tome_page: 0.5,
+  ice: 0.9, snow: 0.5, crystal: 1.0, wax: 0.8, ghost: 1.0, cloud: 0.6, glow_shroom: 0.8,
+  mushroom_cap: 0.5, candy_pink: 0.7, candy_mint: 0.7, candy_lemon: 0.7, frosting: 0.6,
+  coral: 0.6, reef_violet: 0.6, reef_teal: 0.6, fruit: 0.5, pumpkin: 0.35, hay: 0.3,
+};
+// Kit and model materials are named for their slot; terrain, sea and effects aren't.
+const lookModel = (mat) => Boolean(mat && mat.name && !(mat.userData && mat.userData.cozyKind));
+const lookThrough = (mat) => (mat && mat.name && LOOK_THROUGH[mat.name]) || 0;
+
 function cozyPatch(shader, mat) {
   const fs = shader.fragmentShader;
   if (fs.indexOf('#include <lights_fragment_begin>') < 0 || fs.indexOf('vViewPosition') < 0) return;
   Object.assign(shader.uniforms, COZY_U);
-  let f = fs.replace('#include <common>', '#include <common>\n' + COZY_HEAD);
+  const kind = (mat && mat.userData && mat.userData.cozyKind) || '';
+  const model = lookModel(mat), through = lookThrough(mat);
+  const detail = LOOK_DETAIL && kind !== 'sea';
+  const bump = detail && renderer.capabilities.isWebGL2 && (model || kind === 'terrain');
+
+  if (model) {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vCozyBase;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCozyBase = position.y;');
+  }
+
+  let f = fs.replace('#include <common>', '#include <common>\n' + COZY_HEAD + (model ? 'varying float vCozyBase;\n' : ''));
+
+  // Colour: grain and contact shadow.
+  let col = 'vec3 cozyW = (cozyInvView * vec4(-vViewPosition, 1.0)).xyz;\n';
+  if (detail && model) col += 'diffuseColor.rgb *= 0.94 + 0.12 * cozyNoise(cozyW.xz * 2.6 + cozyW.y * 1.7);\n';
+  if (model) col += 'diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, 0.42, vCozyBase));\n';
+  f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + col);
+
+  if (detail && f.indexOf('#include <roughnessmap_fragment>') >= 0) {
+    f = f.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = clamp(roughnessFactor * (0.78 + 0.44 * cozyNoise(cozyW.xz * 4.3 + cozyW.y * 3.1 + 11.0)), 0.04, 1.0);`);
+  }
+
+  if (bump) {
+    // Height of the bumps in world units: a couple of centimetres of grain on
+    // the ground, a few millimetres of brushwork on the models.
+    const freq = kind === 'terrain' ? '2.4' : '5.5', amt = kind === 'terrain' ? '0.016' : '0.0035';
+    f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        vec3 sp = -vViewPosition;
+        float h = cozyNoise(cozyW.xz * ${freq} + cozyW.y * ${freq} * 0.7) * 0.62
+                + cozyNoise(cozyW.xz * ${freq} * 2.3 - cozyW.y * 1.3 + 5.0) * 0.38;
+        // Fade with distance, where the slope of the noise would only sparkle.
+        vec2 dh = vec2(dFdx(h), dFdy(h)) * ${amt} * (1.0 - smoothstep(26.0, 70.0, length(sp)));
+        vec3 sx = dFdx(sp), sy = dFdy(sp);
+        vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+        float det = dot(sx, r1);
+        normal = normalize(abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2));
+      }`);
+  }
+
   f = f.replace('#include <lights_fragment_begin>',
-    'float cozyShade = cozyClouds((cozyInvView * vec4(-vViewPosition, 1.0)).xyz);\n' + COZY_LIGHTS);
+    'float cozyShade = cozyClouds(cozyW);\n' + COZY_LIGHTS);
+
+  if (through) {
+    f = f.replace('#include <lights_fragment_maps>', `
+      #if NUM_DIR_LIGHTS > 0
+      {
+        vec3 tl = directionalLights[0].direction;
+        vec3 tv = normalize(vViewPosition);
+        float back = pow(clamp(dot(-tv, tl), 0.0, 1.0), 3.0);
+        float wrap = clamp((dot(-geometry.normal, tl) + 0.4) / 1.4, 0.0, 1.0);
+        reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb
+          * (back * 0.85 + wrap * 0.3) * ${through.toFixed(2)} * cozyShade;
+      }
+      #endif
+      #include <lights_fragment_maps>`);
+  }
+
+  let emit = '';
   if (!(mat && mat.userData && mat.userData.noRim)) {
-    f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance += cozyRim * diffuseColor.rgb
-        * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);`);
+    emit += `totalEmissiveRadiance += cozyRim * diffuseColor.rgb
+        * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);\n`;
+  }
+  if (kind !== 'sea') {
+    emit += `{
+        float under = ${SEA_LEVEL.toFixed(2)} - cozyW.y;
+        if (under > -0.05 && under < 3.4) {
+          vec2 cp = cozyW.xz * 0.95;
+          float ca = cozyNoise(cp + vec2(cozyTime * 0.32, cozyTime * 0.21));
+          float cb = cozyNoise(cp * 1.37 - vec2(cozyTime * 0.27, -cozyTime * 0.18) + 4.3);
+          float caus = pow(clamp(1.0 - abs(ca - cb) * 3.4, 0.0, 1.0), 5.0);
+          float fade = smoothstep(-0.05, 0.3, under) * (1.0 - smoothstep(1.2, 3.3, under));
+          totalEmissiveRadiance += cozySun * diffuseColor.rgb * caus * fade * 1.5;
+        }
+      }\n`;
+  }
+  if (emit) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + emit);
+
+  if (f.indexOf('#include <fog_fragment>') >= 0) {
+    f = f.replace('#include <fog_fragment>', `
+      #ifdef USE_FOG
+      {
+        float fogFactor = smoothstep(fogNear, fogFar, fogDepth);
+        vec3 vd = normalize(cozyW - cameraPosition);
+        float toSun = pow(max(dot(vd, cozySunDir), 0.0), 6.0);
+        float mist = exp(-max(cozyW.y - ${SEA_LEVEL.toFixed(2)}, 0.0) * 0.55)
+                   * cozyMist * (1.0 - exp(-fogDepth * 0.014));
+        // Mist takes the sun's colour where you look towards it.
+        vec3 fc = mix(fogColor, fogColor * 0.55 + cozySun * 0.32, 0.25 + toSun * 0.6);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, clamp(max(fogFactor, mist), 0.0, 1.0));
+      }
+      #endif`);
   }
   shader.fragmentShader = f;
 }
 THREE.Material.prototype.onBeforeCompile = function (shader) { cozyPatch(shader, this); };
 THREE.Material.prototype.customProgramCacheKey = function () {
-  return 'cozy2' + (this.userData && this.userData.noRim ? '-norim' : '')
-       + (this.userData && this.userData.cozyKind ? '-' + this.userData.cozyKind : '');
+  // Programs are shared by key, so everything the patch decides per material
+  // has to be in it, or two materials would share the wrong shader.
+  return 'cozy3' + (this.userData && this.userData.noRim ? '-norim' : '')
+       + (this.userData && this.userData.cozyKind ? '-' + this.userData.cozyKind : '')
+       + (lookModel(this) ? '-m' : '') + (lookThrough(this) ? '-t' + lookThrough(this) : '');
 };
 
 /* Per frame: where the camera is, the clock, and how cloudy and how lit. */
@@ -4888,6 +5065,11 @@ function updateCozy(dt) {
   const cloudy = w === 'rain' ? 0.5 : w === 'cloudy' || w === 'overcast' ? 0.44 : w === 'snow' ? 0.36 : 0.28;
   COZY_U.cozyCloud.value = cloudy * (1 - night);
   COZY_U.cozyRim.value.copy(skyLow).lerp(skyHigh, 0.3).multiplyScalar(0.34 * (1 - night * 0.55));
+  COZY_U.cozySun.value.copy(sun.color).multiplyScalar(sun.intensity * (1 - night * 0.9));
+  COZY_U.cozySunDir.value.copy(sunOffset).normalize();
+  // Mist gathers at dawn and dusk, stays thin at noon and lies low at night.
+  const dusk = Math.sin(clamp01(1 - Math.abs(night - 0.5) * 2) * Math.PI * 0.5);
+  COZY_U.cozyMist.value = Math.max(0, 0.05 + dusk * 0.13 + night * 0.09 + (cloudy - 0.28) * 0.35);
 }
 
 const scene = new THREE.Scene();
@@ -4915,6 +5097,7 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(IS_TOUCH ? 1024 : 2048, IS_TOUCH ? 1024 : 2048);
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.02;
+sun.shadow.radius = 4;            // texels; only the desktop soft filter reads it
 // Wide enough for the taller hills, tight enough that shadows stay crisp.
 Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 130 });
 sun.shadow.camera.updateProjectionMatrix();
@@ -5496,6 +5679,104 @@ seaFar.rotation.x = -Math.PI / 2;
 seaFar.position.y = SEA_LEVEL - 0.6;
 scene.add(seaFar);
 
+/* --- planar reflections ---------------------------------------------------------
+   The island, its houses and the sky mirrored in the water. A second camera
+   sits under the surface, mirrored through it, and draws everything above the
+   waterline into a half-size picture; the sea samples it through the waves and
+   mixes it in by the Fresnel term, so it shows at glancing angles and fades
+   looking straight down.
+
+   It draws the scene a second time (without its own shadow pass), so it is on
+   for desktops with WebGL 2 and off on phones. */
+const REFL = {
+  rt: null, w: 0, h: 0, clear: new THREE.Color(),
+  cam: new THREE.PerspectiveCamera(),
+  mat: new THREE.Matrix4(),
+  clip: [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SEA_LEVEL - 0.05))],
+  n: new THREE.Vector3(0, 1, 0), at: new THREE.Vector3(0, SEA_LEVEL, 0),
+  v: new THREE.Vector3(), t: new THREE.Vector3(), r: new THREE.Matrix4(),
+  bias: new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1),
+};
+SEA_U.seaRefl = { value: null };
+SEA_U.seaReflMat = { value: REFL.mat };
+SEA_U.seaReflOn = { value: 0 };
+
+const reflOn = () => !IS_TOUCH && renderer.capabilities.isWebGL2 && state.settings.reflections !== false;
+
+{
+  const base = seaMat.onBeforeCompile;
+  seaMat.onBeforeCompile = function (shader) {
+    base.call(this, shader);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform mat4 seaReflMat;\nvarying vec4 vReflUv;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvReflUv = seaReflMat * modelMatrix * vec4(transformed, 1.0);');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D seaRefl;\nuniform float seaReflOn;\nvarying vec4 vReflUv;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (seaReflOn > 0.5) {
+          vec4 ru = vReflUv;
+          ru.xy += normal.xy * 0.06 * ru.w;          // the waves bend it
+          vec4 rt = texture2DProj(seaRefl, ru);
+          vec3 rc = rt.rgb * rt.rgb;                 // back to roughly linear light
+          float fres = 0.22 + 0.5 * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+          // Lay the reflection over the water rather than adding light, so a
+          // dark hull darkens the water under it as a real one would.
+          float k = rt.a * fres * (1.0 - seaFoam);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.5, k);
+          totalEmissiveRadiance += rc * k;
+        }`);
+  };
+}
+
+function renderReflection() {
+  if (!reflOn()) { SEA_U.seaReflOn.value = 0; return; }
+  renderer.getDrawingBufferSize(postSize);
+  const w = Math.max(2, postSize.x >> 1), h = Math.max(2, postSize.y >> 1);
+  if (!REFL.rt || REFL.w !== w || REFL.h !== h) {
+    if (REFL.rt) REFL.rt.dispose();
+    REFL.rt = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat, encoding: THREE.sRGBEncoding, stencilBuffer: false });
+    REFL.w = w; REFL.h = h;
+  }
+  // Mirror the camera through the water (the same construction as three's Reflector).
+  const cam = camera, rc = REFL.cam;
+  cam.updateMatrixWorld();
+  REFL.v.subVectors(REFL.at, cam.position).reflect(REFL.n).negate().add(REFL.at);
+  REFL.r.extractRotation(cam.matrixWorld);
+  REFL.t.set(0, 0, -1).applyMatrix4(REFL.r).add(cam.position);
+  REFL.t.subVectors(REFL.at, REFL.t).reflect(REFL.n).negate().add(REFL.at);
+  rc.position.copy(REFL.v);
+  rc.up.set(0, 1, 0).applyMatrix4(REFL.r).reflect(REFL.n);
+  rc.lookAt(REFL.t);
+  rc.near = cam.near; rc.far = cam.far;
+  rc.updateMatrixWorld();
+  rc.projectionMatrix.copy(cam.projectionMatrix);
+  REFL.mat.copy(REFL.bias).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
+
+  // Only the island and what's built on it go in. The sky is left out (clear
+  // to transparent), so the sea keeps its own colour where nothing stands over
+  // it; mirroring a pale sky over the whole sea just turns the water grey.
+  const autoShadow = renderer.shadowMap.autoUpdate, bg = scene.background;
+  renderer.getClearColor(REFL.clear); const clearA = renderer.getClearAlpha();
+  renderer.shadowMap.autoUpdate = false;      // reuse this frame's shadows
+  sea.visible = false; seaFar.visible = false; skyMesh.visible = false;
+  for (const m of puffs) m.visible = false;    // dust lasts half a second; not worth a mirror
+  scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+  renderer.clippingPlanes = REFL.clip;         // nothing under the water
+  renderer.setRenderTarget(REFL.rt);
+  renderer.clear();
+  renderer.render(scene, rc);
+  renderer.clippingPlanes = [];
+  renderer.setClearColor(REFL.clear, clearA);
+  scene.background = bg;
+  sea.visible = true; seaFar.visible = true; skyMesh.visible = true;
+  for (const m of puffs) m.visible = true;
+  renderer.shadowMap.autoUpdate = autoShadow;
+  SEA_U.seaRefl.value = REFL.rt.texture;
+  SEA_U.seaReflOn.value = 1;
+}
+
 /* Bake how deep the water is over the island, for the shader. Skipped while a
    brush is mid-stroke (it rebuilds every frame then) and done on release. */
 function shadeSea() {
@@ -5672,6 +5953,7 @@ function postTune() {
 /* Draw one frame, through the lens when there is one. */
 function renderFrame() {
   syncInstances();
+  renderReflection();
   if (!postOn()) {
     renderer.setRenderTarget(null);
     renderer.render(scene, camera);
@@ -10168,6 +10450,8 @@ function syncSettings() {
   setWeather(s.weather || 'clear');
   $('opt-exp').value = s.exposure;  $('val-exp').textContent = Number(s.exposure).toFixed(2);
   setSwitch($('opt-shadows'), s.shadows);
+  setSwitch($('opt-refl'), s.reflections !== false);
+  $('field-refl').hidden = IS_TOUCH || !renderer.capabilities.isWebGL2;
   setSwitch($('opt-flies'), s.fireflies);
   setSwitch($('opt-fps'), s.showFps);
   setSwitch($('opt-fx'), s.effects !== false);
@@ -10282,6 +10566,11 @@ $('opt-shadows').addEventListener('click', () => {
   renderer.shadowMap.enabled = state.settings.shadows;
   sun.castShadow = state.settings.shadows;
   scene.traverse(o => { if (o.isMesh && o.material) o.material.needsUpdate = true; });
+  saveGame();
+});
+$('opt-refl').addEventListener('click', () => {
+  state.settings.reflections = state.settings.reflections === false;
+  setSwitch($('opt-refl'), state.settings.reflections);
   saveGame();
 });
 $('opt-flies').addEventListener('click', () => {
