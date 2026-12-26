@@ -179,6 +179,8 @@ The 46 shader programs in one 600-piece run point at compile hitches. Its worst 
 
 **Recommendations, leaving desktop output the same:**
 
+**Done (instancing):** placed pieces are now drawn through one `InstancedMesh` for each geometry and material pair. On a 600-piece island holding all 94 kinds, draw calls per frame fell from 7,410 to 1,538. Placed pieces' share fell from 6,746 to 941, and that share no longer grows with the number of pieces. Most of what's left is villagers (580) and the shadow pass.
+
 1. **Batch placed pieces.** Merge each settled piece's meshes into per-material chunks, rebuilt when a chunk changes, or use one `InstancedMesh` per kind. The goal is under 300 draw calls at 200 pieces, which matters far more than anything else here.
 2. **Drop `preserveDrawingBuffer`.** Take the photo in the same tick as a render, then read the canvas.
 3. **Warm shaders at boot.** Compile every material once at boot (`renderer.compile`) so a new kind doesn't stall the first time it's placed.

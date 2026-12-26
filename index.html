@@ -5671,6 +5671,7 @@ function postTune() {
 
 /* Draw one frame, through the lens when there is one. */
 function renderFrame() {
+  syncInstances();
   if (!postOn()) {
     renderer.setRenderTarget(null);
     renderer.render(scene, camera);
@@ -5997,6 +5998,7 @@ function buildFooting(source) {
 function setFooting(footing, depth) {
   if (!footing) return;
   const show = depth > 0.05;
+  if (footing.visible !== show && INST) INST.rebuild = true;
   footing.visible = show;
   if (!show) return;
   for (const piece of footing.children) {
@@ -6038,8 +6040,109 @@ function footprintExtremes(typeId, x, z) {
   return [lo, hi];
 }
 
+/* Placed pieces live here, but this group is never drawn itself: it is kept
+   out of the scene and drawn through instancing instead (below). It still
+   holds every piece's transform and meshes, so picking, the eyedropper, merging
+   and moving all work on it exactly as before. */
 const placedRoot = new THREE.Group();
-scene.add(placedRoot);
+
+/* --- instanced drawing ------------------------------------------------------
+   Every piece used to draw each of its meshes on its own, once for the picture
+   and again for the shadow: about 23 draw calls a piece, so 200 pieces cost
+   3,600 calls a frame and a full island tens of thousands. Pieces of one kind
+   share their geometry and materials, so they can all be drawn in one call.
+
+   Each (geometry, material) pair in use gets one InstancedMesh holding a matrix
+   per copy. Draw calls now follow how many different parts are in use, not how
+   many pieces stand. Matrices are rewritten only when something moved; pieces
+   that move by themselves (swaying trees, turning sails, floating things) are
+   rewritten every frame, and only their own groups. */
+const instRoot = new THREE.Group();
+scene.add(instRoot);
+var INST = { groups: new Map(), anim: [], rebuild: true, moved: true };
+
+{
+  const add = placedRoot.add.bind(placedRoot), remove = placedRoot.remove.bind(placedRoot);
+  placedRoot.add = function () { INST.rebuild = true; return add.apply(null, arguments); };
+  placedRoot.remove = function () { INST.rebuild = true; return remove.apply(null, arguments); };
+}
+
+function instKey(m) {
+  const mat = Array.isArray(m.material) ? m.material.map(x => x.uuid).join(',') : m.material.uuid;
+  return m.geometry.uuid + '|' + mat + '|' + (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0);
+}
+
+function instWrite(g) {
+  const list = g.list, mesh = g.mesh;
+  for (let i = 0; i < list.length; i++) mesh.setMatrixAt(i, list[i].matrixWorld);
+  mesh.instanceMatrix.needsUpdate = true;
+}
+
+function instRebuild() {
+  placedRoot.updateMatrixWorld(true);
+  for (const g of INST.groups.values()) { g.list.length = 0; g.anim = false; }
+  INST.anim.length = 0;
+  for (const outer of placedRoot.children) {
+    const u = outer.userData;
+    const movers = [u.sway, u.floater, u.axle].filter(Boolean);
+    if (movers.length) INST.anim.push(outer);
+    // Only what would have been drawn: a footing on level ground stays hidden.
+    outer.traverseVisible(m => {
+      if (!m.isMesh || !m.geometry || !m.material) return;
+      const k = instKey(m);
+      let g = INST.groups.get(k);
+      if (!g) { g = { list: [], mesh: null, cap: 0, anim: false }; INST.groups.set(k, g); }
+      g.list.push(m);
+      // Only the parts that hang from a moving pivot need rewriting each frame;
+      // a swaying tree's ground shadow stays put.
+      if (movers.length && !g.anim) {
+        for (let o = m.parent; o && o !== outer; o = o.parent) if (movers.indexOf(o) >= 0) { g.anim = true; break; }
+      }
+    });
+  }
+  for (const [k, g] of INST.groups) {
+    const n = g.list.length;
+    if (!n || !g.mesh || g.cap < n) {
+      if (g.mesh) { instRoot.remove(g.mesh); if (g.mesh.dispose) g.mesh.dispose(); g.mesh = null; }
+      if (!n) { INST.groups.delete(k); continue; }
+      const src = g.list[0];
+      g.cap = Math.max(4, Math.ceil(n * 1.5));
+      const mesh = new THREE.InstancedMesh(src.geometry, src.material, g.cap);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.castShadow = src.castShadow;
+      mesh.receiveShadow = src.receiveShadow;
+      mesh.renderOrder = src.renderOrder;
+      // Copies spread over the whole island; one bounding sphere can't hold them.
+      mesh.frustumCulled = false;
+      mesh.matrixAutoUpdate = false;
+      instRoot.add(mesh);
+      g.mesh = mesh;
+    }
+    g.mesh.count = n;
+    instWrite(g);
+  }
+}
+
+/* Called just before each frame is drawn. */
+function syncInstances() {
+  if (!INST) return;
+  if (INST.rebuild) {
+    INST.rebuild = false;
+    INST.moved = false;
+    instRebuild();
+    return;
+  }
+  if (INST.moved) {
+    INST.moved = false;
+    placedRoot.updateMatrixWorld(true);
+    for (const g of INST.groups.values()) instWrite(g);
+    return;
+  }
+  if (INST.anim.length) {
+    for (const o of INST.anim) o.updateMatrixWorld(true);
+    for (const g of INST.groups.values()) if (g.anim) instWrite(g);
+  }
+}
 
 const ghostRoot = new THREE.Group();
 ghostRoot.visible = false;
@@ -6542,6 +6645,7 @@ function placeYaw(typeId, x, z) {
 }
 
 function applyTransform(obj, typeId, x, z, rot) {
+  if (INST) INST.moved = true;
   const def = BY_ID[typeId];
   let y = terrainHeight(x, z);
 
@@ -10878,6 +10982,7 @@ function frame(now) {
   }
 
   // Merge pop: overshoot a little, then settle.
+  if (popping.length) INST.moved = true;
   for (let i = popping.length - 1; i >= 0; i--) {
     const p = popping[i];
     p.t = Math.min(p.t + dt / (p.dur || 0.42), 1);
